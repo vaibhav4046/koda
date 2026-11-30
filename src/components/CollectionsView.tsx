@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useResource } from "./api";
 import type { VaultIndex } from "./api";
 import LibraryView from "./LibraryView";
+import VideoSources from "./VideoSources";
 import NotePanel from "./NotePanel";
 import WikiPanel from "./WikiPanel";
 import styles from "./notebook/Workspace.module.css";
@@ -19,6 +20,7 @@ export default function CollectionsView() {
   return (
     <div className={styles.collections}>
       <LibraryView />
+      <VideoSources />
       <WikiPanel onOpen={open} />
       {reading && (
         <div className={styles.noteDrawer}>

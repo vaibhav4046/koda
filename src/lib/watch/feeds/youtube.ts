@@ -101,8 +101,8 @@ export async function searchYouTubeApi(query: string, signal?: AbortSignal): Pro
 }
 
 /** Every curated channel concurrently (15-min text cache), plus the optional API search for the top topic. */
-export async function fetchYouTube(topics: string[], signal?: AbortSignal): Promise<{ papers: Paper[]; health: FeedHealth }> {
-  const settled = await Promise.allSettled(YOUTUBE_CHANNELS.map(async (c) => {
+export async function fetchYouTube(topics: string[], signal?: AbortSignal, channels = YOUTUBE_CHANNELS): Promise<{ papers: Paper[]; health: FeedHealth }> {
+  const settled = await Promise.allSettled(channels.map(async (c) => {
     const { body, cached } = await getCachedText(feedUrl(c.id), signal);
     return { papers: parseYouTubeFeed(body, c.name), cached };
   }));
