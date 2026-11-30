@@ -28,6 +28,10 @@ export interface RankedPaper extends Paper {
   matchScore: number;
   isExploration: boolean;
   breakdown: ScoreBreakdown;
+  /** Which candidate generators surfaced this paper (taste-neighbors, topic, trending, fresh, exploration). */
+  retriever?: string[];
+  /** Multi-objective head outputs in [0,1]. */
+  predicted?: { like: number; open: number; skip: number };
 }
 
 export type NoteStatus = "unread" | "briefed" | "cited";
@@ -207,6 +211,8 @@ export interface ExploreResponse {
   papers: RankedPaper[];
   taste: TasteTopic[];
   sources: Record<string, "live" | "cached" | "failed" | "snapshot">;
+  /** Staged ranking counts: sourced -> firstPass -> ranked -> shown. */
+  funnel?: { sourced: number; firstPass: number; ranked: number; shown: number };
 }
 
 export interface PodcastLine {
