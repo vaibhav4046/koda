@@ -1,0 +1,6 @@
+# Wait, Which Look Should Multimodal Reasoning Models Believe?
+
+> https://arxiv.org/abs/2611.37695 (arxiv), fetched 2026-11-30T14:22:57.644Z
+
+## Abstract
+Multimodal reasoning models generate a reasoning trace before the final answer, and frequently look at the image again within this trace. However, later looks are no more accurate than earlier ones. The visual clues from different looks can even contradict each other. For the same image and question, the model states one clue after an early look and a conflicting clue after a later look. When the clues conflict, which look does the model believe? The final answer follows the most recent clue, even when an earlier clue is correct. Telling the model that its clues conflict, without saying which one is correct, reduces the effect of a wrong later clue and improves accuracy substantially. This finding motivates PINC. After the model completes its reasoning, PINC holds back the final answer and inspects the reasoning trace for conflicting clues. If it finds a conflict, PINC notifies the model, which continues the reasoning to a new answer. PINC detects conflicts from the text of the trace alone, so its detector is trained entirely on synthetic text traces. PINC improves accuracy on samples with conflicting clues and on the remaining samples, without modifying the original model.

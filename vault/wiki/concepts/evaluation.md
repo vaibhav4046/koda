@@ -1,0 +1,34 @@
+---
+concept: "Evaluation and benchmarks"
+aliases: ["evaluation","benchmark","benchmarks"]
+summary: "VibePrevisBench evaluates agentic coding for 4D scene generation in Blender, requiring agents to reconstruct scenes from briefs and render proxy videos across…"
+sources: ["[[lost-in-the-middle]]","[[ree-a-scientific-research-entrance-exam-for-ai-agents]]","[[os-omni-benchmarking-generalist-computer-using-agents-on-long-ho]]","[[self-evolving-evaluation-environments-for-computer-use-agents]]","[[sage-med-scaling-medical-multimodal-intelligence]]","[[drbench-pro-a-knowledge-centric-benchmark-for-professional-deep]]","[[mediastormbench-cameralog-can-multimodal-models-identify-a-camer]]","[[vibeprevisbench-evaluating-agentic-coding-for-4d-scene-generatio]]","[[longbanana-an-expert-verified-benchmark-for-long-context-multi-r]]","[[ascendgym-a-cost-aware-kernel-optimization-benchmark-for-real-wo]]","[[unicorn-a-benchmark-for-unified-compression-and-reranking]]"]
+updated: "2026-11-30"
+contradictions: 0
+---
+# Evaluation and benchmarks
+
+## Synthesis
+VibePrevisBench evaluates agentic coding for 4D scene generation in Blender, requiring agents to reconstruct scenes from briefs and render proxy videos across 242 tasks with diverse inputs [[vibeprevisbench-evaluating-agentic-coding-for-4d-scene-generatio]]. We introduce LongBanana, the first expert-designed and verified benchmark for long-context multi-reference image synthesis in the age of agent-driven image generation [[longbanana-an-expert-verified-benchmark-for-long-context-multi-r]]. AscendGYM provides a cost-aware kernel-optimization benchmark for real-world workloads on Ascend NPUs, with 48 kernels across three difficulty levels, directly translating performance gains to practical LLM training and inference workloads [[ascendgym-a-cost-aware-kernel-optimization-benchmark-for-real-wo]]. UniCoRn evaluates reranking and compression over a fixed retrieval pool spanning 17 datasets, 10 domains, and 5 languages, comparing 11 compression methods and both hard and soft compression regimes [[unicorn-a-benchmark-for-unified-compression-and-reranking]].
+
+## Sources
+- [[lost-in-the-middle]] — Accuracy follows a U-shaped curve over the position of the relevant document in multi-document QA.
+- [[ree-a-scientific-research-entrance-exam-for-ai-agents]] — Autonomous research agents are emerging as a promising approach to scientific problem-solving across disciplines, owing to their growing ab…
+- [[os-omni-benchmarking-generalist-computer-using-agents-on-long-ho]] — OS-Omni is released in versioned waves of 300 tasks each; this paper focuses on the first release, v1, which contains 48 tasks per platform…
+- [[self-evolving-evaluation-environments-for-computer-use-agents]] — Computer-use agents (CUAs) are rapidly improving, yet their evaluation remains largely static.
+- [[sage-med-scaling-medical-multimodal-intelligence]] — Our systematic evaluation shows that existing medical MLLMs tend to underperform frontier general-purpose MLLMs across a range of medical t…
+- [[drbench-pro-a-knowledge-centric-benchmark-for-professional-deep]] — The benchmark includes 144 cases across 24 domains and 44,102 rubrics.
+- [[mediastormbench-cameralog-can-multimodal-models-identify-a-camer]] — Across 11 models, real-footage accuracy barely exceeds always guessing the most frequent curve; when the correct option is removed, models…
+- [[vibeprevisbench-evaluating-agentic-coding-for-4d-scene-generatio]] — Coding agents can build such videos by reconstructing a 4D scene in Blender, yet no benchmark checks both these videos and the long, multi-…
+- [[longbanana-an-expert-verified-benchmark-for-long-context-multi-r]] — LongBanana contains 90 carefully designed tasks organized by a 3-by-3 taxonomy; each task includes about 32 reference images, 20 constraint…
+- [[ascendgym-a-cost-aware-kernel-optimization-benchmark-for-real-wo]] — To address this requirement, we introduce AscendGYM, a benchmark whose initial suite comprises 48 kernels across three difficulty levels.
+- [[unicorn-a-benchmark-for-unified-compression-and-reranking]] — The second-tier, integration testing, evaluates reranking and compression over a fixed retrieval pool spanning 17 datasets, 10 domains, and…
+
+## Tensions
+- None noted yet.
+
+## Related concepts
+- [[rag]]
+- [[long-context]]
+- [[agents]]
+- [[prompt-compression]]

@@ -1,0 +1,59 @@
+{
+  "version": 66,
+  "builtAt": "2026-11-30T15:50:44.419Z",
+  "route": {
+    "deepTopics": [
+      "language",
+      "ternix",
+      "9b",
+      "cpu",
+      "across",
+      "reasoning",
+      "models",
+      "multimodal"
+    ],
+    "depthByTopic": {
+      "language": "deep",
+      "ternix": "deep",
+      "9b": "deep",
+      "cpu": "deep",
+      "across": "deep",
+      "reasoning": "deep",
+      "models": "deep",
+      "multimodal": "deep"
+    },
+    "alwaysGraphExpand": true
+  },
+  "keep": {
+    "mustMatchAny": [
+      "language",
+      "ternix",
+      "9b",
+      "cpu",
+      "across",
+      "reasoning"
+    ],
+    "blockTopics": [
+      "ethics and social impacts of ai"
+    ],
+    "minNovelty": 0.5
+  },
+  "guidance": [
+    "Lead with the method and concrete numbers; the user engages with technical detail.",
+    "The user skims a lot: put the single most useful takeaway first.",
+    "De-emphasise: ethics and social impacts of ai.",
+    "Flag evidence that comes from weak-signal sources (labelled [weak-signal]) as tentative."
+  ],
+  "evidence": {
+    "likes": 4,
+    "skips": 27,
+    "dislikes": 1,
+    "authored": 1
+  },
+  "heldOut": {
+    "items": 1,
+    "oldScore": null,
+    "newScore": null,
+    "gate": "insufficient-data"
+  }
+}
