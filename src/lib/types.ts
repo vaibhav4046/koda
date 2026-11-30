@@ -86,6 +86,9 @@ export interface ContextTelemetry {
   latencyMs: number;
 }
 
+/** Packs below this recoverability trigger one relaxed re-pack; the UI marks packs at/above it with a check. */
+export const RECOVERABILITY_TARGET = 0.85;
+
 export interface Citation {
   id: string;
   slug: string;

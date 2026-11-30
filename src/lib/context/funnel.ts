@@ -3,7 +3,7 @@
  * 1 metadata/partition filter -> 2 BM25 over chunks + 1-hop wikilink expansion
  * -> 3 novelty dedup + budgeted salience packing -> 4 recoverability check (one relaxed retry).
  */
-import type { ContextTelemetry, VaultNote } from "../types";
+import { RECOVERABILITY_TARGET, type ContextTelemetry, type VaultNote } from "../types";
 import { approxTokens, envInt } from "../fsio";
 import { Bm25, shingleJaccard, tokenize } from "./bm25";
 import { chunkCount, chunkText, criticalItems, packChunks, recoverability, type PackedChunk, type ScoredChunk } from "./pack";
@@ -23,7 +23,6 @@ export interface FunnelOptions {
 export interface FunnelResult { pack: PackedChunk[]; telemetry: ContextTelemetry }
 
 const DUP_JACCARD = 0.6;
-const RECOVERABILITY_TARGET = 0.85;
 const CRITICAL_TOP = 3;
 const MAX_EXPANSION = 3;
 
