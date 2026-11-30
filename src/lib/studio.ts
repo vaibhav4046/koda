@@ -30,14 +30,20 @@ const PODCAST_TITLE: Record<PodcastMode, string> = { brief: "Today's brief", dee
 const BRIEF_SOURCES = 4;
 const WEAK = /\b(limit|however|only|fail|lack|cannot|unclear|small|costly|expensive)/i;
 
-const firstSentence = (t: string) => (t.match(/[^.!?]+[.!?]+/)?.[0] ?? t).trim();
+const cleanText = (t: string) => t.replace(/^#{1,6}\s.*$/gm, " ").replace(/[*_`>]/g, "").replace(/\s+/g, " ").trim();
 
-const weakSentence = (t: string): string => (t.match(/[^.!?]+[.!?]+/g) ?? []).find((s) => WEAK.test(s))?.trim() ?? firstSentence(t);
+const firstSentence = (t: string): string => {
+  const clean = cleanText(t);
+  const sentence = (clean.match(/[^.!?]+[.!?]+/)?.[0] ?? clean).trim();
+  return sentence.length >= 40 ? sentence : clean.slice(0, 220).trim();
+};
+
+const weakSentence = (t: string): string => (cleanText(t).match(/[^.!?]+[.!?]+/g) ?? []).map((s) => s.trim()).find((s) => s.length >= 40 && WEAK.test(s)) ?? firstSentence(t);
 
 /** No LLM: lines quoted from the pack, shaped by mode. Critique only voices weaknesses the text itself states. */
 function extractivePodcast(mode: PodcastMode, bySlug: PackedChunk[]): PodcastLine[] {
   const picked = bySlug.slice(0, mode === "brief" ? BRIEF_SOURCES : 6);
-  return picked.flatMap((c, i): PodcastLine[] => {
+  const body = picked.flatMap((c, i): PodcastLine[] => {
     if (mode === "critique") return [{ host: "A", text: `"${c.title}" claims: ${firstSentence(c.text)}` }, { host: "B", text: `But note: ${weakSentence(c.text)}` }];
     if (mode === "debate") {
       const other = picked[(i + 1) % picked.length];
@@ -45,6 +51,11 @@ function extractivePodcast(mode: PodcastMode, bySlug: PackedChunk[]): PodcastLin
     }
     return [{ host: "A", text: `So what does "${c.title}" tell us?` }, { host: "B", text: firstSentence(c.text) }];
   });
+  return [
+    { host: "A", text: "Here's what your library actually says, one paper at a time." },
+    ...body,
+    { host: "B", text: "That's the short version. Ask me about any one of them and I'll stay with your notes." },
+  ];
 }
 
 function extractive(kind: StudioKind, pack: PackedChunk[], mode: PodcastMode): { markdown: string; script?: PodcastLine[] } {
