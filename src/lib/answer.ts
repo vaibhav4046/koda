@@ -42,6 +42,14 @@ const MAX_ID_TYPOS = 2;
  */
 export const MIN_EVIDENCE_SCORE = 3.5;
 
+/** Relative floor: a real topic has one clearly best chunk; a flat tail means the vault has no evidence.
+ *  Derived from the runner-up score, so it does not drift with raw BM25 scale as the vault grows. */
+export function evidenceThreshold(pack: PackedChunk[]): number {
+  const second = pack[1]?.score ?? 0;
+  const relative = second > 0 ? Math.min(MIN_EVIDENCE_SCORE, second * 1.4) : MIN_EVIDENCE_SCORE;
+  return Math.max(2.5, relative);
+}
+
 function editDistance(a: string, b: string): number {
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
@@ -93,12 +101,18 @@ export function verifyCitations(answer: string, pack: PackedChunk[]): { citation
 
 export function extractiveAnswer(question: string, pack: PackedChunk[], sentencesWanted: number): string {
   const q = new Set(tokenize(question));
-  const picks = pack.slice(0, sentencesWanted).map((c) => {
-    const best = (c.text.match(/(?:[^.!?]|\.(?=\d))+[.!?]+/g) ?? [c.text])
-      .map((s) => ({ s: s.trim(), score: tokenize(s).filter((t) => q.has(t)).length }))
-      .sort((a, b) => b.score - a.score)[0];
-    return `${best.s.replace(/[.!?]+$/, "")}. [${c.id}]`;
-  });
+  const picks = pack
+    .slice(0, Math.max(sentencesWanted, 6))
+    .map((c) => {
+      const best = (c.text.match(/(?:[^.!?]|\.(?=\d))+[.!?]+/g) ?? [c.text])
+        .map((s) => ({ s: s.trim(), score: tokenize(s).filter((t) => q.has(t)).length }))
+        .sort((a, b) => b.score - a.score)[0];
+      return { id: c.id, text: best.s.replace(/[.!?]+$/, ""), score: best.score };
+    })
+    .filter((p) => p.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, sentencesWanted)
+    .map((p) => `${p.text}. [${p.id}]`);
   return picks.length ? picks.join(" ") : "Your vault has nothing on this yet.";
 }
 
@@ -140,8 +154,9 @@ export function prepareAnswer(question: string, opts: AnswerOptions = {}): Prepa
   const route = routeFor(harness, check.cleanText);
   const { pack, telemetry } = runFunnel(check.cleanText, wikiCorpus(check.cleanText, notes), { slugs: opts.slugs, stage2K: route.stage2K, graphExpand: route.graphExpand });
   const topScore = pack[0]?.score ?? 0;
-  if (topScore < MIN_EVIDENCE_SCORE) {
-    appendAudit({ actor: "chat", action: "answer", target: "question", decision: "ABSTAIN", reason: `top evidence score ${topScore.toFixed(2)} < ${MIN_EVIDENCE_SCORE}`, input: question });
+  const threshold = evidenceThreshold(pack);
+  if (topScore < threshold) {
+    appendAudit({ actor: "chat", action: "answer", target: "question", decision: "ABSTAIN", reason: `top evidence score ${topScore.toFixed(2)} < adaptive threshold ${threshold.toFixed(2)}`, input: question });
     return {
       answer: mode === "voice" ? "My notes don't cover that yet — want me to watch for it?" : "Your vault has no evidence for this yet. Want me to watch for it?",
       citations: [], unsupported: [], faithfulness: 1, telemetry, provider: "sandbox", latencyMs: Date.now() - started,
@@ -161,7 +176,7 @@ export const llmOptionsFor = (mode: "text" | "voice", signal?: AbortSignal): Llm
 
 /** Citation verification always runs on the final full text (streamed or not); no LLM text -> extractive fallback. */
 export function finishAnswer(prep: PreparedAnswer, llmText: string | null, provider: LlmProvider): ChatAnswer {
-  const answer = llmText ? normalizeCitations(llmText) : extractiveAnswer(prep.question, prep.pack, prep.mode === "voice" ? 2 : 3);
+  const answer = llmText ? normalizeCitations(llmText) : extractiveAnswer(prep.question, prep.pack, 2);
   // A "no evidence" reply is an abstention, not a claim: it must not carry citations.
   const abstains = answer.length < 320 && /\b(?:does\s+not\s+contain|do(?:es)?n't\s+contain|no\s+evidence|not\s+covered|don't\s+cover|can(?:not|'t)\s+find|no\s+information|no\s+mention|not\s+mentioned)\b/i.test(answer);
   if (abstains) {

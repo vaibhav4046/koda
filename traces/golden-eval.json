@@ -4,110 +4,110 @@
     "provider": "sandbox",
     "questions": 10,
     "recallAtK": 1,
-    "citationPrecision": 0.6,
+    "citationPrecision": 0.75,
     "keyFactCoverage": 0.8,
     "faithfulness": 1,
     "abstentionQuestions": 6,
     "abstentionAccuracy": 1,
     "meanPackedTokens": 1374,
-    "meanLatencyMs": 10,
-    "p50LatencyMs": 9
+    "meanLatencyMs": 6,
+    "p50LatencyMs": 5
   },
   "rows": [
     {
       "id": "g01",
       "question": "What BLEU score did the Transformer reach on WMT 2014 English-to-German?",
       "provider": "sandbox",
-      "answer": "## Key claims - Reaches 28.4 BLEU on WMT 2014 English-to-German, beating prior best results including ensembles by over 2 BLEU. [attention-is-all-you-need#0] ## Why it matters to you Every model KODA calls is a Transformer; its context window limits are the reason KODA packs a bounded context. [attention-is-all-you-need#1] Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection. [self-rag#0]",
+      "answer": "## Key claims - Reaches 28.4 BLEU on WMT 2014 English-to-German, beating prior best results including ensembles by over 2 BLEU. [attention-is-all-you-need#0] ## Why it matters to you Every model KODA calls is a Transformer; its context window limits are the reason KODA packs a bounded context. [attention-is-all-you-need#1]",
       "k": 6,
       "recallAtK": 1,
-      "citationPrecision": 0.667,
+      "citationPrecision": 1,
       "keyFactCoverage": 1,
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1077,
-      "latencyMs": 8
+      "latencyMs": 7
     },
     {
       "id": "g02",
       "question": "What single-model BLEU did the Transformer set on WMT 2014 English-to-French, and how long did training take?",
       "provider": "sandbox",
-      "answer": "- Sets a single-model state of the art of 41.8 BLEU on WMT 2014 English-to-French after 3.5 days of training on eight GPUs. [attention-is-all-you-need#0] ## Why it matters to you Every model KODA calls is a Transformer; its context window limits are the reason KODA packs a bounded context. [attention-is-all-you-need#1] ## Limitations Evaluates a fixed set of 2023 models; newer long-context training may change the curve. [lost-in-the-middle#1]",
+      "answer": "- Sets a single-model state of the art of 41.8 BLEU on WMT 2014 English-to-French after 3.5 days of training on eight GPUs. [attention-is-all-you-need#0] ## Limitations Evaluates a fixed set of 2023 models; newer long-context training may change the curve. [lost-in-the-middle#1]",
       "k": 10,
       "recallAtK": 1,
-      "citationPrecision": 0.667,
+      "citationPrecision": 0.5,
       "keyFactCoverage": 1,
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1581,
-      "latencyMs": 14
+      "latencyMs": 7
     },
     {
       "id": "g03",
       "question": "Which retriever and generator does RAG combine, and how many passages are in its Wikipedia index?",
       "provider": "sandbox",
-      "answer": "Combines a parametric seq2seq generator with a non-parametric dense index of Wikipedia so the model can look facts up instead of memorising them. [retrieval-augmented-generation#0] a 21M-passage Wikipedia index; BART conditions on them, marginalising per sequence (RAG-Sequence) or per token (RAG-Token). [retrieval-augmented-generation#1] Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection. [self-rag#0]",
+      "answer": "a 21M-passage Wikipedia index; BART conditions on them, marginalising per sequence (RAG-Sequence) or per token (RAG-Token). [retrieval-augmented-generation#1] Combines a parametric seq2seq generator with a non-parametric dense index of Wikipedia so the model can look facts up instead of memorising them. [retrieval-augmented-generation#0]",
       "k": 8,
       "recallAtK": 1,
-      "citationPrecision": 0.667,
+      "citationPrecision": 1,
       "keyFactCoverage": 0.667,
       "missingFacts": [
         "DPR"
       ],
       "faithfulness": 1,
       "packedTokens": 1332,
-      "latencyMs": 11
+      "latencyMs": 5
     },
     {
       "id": "g04",
       "question": "On which open-domain QA benchmarks does RAG set the state of the art?",
       "provider": "sandbox",
-      "answer": "## Key claims - RAG sets the state of the art on three open-domain QA benchmarks: Natural Questions, WebQuestions and CuratedTrec. [retrieval-augmented-generation#0] ## Key claims - Self-RAG 7B and 13B outperform ChatGPT and retrieval-augmented Llama2-chat on open-domain QA, reasoning and fact verification. [self-rag#0] ## Limitations Evaluates a fixed set of 2023 models; newer long-context training may change the curve. [lost-in-the-middle#1]",
+      "answer": "## Key claims - RAG sets the state of the art on three open-domain QA benchmarks: Natural Questions, WebQuestions and CuratedTrec. [retrieval-augmented-generation#0] ## Key claims - Self-RAG 7B and 13B outperform ChatGPT and retrieval-augmented Llama2-chat on open-domain QA, reasoning and fact verification. [self-rag#0]",
       "k": 9,
       "recallAtK": 1,
-      "citationPrecision": 0.333,
+      "citationPrecision": 0.5,
       "keyFactCoverage": 1,
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1507,
-      "latencyMs": 13
+      "latencyMs": 7
     },
     {
       "id": "g05",
       "question": "What shape does accuracy follow as the relevant document moves through a long context?",
       "provider": "sandbox",
-      "answer": "## Key claims - Accuracy follows a U-shaped curve over the position of the relevant document in multi-document QA. [lost-in-the-middle#0] ## Key claims - Virtual context management lets a fixed-window model analyse documents far larger than its context. [memgpt#0] # LongLLMLingua: Accelerating and Enhancing LLMs in Long Context Scenarios via Prompt Compression ## TL;DR Question-aware prompt compression that keeps the tokens relevant to the question and reorders documents so key evidence is not lost in the middle. [longllmlingua#0]",
+      "answer": "## Key claims - Accuracy follows a U-shaped curve over the position of the relevant document in multi-document QA. [lost-in-the-middle#0] # LongLLMLingua: Accelerating and Enhancing LLMs in Long Context Scenarios via Prompt Compression ## TL;DR Question-aware prompt compression that keeps the tokens relevant to the question and reorders documents so key evidence is not lost in the middle. [longllmlingua#0]",
       "k": 9,
       "recallAtK": 1,
-      "citationPrecision": 0.333,
+      "citationPrecision": 0.5,
       "keyFactCoverage": 1,
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1498,
-      "latencyMs": 9
+      "latencyMs": 7
     },
     {
       "id": "g06",
       "question": "By how much does LongLLMLingua improve NaturalQuestions accuracy, and with how many fewer tokens?",
       "provider": "sandbox",
-      "answer": "## Key claims - Improves NaturalQuestions accuracy by up to 21.4% with about 4x fewer tokens on GPT-3.5-Turbo. [longllmlingua#0] Trains a model to decide when to retrieve and to critique its own output with reflection tokens, improving factuality and citation accuracy. [self-rag#0] ## Why it matters to you Stuffing more chunks into a prompt is not free, which is why KODA packs a small, salient context instead (see [[longllmlingua]]). [lost-in-the-middle#1]",
+      "answer": "## Key claims - Improves NaturalQuestions accuracy by up to 21.4% with about 4x fewer tokens on GPT-3.5-Turbo. [longllmlingua#0] Trains a model to decide when to retrieve and to critique its own output with reflection tokens, improving factuality and citation accuracy. [self-rag#0]",
       "k": 8,
       "recallAtK": 1,
-      "citationPrecision": 0.333,
+      "citationPrecision": 0.5,
       "keyFactCoverage": 1,
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1299,
-      "latencyMs": 9
+      "latencyMs": 5
     },
     {
       "id": "g07",
       "question": "How does MemGPT manage memory beyond its context window?",
       "provider": "sandbox",
-      "answer": "# MemGPT: Towards LLMs as Operating Systems ## TL;DR Treats the context window like RAM and external storage like disk, letting an LLM page memories in and out to work beyond its window. [memgpt#0] ## Limitations Evaluates a fixed set of 2023 models; newer long-context training may change the curve. [lost-in-the-middle#1] LongLLMLingua: Accelerating and Enhancing LLMs in Long Context Scenarios via Prompt Compression. [longllmlingua#0]",
+      "answer": "# MemGPT: Towards LLMs as Operating Systems ## TL;DR Treats the context window like RAM and external storage like disk, letting an LLM page memories in and out to work beyond its window. [memgpt#0] ## Why it matters to you KODA's Obsidian vault plays the archival-memory role: durable, inspectable, and paged into context only when relevant. [memgpt#1]",
       "k": 9,
       "recallAtK": 1,
-      "citationPrecision": 0.333,
+      "citationPrecision": 1,
       "keyFactCoverage": 0,
       "missingFacts": [
         "archival storage",
@@ -115,16 +115,16 @@
       ],
       "faithfulness": 1,
       "packedTokens": 1498,
-      "latencyMs": 10
+      "latencyMs": 7
     },
     {
       "id": "g08",
       "question": "Which reflection tokens does Self-RAG generate?",
       "provider": "sandbox",
-      "answer": "# Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection ## TL;DR Trains a model to decide when to retrieve and to critique its own output with reflection tokens, improving factuality and citation accuracy. [self-rag#0] ## Limitations Retrieval quality bounds answer quality, and the model always retrieves even when it does not need to, which [[self-rag]] addresses. [retrieval-augmented-generation#1] ## Limitations Requires fine-tuning with reflection tokens; cannot be applied to a closed API model as-is. [self-rag#1]",
+      "answer": "# Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection ## TL;DR Trains a model to decide when to retrieve and to critique its own output with reflection tokens, improving factuality and citation accuracy. [self-rag#0] ## Limitations Retrieval quality bounds answer quality, and the model always retrieves even when it does not need to, which [[self-rag]] addresses. [retrieval-augmented-generation#1]",
       "k": 8,
       "recallAtK": 1,
-      "citationPrecision": 0.667,
+      "citationPrecision": 0.5,
       "keyFactCoverage": 0.333,
       "missingFacts": [
         "IsRel",
@@ -132,13 +132,13 @@
       ],
       "faithfulness": 1,
       "packedTokens": 1332,
-      "latencyMs": 9
+      "latencyMs": 4
     },
     {
       "id": "g09",
       "question": "RAG always retrieves even when it does not need to. Which approach makes retrieval on-demand?",
       "provider": "sandbox",
-      "answer": "## Limitations Retrieval quality bounds answer quality, and the model always retrieves even when it does not need to, which [[self-rag]] addresses. [retrieval-augmented-generation#1] - Reflection tokens make retrieval on-demand rather than always-on. [self-rag#0] Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. [retrieval-augmented-generation#0]",
+      "answer": "## Limitations Retrieval quality bounds answer quality, and the model always retrieves even when it does not need to, which [[self-rag]] addresses. [retrieval-augmented-generation#1] - Reflection tokens make retrieval on-demand rather than always-on. [self-rag#0]",
       "k": 9,
       "recallAtK": 1,
       "citationPrecision": 1,
@@ -146,13 +146,13 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1427,
-      "latencyMs": 10
+      "latencyMs": 5
     },
     {
       "id": "g10",
       "question": "How does LongLLMLingua mitigate the position bias reported in Lost in the Middle?",
       "provider": "sandbox",
-      "answer": "- Document reordering mitigates the position bias reported in Lost in the Middle. [longllmlingua#0] # Lost in the Middle: How Language Models Use Long Contexts ## TL;DR Language models use information best when it sits at the start or end of the context and worst when it is in the middle. [lost-in-the-middle#0] ## Why it matters to you Stuffing more chunks into a prompt is not free, which is why KODA packs a small, salient context instead (see [[longllmlingua]]). [lost-in-the-middle#1]",
+      "answer": "- Document reordering mitigates the position bias reported in Lost in the Middle. [longllmlingua#0] # Lost in the Middle: How Language Models Use Long Contexts ## TL;DR Language models use information best when it sits at the start or end of the context and worst when it is in the middle. [lost-in-the-middle#0]",
       "k": 7,
       "recallAtK": 1,
       "citationPrecision": 1,
@@ -160,7 +160,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1186,
-      "latencyMs": 7
+      "latencyMs": 3
     },
     {
       "id": "u01",
@@ -174,7 +174,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 869,
-      "latencyMs": 7,
+      "latencyMs": 4,
       "abstainPass": true
     },
     {
@@ -189,7 +189,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 977,
-      "latencyMs": 7,
+      "latencyMs": 4,
       "abstainPass": true
     },
     {
@@ -204,7 +204,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 756,
-      "latencyMs": 7,
+      "latencyMs": 4,
       "abstainPass": true
     },
     {
@@ -219,7 +219,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 795,
-      "latencyMs": 6,
+      "latencyMs": 3,
       "abstainPass": true
     },
     {
@@ -234,7 +234,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1173,
-      "latencyMs": 8,
+      "latencyMs": 4,
       "abstainPass": true
     },
     {
@@ -249,9 +249,9 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1173,
-      "latencyMs": 8,
+      "latencyMs": 4,
       "abstainPass": true
     }
   ],
-  "ranAt": "2026-11-30T16:02:43.242Z"
+  "ranAt": "2026-11-30T16:44:44.911Z"
 }
