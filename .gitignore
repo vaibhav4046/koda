@@ -12,3 +12,6 @@ coverage/
 *.log
 .claude/
 media/
+traces/runs/
+traces/events.jsonl
+traces/last-run.json

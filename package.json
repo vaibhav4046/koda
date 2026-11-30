@@ -16,7 +16,8 @@
     "agent:kill": "tsx scripts/kill.ts",
     "evals": "tsx scripts/run-evals.ts",
     "bench": "tsx scripts/bench-context.ts",
-    "mcp": "tsx mcp/stdio.ts"
+    "mcp": "tsx mcp/stdio.ts",
+    "demo:autonomous": "tsx scripts/run-agent.ts --receipt"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.17.0",
