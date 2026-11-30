@@ -7,13 +7,14 @@ import Icon from "../Icon";
 import type { IconName } from "../Icon";
 import { useKoda } from "../KodaContext";
 import { StudioResultView } from "../StudioOutputs";
+import AdaptiveQuiz from "./AdaptiveQuiz";
 import MindMap from "./MindMap";
 import CompareTable from "./CompareTable";
 import StudyView from "./StudyView";
 import styles from "./Workspace.module.css";
 
 type ServerKind = StudioResult["kind"];
-type TileId = ServerKind | "mindmap" | "call";
+type TileId = ServerKind | "mindmap" | "call" | "adaptive";
 
 const TILES: { id: TileId; label: string; hint: string; icon: IconName }[] = [
   { id: "podcast", label: "Audio overview", hint: "Two hosts, cited", icon: "wave" },
@@ -22,6 +23,7 @@ const TILES: { id: TileId; label: string; hint: string; icon: IconName }[] = [
   { id: "mindmap", label: "Mind map", hint: "Sources and shared ideas", icon: "spark" },
   { id: "flashcards", label: "Flashcards", hint: "8 cited cards", icon: "cube" },
   { id: "quiz", label: "Quiz", hint: "5 questions", icon: "check" },
+  { id: "adaptive", label: "Adaptive quiz", hint: "Learns what you know", icon: "spark" },
   { id: "guide", label: "Study guide", hint: "Glossary + review", icon: "doc" },
   { id: "compare", label: "Compare papers", hint: "Side-by-side table", icon: "list" },
   { id: "timeline", label: "Timeline", hint: "What changed when", icon: "clock" },
@@ -41,6 +43,7 @@ interface Output {
   createdAt: string;
   result?: StudioResult;
   isMap?: boolean;
+  isAdaptive?: boolean;
 }
 
 interface StudioPaneProps {
@@ -67,6 +70,7 @@ export default function StudioPane({ title, scope, sources, onOpenNote }: Studio
   const run = async (tile: (typeof TILES)[number]) => {
     if (tile.id === "call") return openCall({ focusSlugs: scope.slice(0, 8), origin: "notebook" });
     if (tile.id === "mindmap") return save({ label: `Mind map · ${sources.length} sources`, isMap: true });
+    if (tile.id === "adaptive") return save({ label: "Adaptive quiz", isAdaptive: true });
     setPending(tile.id);
     try {
       const result = await postJson<StudioResult>("/api/studio", { kind: tile.id, slugs: scope.length ? scope : undefined, mode: tile.id === "podcast" ? mode : undefined });
@@ -122,6 +126,7 @@ export default function StudioPane({ title, scope, sources, onOpenNote }: Studio
           </li>
         ))}
       </ul>
+      {open?.isAdaptive && <AdaptiveQuiz key={open.id} scope={scope} />}
       {open?.isMap && <MindMap title={title} notes={sources} onOpenNote={onOpenNote} />}
       {open?.result && <OutputView result={open.result} scope={scope} />}
     </section>

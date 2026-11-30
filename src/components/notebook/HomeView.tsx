@@ -12,6 +12,7 @@ import type { WikiConcept } from "./derive";
 import FeaturedRow from "./FeaturedRow";
 import NotebookCard from "./NotebookCard";
 import TodayStrip from "./TodayStrip";
+import MasteryLine from "./MasteryLine";
 import { useNotebooks } from "./useNotebooks";
 import styles from "./Home.module.css";
 
@@ -55,6 +56,7 @@ export default function HomeView({ mode }: HomeViewProps) {
     <section className={styles.home} aria-labelledby="home-heading">
       {mode === "all" && <StoriesRow notebooks={book.notebooks} notes={notes} />}
       <TodayStrip deadlines={vault.data?.deadlines ?? []} />
+      <MasteryLine />
       {mode === "all" && <DailyBrief />}
       <div className={styles.toolbar}>
         <h1 id="home-heading" className="display display-section">
