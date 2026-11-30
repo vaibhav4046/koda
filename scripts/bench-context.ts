@@ -4,6 +4,7 @@
  */
 import { p, writeJson } from "../src/lib/fsio";
 import { runFunnel, type FunnelDoc } from "../src/lib/context/funnel";
+import { indexDocs } from "../src/lib/context/indexCache";
 
 const DOCS = 10_000;
 const WORDS_PER_DOC = 1_200; // plus number phrases: ~12 chunks of 120 words per doc -> ~120k chunks
@@ -34,6 +35,10 @@ function makeDoc(i: number): FunnelDoc {
 const t0 = performance.now();
 const corpus = Array.from({ length: DOCS }, (_, i) => makeDoc(i));
 const buildMs = performance.now() - t0;
+// One-time cold index build (indexCache.ts), reported separately so query latency is the warm path.
+const t1 = performance.now();
+indexDocs(corpus);
+const indexBuildMs = performance.now() - t1;
 
 const budgets = [1000, 2500, 4000];
 const runs = budgets.flatMap((budget) =>
@@ -60,10 +65,10 @@ const summary = budgets.map((budget) => {
 const sample = runs.find((r) => r.budget === 2500);
 const result = {
   generatedAt: new Date().toISOString(),
-  corpus: { docs: DOCS, chunks: sample?.totalChunks, rawTokensValid: sample?.rawTokens, buildMs: Math.round(buildMs) },
+  corpus: { docs: DOCS, chunks: sample?.totalChunks, rawTokensValid: sample?.rawTokens, buildMs: Math.round(buildMs), indexBuildMs: Math.round(indexBuildMs) },
   stagePruning: sample && { totalChunks: sample.totalChunks, stage1KeptDocs: sample.stage1Kept, stage2Chunks: sample.stage2Kept, packedChunks: sample.stage3Chunks, expiredPruned: sample.expiredPruned, compressionPct: sample.compressionPct },
   budgets: summary,
-  note: "Synthetic corpus, single process, approx tokens = chars/4. Latency includes chunking stage-1 survivors and BM25 indexing per query.",
+  note: "Synthetic corpus, single process, approx tokens = chars/4. Latency is per query on the warm cached index; the one-time cold index build is corpus.indexBuildMs. Changed docs re-index incrementally.",
 };
 writeJson(p("traces", "context-bench.json"), result);
 process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);

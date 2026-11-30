@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { SystemStatus } from "@/lib/types";
+import { indexStats } from "@/lib/context/indexCache";
 import { activeProvider } from "@/lib/llm";
 import { verifyAuditChain } from "@/lib/safety/audit";
 import { listApprovals } from "@/lib/safety/approvals";
@@ -26,5 +27,6 @@ export function GET(): NextResponse<SystemStatus> {
     auditValid: audit.valid,
     lastRun: loadLastRun(),
     schedules: listSchedules(),
+    indexCache: indexStats(),
   });
 }

@@ -1,7 +1,8 @@
 /** Grounded Q&A over the vault: sanitize -> harness route -> funnel -> cite-every-sentence LLM -> citation verifier. */
 import type { ChatAnswer, Citation, ContextTelemetry, LlmProvider, VaultNote } from "./types";
-import { complete } from "./llm";
+import { activeProvider, complete } from "./llm";
 import type { ChatMessage, LlmOptions } from "./llm";
+import { cachedAnswer } from "./context/answerCache";
 import { recordQuery, loadProfile } from "./context/cognition";
 import { runFunnel } from "./context/funnel";
 import { wikiCorpus } from "./wiki/corpus";
@@ -169,6 +170,9 @@ export function finishAnswer(prep: PreparedAnswer, llmText: string | null, provi
 export async function answerQuestion(question: string, opts: AnswerOptions = {}): Promise<ChatAnswer> {
   const prep = prepareAnswer(question, opts);
   if (!("messages" in prep)) return prep;
-  const llm = await complete(prep.messages, llmOptionsFor(prep.mode, opts.signal));
+  // Same question over the same packed context: reuse the answer (LRU, 10 min TTL).
+  const { value: llm } = await cachedAnswer(`${prep.mode}:${prep.question}`, prep.pack, activeProvider(), () =>
+    complete(prep.messages, llmOptionsFor(prep.mode, opts.signal)),
+  );
   return finishAnswer(prep, llm?.text ?? null, llm?.provider ?? "sandbox");
 }

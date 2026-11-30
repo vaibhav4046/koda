@@ -2,7 +2,7 @@
 import { approxTokens } from "../fsio";
 import { tokenize } from "./bm25";
 
-export interface Chunk { id: string; slug: string; title: string; text: string }
+export interface Chunk { id: string; slug: string; title: string; text: string; /** Precomputed approxTokens(text) (indexCache LUT). */ tokens?: number }
 export interface ScoredChunk extends Chunk { score: number }
 export interface PackedChunk extends ScoredChunk { tokens: number; trimmed: boolean }
 
@@ -56,7 +56,7 @@ export function packChunks(chunks: ScoredChunk[], query: string, budget: number,
   for (const c of chunks) {
     const remaining = budget - used;
     if (remaining <= 8) break;
-    const tokens = approxTokens(c.text);
+    const tokens = c.tokens ?? approxTokens(c.text);
     if (tokens <= remaining) {
       out.push({ ...c, tokens, trimmed: false });
       used += tokens;
