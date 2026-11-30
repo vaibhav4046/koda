@@ -4,6 +4,8 @@
 
 Agentware 2026 · Research & Study track · MIT
 
+**Demo video (2:37):** https://youtu.be/BdnPPS0LXpU
+
 ## See it
 
 Real screenshots from the recorded demo run (no mock-ups).
