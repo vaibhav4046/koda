@@ -136,10 +136,12 @@ export default function PaperModal({ paper, onClose, onFeedback, onOpenStudio, o
           )}
           <p className={styles.abstract}>{paper.abstract || "No abstract available."}</p>
           {paper.arxivId && <Figures slug="x-arxiv" arxivId={paper.arxivId} />}
-          <div className={styles.dialogScore}>
-            <p className="label">Why {score}%</p>
-            <ScoreBreakdown breakdown={paper.breakdown} />
-          </div>
+          {paper.matchScore > 0 && (
+            <div className={styles.dialogScore}>
+              <p className="label">Why {score}%</p>
+              <ScoreBreakdown breakdown={paper.breakdown} />
+            </div>
+          )}
           {link && (
             <a className={styles.sourceLink} href={link} target="_blank" rel="noopener noreferrer">
               Source <Icon name="external" size={13} />

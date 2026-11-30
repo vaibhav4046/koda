@@ -50,7 +50,10 @@ export default function ExploreView() {
   );
   const actions = useStackActions({ stack, onExplore });
 
-  const stackPapers = useMemo(() => stack.state.items.map(stackPaper), [stack.state.items]);
+  const stackPapers = useMemo(() => {
+    const ranked = new Map((forYou.data?.papers ?? []).map((p) => [p.id, p]));
+    return stack.state.items.map((i) => stackPaper(i, ranked.get(i.id)));
+  }, [stack.state.items, forYou.data]);
   const papers: RankedPaperX[] = isDeeper ? (res.data?.papers ?? []) : stackPapers;
   const positionOf = useCallback((id: string) => papers.findIndex((p) => p.id === id), [papers]);
   const { observe, markOpened } = useSkipSignals((id) => {
@@ -105,7 +108,7 @@ export default function ExploreView() {
         <span className={styles.count}>{isDeeper ? `${papers.length} papers ranked for you` : "Today's stack, then you're done"}</span>
       </header>
 
-      <StackBar progress={stack.progress} vaultCount={status?.vaultCount ?? 0} linkCount={stack.linkCount} pulseKey={actions.pulseKey} tuned={actions.tuned} isDeeper={isDeeper} />
+      <StackBar progress={stack.progress} vaultCount={status ? status.vaultCount : null} linkCount={stack.notes.length || status?.vaultCount === 0 ? stack.linkCount : null} pulseKey={actions.pulseKey} tuned={actions.tuned} isDeeper={isDeeper} />
 
       {/* Always rendered: the stack comes from localStorage, so the view toggle must not wait for the ranked feed. */}
       <ExploreToolbar

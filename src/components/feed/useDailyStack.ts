@@ -31,16 +31,17 @@ export const fromNote = (n: NoteCard): StackItem => ({
 });
 const fromPaper = (p: RankedPaperX): StackItem => ({
   id: p.id, title: p.title, abstract: p.abstract, tags: p.tags, url: p.url, origin: "ranked",
-  publishedAt: p.publishedAt, thumbnailUrl: p.thumbnailUrl, arxivId: p.arxivId, matchScore: p.matchScore,
+  publishedAt: p.publishedAt, thumbnailUrl: p.thumbnailUrl, arxivId: p.arxivId, matchScore: p.matchScore, breakdown: p.breakdown,
 });
 
-/** Renders a stored stack item with the same cards as the feed (zeroed score parts: it was picked, not re-scored). */
-export function stackPaper(i: StackItem): ShelfPaperX {
+/** Renders a stored stack item with the same cards as the feed. Score parts come from its ranked twin (or the stored copy);
+ *  vault-only items stay unscored (matchScore 0), which hides "Why X%?". */
+export function stackPaper(i: StackItem, ranked?: RankedPaperX): ShelfPaperX {
   const source: Paper["source"] = i.origin === "sweep" ? "snapshot" : i.arxivId ? "arxiv" : "openalex";
   return {
     id: i.id, title: i.title, abstract: i.abstract, authors: [], publishedAt: i.publishedAt ?? "", tags: i.tags, upvotes: 0, url: i.url,
-    source, thumbnailUrl: i.thumbnailUrl, arxivId: i.arxivId, matchScore: i.matchScore ?? 0, isExploration: false,
-    breakdown: { affinity: 0, repulsion: 0, freshness: 0, velocity: 0 }, shelf: "for-you",
+    source, thumbnailUrl: i.thumbnailUrl, arxivId: i.arxivId, matchScore: ranked?.matchScore ?? i.matchScore ?? 0, isExploration: false,
+    breakdown: ranked?.breakdown ?? i.breakdown ?? { affinity: 0, repulsion: 0, freshness: 0, velocity: 0 }, shelf: "for-you",
     reason: i.origin === "sweep" ? "filed by today's sweep: already in your vault" : "top-ranked for you today",
   };
 }

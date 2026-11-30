@@ -2,6 +2,7 @@
  * Today's Stack: a bounded daily batch (6–8 items) with progress, a caught-up state and local-date rollover.
  * Pure: the caller persists the state (localStorage) and supplies candidates.
  */
+import type { ScoreBreakdown } from "@/lib/types";
 import { pageEstimate } from "./spark";
 
 export const STACK_MIN = 6;
@@ -23,6 +24,8 @@ export interface StackItem {
   thumbnailUrl?: string;
   arxivId?: string;
   matchScore?: number;
+  /** Ranker score parts behind matchScore; absent for vault-only items (never scored). */
+  breakdown?: ScoreBreakdown;
 }
 
 export interface StackState {

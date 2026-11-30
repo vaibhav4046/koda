@@ -60,7 +60,7 @@ export default function PaperCard({ paper, aspect, onOpen, register, onSeen, isR
             </span>
           ))}
         </div>
-        <div className={styles.why}>
+        {paper.matchScore > 0 && <div className={styles.why}>
           <button type="button" className={styles.whyBtn} aria-describedby={tipId}>
             Why {score}%?
           </button>
@@ -86,7 +86,7 @@ export default function PaperCard({ paper, aspect, onOpen, register, onSeen, isR
               </>
             )}
           </div>
-        </div>
+        </div>}
       </div>
     </article>
   );
