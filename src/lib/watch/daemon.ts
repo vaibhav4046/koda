@@ -1,5 +1,5 @@
 /**
- * The autonomous run: planner -> scout -> sentry -> curator -> scribe -> briefer.
+ * The autonomous run: planner -> scout -> sentry -> curator -> scribe -> librarian -> briefer.
  * The kill switch is checked before every step and its AbortSignal reaches every fetch and LLM call.
  */
 import type { Paper, RunSummary, VaultNote } from "../types";
@@ -16,7 +16,11 @@ import { listDeadlines } from "../vault/deadlines";
 import { getNote, listNotes, writeNote } from "../vault/obsidian";
 import { seedVault } from "../vault/seed";
 import { composeBrief, writeBrief } from "../agents/briefer";
+import { fileIntoNotebooks } from "../notebooks";
+import { generateDailyAudio } from "../dailyAudio";
 import { curate } from "../agents/curator";
+import { runLibrarian } from "../agents/librarian";
+import { newWikiRun, writeRaw } from "../wiki/store";
 import { composeNote, extractiveSections, llmSections, relatedNotes } from "../agents/scribe";
 import { fetchCandidates, fetchPaperMarkdown, type FetchCandidatesOptions } from "./sources";
 import { rankPapers } from "./recommender";
@@ -116,7 +120,17 @@ async function scribe(ctx: Ctx, paper: Paper, novelty: number, notes: VaultNote[
   appendAudit({ actor: "scribe", action: "write_note", target: note.slug, decision: write.verdict, reason: write.reason, input: note.body });
   if (write.verdict !== "ALLOW") return null;
   writeNote(note);
-  ctx.t.emit("scribe", "decision", `Filed [[${note.slug}]]`, { links });
+  const raw = writeRaw(newWikiRun("scribe", false), note.slug, `# ${paper.title}
+
+> ${paper.url || paper.id} (${paper.source}), fetched ${note.filedAt}
+
+## Abstract
+${paper.abstract}
+${full ? `
+## Full text (sanitized)
+${full}
+` : ""}`);
+  ctx.t.emit("scribe", "decision", `Filed [[${note.slug}]]`, { links, raw: raw.reason });
   return note.slug;
 }
 
@@ -148,12 +162,35 @@ async function execute(ctx: Ctx, opts: RunOptions): Promise<void> {
     }
   }
   checkpoint(ctx);
+  const lib = await runLibrarian(ctx.t, ctx.s.filed, { signal: ctx.signal, llmCallsUsed: ctx.s.llmCalls, checkpoint: () => checkpoint(ctx) });
+  ctx.s.llmCalls += lib.llmCalls;
+  checkpoint(ctx);
   const gate = evaluateAction({ action: "update_brief", actor: "briefer", target: "reading-brief.md" });
   if (gate.verdict === "ALLOW") {
     const filed = ctx.s.filed.map((s) => getNote(s)).filter((n): n is VaultNote => n !== null);
     writeBrief(composeBrief(filed, listDeadlines(), confusionRadar(loadProfile()), listNotes().sort((a, b) => b.filedAt.localeCompare(a.filedAt))));
     appendAudit({ actor: "briefer", action: "update_brief", target: "reading-brief.md", decision: "ALLOW", reason: `${filed.length} new notes`, input: ctx.s.filed });
     ctx.t.emit("briefer", "step", "Reading brief updated", { filed: ctx.s.filed });
+  }
+  const filedNotes = ctx.s.filed.map((s) => getNote(s)).filter((n): n is VaultNote => n !== null);
+  const changes = fileIntoNotebooks(filedNotes);
+  for (const c of changes) {
+    ctx.t.emit("briefer", "decision", `Added ${c.slugs.length} paper${c.slugs.length === 1 ? "" : "s"} to notebook '${c.title}'`, { slugs: c.slugs });
+  }
+  if (changes.some((c) => c.title === "Daily Curiosity")) await morningAudio(ctx);
+}
+
+/** Script only (no TTS): audio is synthesized on play, which keeps the voice quota for what is actually heard. */
+async function morningAudio(ctx: Ctx): Promise<void> {
+  const gate = evaluateAction({ action: "llm_call", actor: "briefer", target: "daily-audio", llmCalls: ctx.s.llmCalls });
+  if (gate.verdict !== "ALLOW") return void ctx.t.emit("briefer", "guardrail", `Morning audio skipped: ${gate.reason}`);
+  try {
+    const audio = await generateDailyAudio(ctx.signal);
+    ctx.s.llmCalls += 1;
+    if (audio) ctx.t.emit("briefer", "step", `Morning audio ready: ${audio.slugs.length} papers · ~${audio.minutes} min`, { slugs: audio.slugs, provider: audio.result.provider });
+  } catch (err) {
+    if (err instanceof KillSwitchError || ctx.signal.aborted) throw err;
+    ctx.t.emit("briefer", "error", `Morning audio failed: ${(err as Error).message}`);
   }
 }
 

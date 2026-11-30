@@ -1,8 +1,11 @@
 /** Human-approval queue (.koda/approvals.json). Approving executes the held action; denying discards it. */
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import type { AgentName, PendingApproval } from "../types";
-import { paths, readJson, writeJson } from "../fsio";
+import { p, paths, readJson, writeJson } from "../fsio";
 import { deleteNoteApproved, writeNote, type NewNote } from "../vault/obsidian";
+import { deleteNotebook } from "../notebooks";
 import { appendAudit } from "./audit";
 import { assertNotKilled } from "./killswitch";
 
@@ -18,7 +21,7 @@ export function listApprovals(all = false): PendingApproval[] {
 }
 
 export function requestApproval(input: {
-  action: "delete_note" | "overwrite_note" | "wipe_vault";
+  action: "delete_note" | "overwrite_note" | "wipe_vault" | "delete_notebook" | "inbox_file";
   target: string;
   reason: string;
   requestedBy: AgentName | "mcp";
@@ -30,8 +33,18 @@ export function requestApproval(input: {
   return strip(item);
 }
 
+/** Approved inbox triage: file the proposed note, then remove the rough original from vault/inbox/. */
+function fileInboxItem(target: string, note: NewNote): string {
+  const src = p("vault", "inbox", path.basename(target));
+  writeNote(note);
+  fs.rmSync(src, { force: true });
+  return `filed inbox/${path.basename(target)} as [[${note.slug}]]`;
+}
+
 function execute(item: StoredApproval): string {
+  if (item.action === "delete_notebook") return deleteNotebook(item.target) ? `deleted notebook ${item.target} (its notes stay in the vault)` : `${item.target} was already gone`;
   if (item.action === "delete_note") return deleteNoteApproved(item.target) ? `deleted ${item.target}` : `${item.target} was already gone`;
+  if (item.action === "inbox_file" && item.payload) return fileInboxItem(item.target, item.payload);
   if (item.action === "overwrite_note" && item.payload) {
     writeNote(item.payload, { approvedOverwrite: true });
     return `overwrote ${item.target}`;

@@ -1,0 +1,242 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  color: var(--text);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font: 600 14px/1 var(--font-ui);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.tab:hover {
+  color: var(--heading);
+  background: var(--raised);
+}
+
+.tab[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.tab:focus-visible,
+.link:focus-visible,
+.concept:focus-visible,
+.run:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.body {
+  min-width: 0;
+}
+
+.empty,
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger-text);
+  background: var(--danger-soft);
+  border-radius: var(--radius-s);
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.skeleton {
+  height: 160px;
+  border-radius: var(--radius-m);
+  background: var(--raised);
+}
+
+.meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.concepts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.concept {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.concept:hover {
+  border-color: var(--hairline-strong);
+  transform: translateY(-1px);
+}
+
+.conceptTitle {
+  color: var(--heading);
+  font: 600 16px/1.3 var(--font-ui);
+}
+
+.tension {
+  color: var(--glow);
+  background: var(--glow-soft);
+  border-radius: var(--radius-s);
+  padding: 0 6px;
+}
+
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.log > li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.logHead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.logTitle {
+  flex: 1;
+  min-width: 0;
+  color: var(--heading);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.op {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: var(--radius-s);
+  background: var(--raised);
+  color: var(--muted);
+}
+
+.op[data-op="ingest"] {
+  background: var(--accent-soft);
+  color: var(--glow);
+}
+
+.link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--glow);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.lint {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lintBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.run {
+  padding: 8px 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 600 14px/1 var(--font-ui);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.run:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.run:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.lintGroup h4 {
+  margin: 0 0 6px;
+  color: var(--heading);
+  font: 600 14px/1.3 var(--font-ui);
+}
+
+.lintGroup ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}

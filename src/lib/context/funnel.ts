@@ -5,11 +5,14 @@
  */
 import { RECOVERABILITY_TARGET, type ContextTelemetry, type VaultNote } from "../types";
 import { approxTokens, envInt } from "../fsio";
+import { expandAliases } from "./aliases";
 import { Bm25, shingleJaccard, tokenize } from "./bm25";
 import { chunkCount, chunkText, criticalItems, packChunks, recoverability, type PackedChunk, type ScoredChunk } from "./pack";
 
 export interface FunnelDoc {
   slug: string; title: string; tags: string[]; text: string; validUntil: string | null; links: string[];
+  /** Source-type weight on BM25 scores (compiled wiki concept pages > papers). Default 1. */
+  boost?: number;
 }
 
 export interface FunnelOptions {
@@ -18,6 +21,8 @@ export interface FunnelOptions {
   slugs?: string[];
   stage2K?: number;
   graphExpand?: boolean;
+  /** Expand the query with concept aliases ("RAG" also searches "retrieval-augmented generation"). Default true. */
+  aliases?: boolean;
 }
 
 export interface FunnelResult { pack: PackedChunk[]; telemetry: ContextTelemetry }
@@ -45,15 +50,22 @@ function dedup(chunks: ScoredChunk[], threshold: number): { kept: ScoredChunk[];
   return { kept, dropped: chunks.length - kept.length };
 }
 
-export function runFunnel(query: string, docs: FunnelDoc[], opts: FunnelOptions = {}): FunnelResult {
+export function runFunnel(rawQuery: string, docs: FunnelDoc[], opts: FunnelOptions = {}): FunnelResult {
   const started = performance.now();
+  const query = opts.aliases === false ? rawQuery : expandAliases(rawQuery);
   const budget = opts.budget ?? envInt("KODA_MAX_CONTEXT_TOKENS", 2500);
   const { valid, kept, expired } = stage1(docs, query, opts);
 
   const chunks = kept.flatMap((d) => chunkText(d.slug, d.title, d.text));
   const byId = new Map(chunks.map((c) => [c.id, c]));
   const hits = new Bm25(chunks).search(query, opts.stage2K ?? 10);
-  let stage2: ScoredChunk[] = hits.map((h) => ({ ...(byId.get(h.id) as ScoredChunk), score: h.score }));
+  const boost = new Map(kept.map((d) => [d.slug, d.boost ?? 1]));
+  let stage2: ScoredChunk[] = hits
+    .map((h) => {
+      const c = byId.get(h.id) as ScoredChunk;
+      return { ...c, score: h.score * (boost.get(c.slug) ?? 1) };
+    })
+    .sort((a, b) => b.score - a.score);
   if (!stage2.length) stage2 = chunks.slice(0, 4).map((c) => ({ ...c, score: 0.01 }));
 
   let graphExpanded = 0;

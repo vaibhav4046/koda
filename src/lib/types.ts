@@ -1,6 +1,6 @@
 /** Shared contracts between the agent core, API routes, MCP server and UI. */
 
-export type PaperSource = "huggingface" | "openalex" | "arxiv" | "snapshot" | "upload";
+export type PaperSource = "huggingface" | "openalex" | "arxiv" | "snapshot" | "upload" | "keenable";
 
 export interface Paper {
   id: string;
@@ -116,6 +116,7 @@ export type AgentName =
   | "curator"
   | "scribe"
   | "briefer"
+  | "librarian"
   | "system"
   | "operator";
 
@@ -213,7 +214,7 @@ export interface TasteTopic {
 export interface ExploreResponse {
   papers: RankedPaper[];
   taste: TasteTopic[];
-  sources: Record<string, "live" | "cached" | "failed" | "snapshot">;
+  sources: Record<string, "live" | "cached" | "failed" | "snapshot" | "off">;
   /** Staged ranking counts: sourced -> firstPass -> ranked -> shown. */
   funnel?: { sourced: number; firstPass: number; ranked: number; shown: number };
 }
@@ -223,11 +224,32 @@ export interface PodcastLine {
   text: string;
 }
 
+export interface Flashcard {
+  front: string;
+  back: string;
+  /** Chunk id (slug#n) the card is grounded in. */
+  cite: string;
+}
+
+export interface QuizQuestion {
+  question: string;
+  options: string[];
+  answer: number;
+  explain: string;
+  cite: string;
+}
+
+/** Audio overview styles: a 2-minute brief, a deep dive, a critique of weak points, or a two-sided debate. */
+export type PodcastMode = "brief" | "deep" | "critique" | "debate";
+
 export interface StudioResult {
-  kind: "report" | "brief" | "podcast";
+  kind: "report" | "brief" | "podcast" | "flashcards" | "quiz";
   title: string;
   markdown: string;
   script?: PodcastLine[];
+  cards?: Flashcard[];
+  quiz?: QuizQuestion[];
+  podcastMode?: PodcastMode;
   citations: Citation[];
   provider: LlmProvider;
 }

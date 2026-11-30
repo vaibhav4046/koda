@@ -1,7 +1,7 @@
 /** KODA's MCP tools, shared by the stdio server (mcp/stdio.ts) and the HTTP JSON-RPC route (/api/mcp). */
 import { z } from "zod";
 import { loadProfile, confusionRadar, tasteTopics } from "../src/lib/context/cognition";
-import { noteToDoc, runFunnel } from "../src/lib/context/funnel";
+import { runFunnel } from "../src/lib/context/funnel";
 import { loadHarness } from "../src/lib/context/harness";
 import { lastFeed, recordFeedback } from "../src/lib/explore";
 import { paths, readText } from "../src/lib/fsio";
@@ -16,6 +16,11 @@ import { listDeadlines } from "../src/lib/vault/deadlines";
 import { listNotes, noteExists } from "../src/lib/vault/obsidian";
 import { fetchPaperMarkdown } from "../src/lib/watch/sources";
 import { startRun } from "../src/lib/watch/daemon";
+import { fileAnswer } from "../src/lib/wiki/answers";
+import { wikiCorpus } from "../src/lib/wiki/corpus";
+import { DEFAULT_EXPORT_BUDGET, MAX_EXPORT_BUDGET, exportWiki } from "../src/lib/wiki/export";
+import { computeLint } from "../src/lib/wiki/lint";
+import { newWikiRun, readLog, wikiPage, wikiPaths } from "../src/lib/wiki/store";
 
 export interface ToolDef { name: string; description: string; write: boolean; shape: z.ZodRawShape; run: (args: Record<string, unknown>) => Promise<unknown> }
 export type ToolOutput = { content: { type: "text"; text: string }[]; isError?: boolean };
@@ -32,7 +37,7 @@ export const TOOLS: ToolDef[] = [
   { name: "koda_query_context", description: "Retrieve a budgeted, cited context pack from the user's Obsidian vault for a question.", write: false,
     shape: { question: z.string().min(2).max(500), slugs: z.array(z.string()).optional() },
     run: async (a) => {
-      const { pack, telemetry } = runFunnel(str(a.question), listNotes().map(noteToDoc), { slugs: a.slugs as string[] | undefined });
+      const { pack, telemetry } = runFunnel(str(a.question), wikiCorpus(str(a.question), listNotes()), { slugs: a.slugs as string[] | undefined });
       return { chunks: pack.map((c) => ({ id: c.id, title: c.title, text: c.text })), telemetry };
     } },
   { name: "koda_get_reading_brief", description: "Read the current reading brief (markdown).", write: false, shape: {},
@@ -73,6 +78,26 @@ export const TOOLS: ToolDef[] = [
       const req = requestApproval({ action: "delete_note", target: slug, reason: "delete requested via MCP", requestedBy: "mcp" });
       return { status: "pending_approval", approvalId: req.id };
     } },
+  { name: "koda_wiki_index", description: "Read the compiled wiki catalog (index.md) and the last log entries. Read this before koda_wiki_page.", write: false, shape: {},
+    run: async () => ({ index: readText(wikiPaths.index()) ?? "", schema: readText(wikiPaths.schema()) ?? "", log: readLog(10) }) },
+  { name: "koda_wiki_page", description: "Read one wiki page by slug: a concept page, a filed answer, or a source-summary note.", write: false,
+    shape: { slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,80}$/) },
+    run: async (a) => {
+      const page = wikiPage(str(a.slug));
+      if (!page) throw new ToolError(-32602, `no wiki page ${str(a.slug)}`);
+      return page;
+    } },
+  { name: "koda_wiki_export", description: "Export the wiki as one markdown pack (grounding prompt + index + highest-value concept pages) within a token budget.", write: false,
+    shape: { budget: z.number().int().min(500).max(MAX_EXPORT_BUDGET).optional() },
+    run: async (a) => exportWiki((a.budget as number | undefined) ?? DEFAULT_EXPORT_BUDGET) },
+  { name: "koda_wiki_lint", description: "Health-check the wiki (orphans, broken links, tensions, stale claims, missing concept pages). Read-only.", write: false, shape: {},
+    run: async () => computeLint() },
+  { name: "koda_file_answer", description: "File a good answer back into the wiki as a page with [[source]] links (policy-gated, audited).", write: true,
+    shape: {
+      question: z.string().min(2).max(500), answer: z.string().min(1).max(8000),
+      citations: z.array(z.object({ id: z.string().max(120), slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,89}$/), title: z.string().max(300) })).max(30).default([]),
+    },
+    run: async (a) => ({ slug: fileAnswer(str(a.question), { answer: str(a.answer), citations: a.citations as { id: string; slug: string; title: string }[], provider: "mcp" }, newWikiRun("mcp", false)) }) },
 ];
 
 /** Validates args, enforces kill switch + policy for writes, audits, and never throws for tool-level failures. */
@@ -88,7 +113,7 @@ export async function callTool(name: string, args: unknown): Promise<ToolOutput>
       appendAudit({ actor: "mcp", action: name, target: "mcp", decision: "BLOCK", reason: (err as Error).message, input: parsed.data });
       throw new ToolError(-32003, (err as KillSwitchError).message);
     }
-    const action = name === "koda_delete_note" ? "delete_note" : name === "koda_run_watch" ? "run_agent" : "write_note";
+    const action = name === "koda_delete_note" ? "delete_note" : name === "koda_run_watch" ? "run_agent" : name === "koda_file_answer" ? "wiki_write" : "write_note";
     const decision = evaluateAction({ action, actor: "mcp", target: name });
     if (decision.verdict === "BLOCK") throw new ToolError(-32003, decision.reason);
   }

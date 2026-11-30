@@ -4,6 +4,7 @@ import { jsonError } from "@/lib/api";
 import { paths, readText } from "@/lib/fsio";
 import type { VaultNote } from "@/lib/types";
 import { getNote, parseWikilinks } from "@/lib/vault/obsidian";
+import { conceptAsNote } from "@/lib/wiki/corpus";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,6 +28,6 @@ function readBrief(): VaultNote | null {
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }): Promise<NextResponse> {
   const { slug } = await params;
   if (!/^[a-z0-9][a-z0-9-]{0,80}$/.test(slug)) return jsonError(400, "invalid slug");
-  const note = slug === BRIEF_SLUG ? readBrief() : getNote(slug);
+  const note = slug === BRIEF_SLUG ? readBrief() : (getNote(slug) ?? (slug.startsWith("concept-") ? conceptAsNote(slug) : null));
   return note ? NextResponse.json(note) : jsonError(404, `no note ${slug}`);
 }
