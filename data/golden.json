@@ -1,0 +1,15 @@
+{
+  "description": "Golden Q&A over the 6 seeded paper notes. Answers are taken from vault/papers/*.md; expectedSlugs are the notes that hold them.",
+  "items": [
+    { "id": "g01", "question": "What BLEU score did the Transformer reach on WMT 2014 English-to-German?", "expectedSlugs": ["attention-is-all-you-need"], "keyFacts": ["28.4"] },
+    { "id": "g02", "question": "What single-model BLEU did the Transformer set on WMT 2014 English-to-French, and how long did training take?", "expectedSlugs": ["attention-is-all-you-need"], "keyFacts": ["41.8", "3.5 days"] },
+    { "id": "g03", "question": "Which retriever and generator does RAG combine, and how many passages are in its Wikipedia index?", "expectedSlugs": ["retrieval-augmented-generation"], "keyFacts": ["DPR", "BART", "21M"] },
+    { "id": "g04", "question": "On which open-domain QA benchmarks does RAG set the state of the art?", "expectedSlugs": ["retrieval-augmented-generation"], "keyFacts": ["Natural Questions", "WebQuestions", "CuratedTrec"] },
+    { "id": "g05", "question": "What shape does accuracy follow as the relevant document moves through a long context?", "expectedSlugs": ["lost-in-the-middle"], "keyFacts": ["U-shaped"] },
+    { "id": "g06", "question": "By how much does LongLLMLingua improve NaturalQuestions accuracy, and with how many fewer tokens?", "expectedSlugs": ["longllmlingua"], "keyFacts": ["21.4%", "4x"] },
+    { "id": "g07", "question": "How does MemGPT manage memory beyond its context window?", "expectedSlugs": ["memgpt"], "keyFacts": ["archival storage", "function calls"] },
+    { "id": "g08", "question": "Which reflection tokens does Self-RAG generate?", "expectedSlugs": ["self-rag"], "keyFacts": ["Retrieve", "IsRel", "IsSup"] },
+    { "id": "g09", "question": "RAG always retrieves even when it does not need to. Which approach makes retrieval on-demand?", "expectedSlugs": ["retrieval-augmented-generation", "self-rag"], "keyFacts": ["self-rag", "on-demand"] },
+    { "id": "g10", "question": "How does LongLLMLingua mitigate the position bias reported in Lost in the Middle?", "expectedSlugs": ["longllmlingua", "lost-in-the-middle"], "keyFacts": ["reorder"] }
+  ]
+}
