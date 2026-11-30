@@ -23,7 +23,8 @@
     "library:preload": "tsx scripts/preload-library.ts",
     "mcp": "tsx mcp/stdio.ts",
     "demo:autonomous": "tsx scripts/run-agent.ts --receipt",
-    "demo:assignment": "tsx scripts/demo-assignment.ts"
+    "demo:assignment": "tsx scripts/demo-assignment.ts",
+    "trap:official": "tsx scripts/run-trap-pack.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.17.0",
