@@ -57,7 +57,7 @@ export default function HomeView({ mode }: HomeViewProps) {
     <section className={styles.home} aria-labelledby="home-heading">
       <StudyPackBox />
       {mode === "all" && <StoriesRow notebooks={book.notebooks} notes={notes} />}
-      <TodayStrip deadlines={vault.data?.deadlines ?? []} />
+      <TodayStrip deadlines={vault.data?.deadlines} />
       <MasteryLine />
       {mode === "all" && <DailyBrief />}
       <div className={styles.toolbar}>

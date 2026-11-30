@@ -69,8 +69,8 @@ export default function LibraryView() {
             Library
           </h1>
           <p className={`mono ${styles.counts}`}>
-            {notes.length} books
-            {(["unread", "briefed", "cited"] as const).map((s) => (
+            {data ? notes.length : "—"} books
+            {data && (["unread", "briefed", "cited"] as const).map((s) => (
               <span key={s}>
                 {" · "}
                 {counts[s] ?? 0} {s}

@@ -5,8 +5,9 @@ import styles from "./Stack.module.css";
 
 interface StackBarProps {
   progress: StackProgress;
-  vaultCount: number;
-  linkCount: number;
+  /** null while loading: rendered as "—", never a false 0. */
+  vaultCount: number | null;
+  linkCount: number | null;
   /** Changes on every Like; re-keys the counter so its pulse animation replays. */
   pulseKey: number;
   tuned: string | null;
@@ -25,7 +26,7 @@ export default function StackBar({ progress, vaultCount, linkCount, pulseKey, tu
         {tuned && <span className={`chip ${styles.tuned}`} role="status">Tuned feed: lowered {tuned}</span>}
         {isDeeper && <span className="label">Deeper archive open</span>}
         <span key={pulseKey} className={`mono ${styles.counter}`} data-pulse={pulseKey > 0 || undefined} aria-live="polite">
-          <strong>{vaultCount.toLocaleString()}</strong> papers · <strong>{linkCount.toLocaleString()}</strong> links
+          <strong>{vaultCount?.toLocaleString() ?? "—"}</strong> papers · <strong>{linkCount?.toLocaleString() ?? "—"}</strong> links
         </span>
       </div>
       <div

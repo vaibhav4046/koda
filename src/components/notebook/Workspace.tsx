@@ -79,7 +79,7 @@ export default function Workspace({ notebook }: { notebook: OpenNotebook }) {
 
   return (
     <section className={styles.workspace} data-pane={pane} aria-label={`Notebook ${notebook.title}`}>
-      <WorkspaceHeader notebook={saved ?? notebook} sourceCount={sources.length} isSaved={Boolean(notebook.id)} onSave={() => void saveDraft()} book={book} />
+      <WorkspaceHeader notebook={saved ?? notebook} sourceCount={vault.data ? sources.length : slugs.length} isSaved={Boolean(notebook.id)} onSave={() => void saveDraft()} book={book} />
       <div className={styles.paneTabs} role="tablist" aria-label="Notebook panes">
         {PANES.map((p) => (
           <button key={p.id} type="button" role="tab" aria-selected={pane === p.id} onClick={() => setPane(p.id)}>
