@@ -1,43 +1,85 @@
 {
-  "updatedAt": "2026-11-30T15:06:56.681Z",
+  "updatedAt": "2026-11-30T16:48:32.206Z",
   "turns": [
     {
-      "source": "typed",
-      "at": 1796051155339,
-      "llmFirstToken": 515,
-      "ttsFirstAudio": 601
+      "source": "voice",
+      "at": 1796057302281,
+      "sttFinal": 1984,
+      "llmFirstToken": 1113,
+      "ttsFirstAudio": 953
     },
     {
-      "source": "typed",
-      "at": 1796051167944,
-      "llmFirstToken": 743,
-      "ttsFirstAudio": 1141
+      "source": "voice",
+      "at": 1796057303288,
+      "sttFinal": 433,
+      "llmFirstToken": 224,
+      "ttsFirstAudio": 39
     },
     {
-      "source": "typed",
-      "at": 1796051181097,
-      "llmFirstToken": 785,
-      "ttsFirstAudio": 1351
+      "source": "voice",
+      "at": 1796057304183,
+      "sttFinal": 377,
+      "llmFirstToken": 166,
+      "ttsFirstAudio": 49
     },
     {
-      "source": "typed",
-      "at": 1796051194464,
-      "llmFirstToken": 429,
-      "ttsFirstAudio": 764
+      "source": "voice",
+      "at": 1796057305302,
+      "sttFinal": 619,
+      "llmFirstToken": 159,
+      "ttsFirstAudio": 37
     },
     {
-      "source": "typed",
-      "at": 1796051207234,
-      "llmFirstToken": 7440,
-      "ttsFirstAudio": 8933
+      "source": "voice",
+      "at": 1796057306423,
+      "sttFinal": 607,
+      "llmFirstToken": 158,
+      "ttsFirstAudio": 53
+    },
+    {
+      "source": "voice",
+      "at": 1796057307368,
+      "sttFinal": 444,
+      "llmFirstToken": 159,
+      "ttsFirstAudio": 36
+    },
+    {
+      "source": "voice",
+      "at": 1796057308301,
+      "sttFinal": 411,
+      "llmFirstToken": 163,
+      "ttsFirstAudio": 46
+    },
+    {
+      "source": "voice",
+      "at": 1796057309235,
+      "sttFinal": 419,
+      "llmFirstToken": 176,
+      "ttsFirstAudio": 36
+    },
+    {
+      "source": "voice",
+      "at": 1796057310338,
+      "sttFinal": 334,
+      "llmFirstToken": 160,
+      "ttsFirstAudio": 302
+    },
+    {
+      "source": "voice",
+      "at": 1796057311264,
+      "sttFinal": 419,
+      "llmFirstToken": 159,
+      "ttsFirstAudio": 47
     }
   ],
   "p50": {
-    "llmFirstToken": 743,
-    "ttsFirstAudio": 1141
+    "sttFinal": 419,
+    "llmFirstToken": 160,
+    "ttsFirstAudio": 46
   },
   "p90": {
-    "llmFirstToken": 7440,
-    "ttsFirstAudio": 8933
+    "sttFinal": 619,
+    "llmFirstToken": 224,
+    "ttsFirstAudio": 302
   }
 }
