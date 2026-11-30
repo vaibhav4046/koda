@@ -1,0 +1,11 @@
+node_modules
+.next
+media
+.koda
+.claude
+traces/runs
+traces/events.jsonl
+.env
+.env.*
+!.env.example
+.KODA_KILL
