@@ -7,7 +7,13 @@ Agentware 2026 · Research & Study track · MIT
 **Demo video (2:37):** https://youtu.be/BdnPPS0LXpU
 
 > **Judges: 3 minutes, no keys needed**
-> 
+>
+> ```bash
+> git clone https://github.com/vaibhav4046/koda && cd koda && npm install
+> npm run demo:autonomous   # one unattended run; trace in traces/autonomous-run.jsonl
+> npm run evals             # 9/9 safety traps; official Trap Pack results in tests/trap-pack/RESULTS.md
+> npm run dev               # http://localhost:3000, then press the red Kill switch mid-run
+> ```
 
 ## See it
 
