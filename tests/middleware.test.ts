@@ -18,7 +18,14 @@ describe("cross-origin write guard", () => {
     expect(middleware(new NextRequest("http://localhost:3000/api/status", { headers: { origin: "https://evil.example" } })).status).toBe(200);
   });
 
-  it("leaves /api/mcp to its own token check", () => {
-    expect(middleware(post("http://localhost:3000/api/mcp", "https://evil.example")).status).toBe(200);
+  it("blocks cross-origin MCP writes but lets Origin-less MCP clients through", () => {
+    expect(middleware(post("http://localhost:3000/api/mcp", "https://evil.example")).status).toBe(403);
+    expect(middleware(post("http://localhost:3000/api/mcp")).status).toBe(200);
+  });
+
+  it("refuses non-loopback hosts (DNS rebinding)", () => {
+    const rebound = new NextRequest("http://evil.example/api/kill", { method: "POST", headers: { host: "evil.example", origin: "http://evil.example" } });
+    expect(middleware(rebound).status).toBe(403);
+    expect(middleware(post("http://127.0.0.1:3000/api/kill")).status).toBe(200);
   });
 });
