@@ -215,6 +215,9 @@ KODA is local-first: one person, one process, files on disk. Per-user instances 
 
 ## Credits
 
+Full research links, how the feed learns your interests, and every problem found during the build with its fix: [docs/HOW-IT-WAS-BUILT.md](docs/HOW-IT-WAS-BUILT.md).
+
+
 - Tan et al., *HyperHarness: Learning to Generate Personalized Agent Harnesses from User Histories*, [arXiv:2611.29062](https://arxiv.org/abs/2611.29062)
 - Andrej Karpathy, "LLM Wiki" (GitHub gist), the compiled-wiki pattern
 - Covington et al., *Deep Neural Networks for YouTube Recommendations*, RecSys 2016
