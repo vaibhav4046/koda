@@ -60,9 +60,28 @@ Each run is one pipeline of named sub-agents (`src/lib/watch/daemon.ts`):
 | librarian | Folds new notes into the compiled wiki, triages the inbox, lints the wiki |
 | briefer | Rebuilds the reading brief, adds new papers to Daily Curiosity, prepares the morning audio script |
 
-Here is a real run, copied from its trace:
+Here is an excerpt from a real run, copied from `traces/autonomous-run.jsonl`:
 
-<!-- RUN_RECEIPT -->
+```text
+15:50:44 system   run_start   Run started (cli)
+15:50:44 planner  decision    Topic "language"
+15:50:44 scout    tool_result 58 candidates
+15:50:45 sentry   step        58 clean, 0 quarantined
+15:50:45 curator  decision    KEEP "Iris Content Guard: Conversation Review at Scale": match 51%, novelty 0.706
+15:50:45 curator  decision    drop "A Note on Language": novelty 0.398 < harness minNovelty 0.5
+15:50:46 scribe   decision    Filed [[iris-content-guard-conversation-review-at-scale]]
+15:50:47 scribe   decision    Filed [[monitoring-activations-for-real-time-detection-of-cyber-misuse]]
+15:50:48 scribe   decision    LLM unavailable: extractive summary
+15:50:49 scribe   decision    Filed [[formalizing-a-syntax-directed-graph-rewriting-language-in-rocq]]
+15:50:50 librarian decision    Updated 2 concept pages: pruning, fine-tuning
+15:50:50 librarian step        Lint: 19 orphans, 1 broken links, 0 tensions, 0 stale, 3 missing concepts
+15:50:50 briefer  decision    Added 3 papers to notebook 'Daily Curiosity'
+15:50:52 system   run_end     Run completed: filed 3, skipped 9, blocked 0
+
+{"runId":"run_20261130155044_5229cb","status":"completed","filed":3,"skipped":9,
+ "blocked":0,"llmCalls":6,"tokens":4265,"costUsd":0,"screened":58,"seconds":8,
+ "estManualMinutes":116}
+```
 
 Every line of a run is a `TraceEvent`. It streams live to the Agent tab, is stored in `traces/runs/<runId>.jsonl`, and every write it makes is recorded in the hash-chained `traces/audit.jsonl`. `npm run demo:autonomous` runs once and keeps the trace as `traces/autonomous-run.jsonl`.
 
