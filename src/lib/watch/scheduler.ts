@@ -58,3 +58,22 @@ export async function tick(now = new Date()): Promise<string[]> {
   }
   return ran;
 }
+
+const AUTO_PREFIX = "sch_auto_";
+
+/**
+ * Replaces the schedules created by the "keep my library up to date" choice (one per topic, same time).
+ * If today's time has already passed, the first sweep is tomorrow: picking a time is not a request to run now.
+ * Hand-made schedules are left alone. Pass no topics to switch automation off.
+ */
+export function setAutoSchedules(topics: string[], hour: number, minute: number, now = new Date()): Schedule[] {
+  const due = new Date(now);
+  due.setHours(hour, minute, 0, 0);
+  const lastRunAt = now >= due ? now.toISOString() : undefined;
+  const auto: Schedule[] = topics.map((topic) => ({
+    id: `${AUTO_PREFIX}${crypto.randomBytes(3).toString("hex")}`, topic, hour, minute, enabled: true, createdAt: now.toISOString(), ...(lastRunAt ? { lastRunAt } : {}),
+  }));
+  const next = [...listSchedules().filter((s) => !s.id.startsWith(AUTO_PREFIX)), ...auto];
+  writeJson(paths.schedules(), next);
+  return next;
+}
