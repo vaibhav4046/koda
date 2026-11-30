@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useResource } from "./api";
+import ConsentPanel from "./ConsentPanel";
+import ImportHistory from "./ImportHistory";
 import { useKoda } from "./KodaContext";
 import Onboarding from "./Onboarding";
 import { formatTime } from "./onboardingTypes";
@@ -23,14 +25,19 @@ export default function AutomationCard() {
   const res = useResource<SettingsResponse>("/api/settings");
   const [isOpen, setOpen] = useState(false);
   const [isDismissed, setDismissed] = useState(false);
+  const [isImporting, setImporting] = useState(false);
+  const [isConsentOpen, setConsentOpen] = useState(false);
+  const [isRerun, setRerun] = useState(false);
   const automation = res.data?.settings.automation;
   // First run: ask once, until the user chooses (or says "Not now" for this visit).
-  const showOnboarding = Boolean(res.data) && (isOpen || (!automation && !isDismissed));
+  const isSetupPending = Boolean(res.data?.settings.setupPending) || isRerun;
+  const showOnboarding = Boolean(res.data) && (isOpen || ((!automation || isSetupPending) && !isDismissed));
   const lastRun = status?.lastRun;
 
   const done = (settings: Settings) => {
     if (res.data) res.setData({ ...res.data, settings });
     setOpen(false);
+    setRerun(false);
     refreshStatus();
     const a = settings.automation;
     toast(a?.mode === "auto" ? `Library will update every day at ${formatTime(a.hour, a.minute)}` : "Manual mode: KODA runs only when you press Run");
@@ -60,6 +67,29 @@ export default function AutomationCard() {
         <p className="muted">Watching {res.data.settings.topics.slice(0, 4).join(", ")}</p>
       )}
       {res.error && <p className="error-line">{res.error}</p>}
+      {isImporting ? (
+        <ImportHistory onClose={() => setImporting(false)} />
+      ) : (
+        <p className={styles.autoLine}>
+          <button type="button" className={styles.linkBtn} onClick={() => setImporting(true)}>
+            Teach KODA your taste
+          </button>
+          <span className="muted"> · YouTube history, Scholar/Zotero exports, a Drive folder · </span>
+          <button type="button" className={styles.linkBtn} onClick={() => setConsentOpen((v) => !v)} aria-expanded={isConsentOpen}>
+            Privacy &amp; consent
+          </button>
+        </p>
+      )}
+      {isConsentOpen && (
+        <ConsentPanel
+          onClose={() => setConsentOpen(false)}
+          onChangeAutomation={() => setOpen(true)}
+          onRerunSetup={() => {
+            setDismissed(false);
+            setRerun(true);
+          }}
+        />
+      )}
       {showOnboarding && res.data && (
         <Onboarding
           initial={res.data}

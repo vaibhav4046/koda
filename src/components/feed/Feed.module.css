@@ -1,0 +1,215 @@
+/* Scroll mode: one paper per screen, CSS scroll-snap, forest stage. */
+
+.wrap { display: flex; flex-direction: column; gap: 8px; }
+
+.hint { margin: 0; font-size: 12px; color: var(--muted); }
+
+.hint kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 4px;
+  font: inherit;
+  color: var(--text);
+}
+
+.loading,
+.scroller { height: clamp(480px, calc(100dvh - 300px), 860px); border-radius: var(--radius-l); }
+
+.scroller {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  background: var(--chapter);
+}
+
+.scroller::-webkit-scrollbar { display: none; }
+
+.scroller:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.card {
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  padding: clamp(20px, 3vw, 40px);
+  box-sizing: border-box;
+}
+
+.visual {
+  position: relative;
+  min-height: 0;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: var(--forest-ink);
+  box-shadow: var(--shadow-pop);
+}
+
+.thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.typeCover {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(20px, 3vw, 36px);
+  box-sizing: border-box;
+  color: var(--sage);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(104, 239, 63, 0.18), transparent 60%),
+    var(--forest-ink);
+}
+
+.keyNumber {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.keyNumber strong {
+  font-size: clamp(64px, 9vw, 140px);
+  line-height: 0.9;
+  color: var(--leaf);
+}
+
+.coverWord {
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1;
+  color: var(--white);
+}
+
+.badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  border-color: transparent;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--white);
+  backdrop-filter: blur(6px);
+}
+
+.badge[data-shelf="underrated"] { background: var(--leaf); color: var(--forest-ink); }
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  color: var(--text);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(24px, 2.6vw, 40px);
+  line-height: 1.1;
+  color: var(--heading);
+}
+
+.spark {
+  margin: 0;
+  font-size: clamp(16px, 1.4vw, 19px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--leaf);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.why {
+  margin: 0;
+  font-size: 13px;
+  color: var(--glow);
+}
+
+.body :global(.label) { margin: 8px 0 0; color: var(--sage); }
+
+.bullets {
+  margin: 0;
+  padding: 0 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.bullets li::marker { color: var(--leaf); }
+
+.actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions :global(.btn[aria-pressed="true"]) { background: var(--accent-soft); color: var(--glow); }
+
+.card .body,
+.card .visual { transition: opacity var(--dur-move) var(--ease), transform var(--dur-move) var(--ease); }
+
+/* Cards ease in as they become the active screen. */
+.card:not([data-active]) .body { opacity: 0.35; transform: translateY(16px); }
+
+.card:not([data-active]) .visual { opacity: 0.6; transform: scale(0.97); }
+
+@media (max-width: 760px) {
+  .loading,
+  .scroller { height: calc(100dvh - var(--tabbar-h) - 190px); border-radius: var(--radius-m); }
+
+  .card {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(140px, 34%) minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .title { font-size: 22px; }
+
+  .bullets { font-size: 14px; gap: 6px; }
+
+  .actions :global(.btn) { flex: 1 1 40%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroller { scroll-behavior: auto; }
+
+  .card .body,
+  .card .visual { transition: none; }
+
+  .card:not([data-active]) .body,
+  .card:not([data-active]) .visual { transform: none; }
+}
+
+/* 3-minute recall cards between papers */
+.quiz { grid-template-columns: 1fr; }
+
+.quizFace {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: clamp(20px, 4vw, 56px);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-m);
+  background: var(--forest-ink);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.quizFace:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.quizQ { font-size: clamp(24px, 3vw, 40px); line-height: 1.15; color: var(--white); }
+.quizA { font-size: clamp(16px, 1.6vw, 20px); line-height: 1.45; color: var(--leaf); }

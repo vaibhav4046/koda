@@ -1,0 +1,217 @@
+/* Generative paper covers. Sizing (aspect, radius) comes from the caller; this owns the art + type. */
+
+.root {
+  container-type: size;
+  isolation: isolate;
+  color: var(--cv-text);
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.type {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: clamp(12px, 7cqmin, 24px);
+  /* a scrim in the cover's own ground keeps type legible over any motif */
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--cv-bg) 94%, transparent) 0%,
+    color-mix(in srgb, var(--cv-bg) 72%, transparent) 34%,
+    transparent 64%
+  );
+}
+
+.top {
+  align-self: flex-end;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cv-muted);
+  white-space: nowrap;
+}
+
+.micro {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--cv-muted) 35%, transparent);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cv-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bottom {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 2cqmin, 10px);
+  min-width: 0;
+}
+
+.hero {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  min-width: 0;
+}
+
+.heroValue {
+  font-family: var(--font-display);
+  /* fits the longest hero on one line at any cover size, never past the display ceiling */
+  font-size: min(96px, 24cqmin, calc(128cqi / var(--cv-len)));
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--cv-hot);
+}
+
+.monogram .heroValue {
+  color: var(--cv-text);
+  font-size: min(96px, 28cqmin, calc(128cqi / var(--cv-len)));
+}
+
+.monogram::after {
+  content: "";
+  flex-basis: 100%;
+  width: 28px;
+  max-width: 28px;
+  height: 3px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: var(--cv-accent);
+}
+
+.heroLabel {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cv-muted);
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: clamp(14px, 8cqmin, 32px);
+  line-height: 1.04;
+  color: var(--cv-text);
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@container (max-height: 200px) {
+  .title {
+    -webkit-line-clamp: 2;
+  }
+  .micro {
+    display: none;
+  }
+}
+
+/* ---------- real figure peek ---------- */
+
+/* two classes so a caller's `.x > span` dimming rule cannot un-hide the peek */
+.root > .figure {
+  position: absolute;
+  top: clamp(32px, 14cqmin, 52px);
+  right: clamp(10px, 5cqmin, 20px);
+  width: min(34cqi, 168px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 3px solid var(--paper);
+  border-radius: 4px;
+  background: var(--white);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: rotate(3deg) translateY(10px);
+  transition:
+    opacity var(--dur-move) var(--ease),
+    transform var(--dur-move) var(--ease);
+}
+
+.figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.root:hover .figure,
+:hover > .root .figure,
+:focus-visible > .root .figure {
+  opacity: 1;
+  transform: rotate(3deg) translateY(0);
+}
+
+@media (hover: none) {
+  .root > .figure {
+    width: min(26cqi, 120px);
+    opacity: 1;
+    transform: rotate(3deg);
+  }
+}
+
+/* ---------- motif motion (hover / keyboard focus of the card) ---------- */
+
+.root [data-anim] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.root:hover, :hover > .root, :focus-visible > .root) [data-anim="ring"] {
+    animation: ring 1.8s var(--ease) infinite;
+  }
+  :is(.root:hover, :hover > .root, :focus-visible > .root) [data-anim="slide"] {
+    animation: slide 2.4s var(--ease) infinite;
+  }
+  :is(.root:hover, :hover > .root, :focus-visible > .root) [data-anim="walk"] {
+    stroke-dasharray: 100;
+    animation: walk 1.8s var(--ease) infinite;
+  }
+  :is(.root:hover, :hover > .root, :focus-visible > .root) [data-anim="streak"] {
+    animation: streak 1.2s var(--ease) infinite;
+  }
+  :is(.root:hover, :hover > .root, :focus-visible > .root) [data-anim="blink"] {
+    animation: blink 1s var(--ease) infinite;
+  }
+  :is(.root:hover, :hover > .root, :focus-visible > .root) [data-anim="focus"] {
+    animation: focus 2s var(--ease) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root > .figure {
+    transition: opacity var(--dur) linear;
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes ring { 50% { transform: scale(0.88); } }
+
+@keyframes slide { 50% { transform: translateX(16px); } }
+
+@keyframes walk { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+
+@keyframes streak { 50% { transform: translateX(-6px); } }
+
+@keyframes blink { 50% { opacity: 0.35; transform: scale(0.82); } }
+
+@keyframes focus { 50% { transform: scale(1.06); } }

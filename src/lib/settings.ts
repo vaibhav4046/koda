@@ -13,7 +13,16 @@ import { setAutoSchedules } from "./watch/scheduler";
 
 export interface Automation { mode: "auto" | "manual"; hour: number; minute: number; decidedAt: string }
 export interface FolderSource { name: string; files: number; scannedAt: string }
-export interface Settings { automation?: Automation; topics?: string[]; folder?: FolderSource; avatar?: AvatarId }
+export interface Settings {
+  automation?: Automation;
+  topics?: string[];
+  folder?: FolderSource;
+  avatar?: AvatarId;
+  /** Privacy & consent: never send spoken text to ElevenLabs; /api/tts answers 501 so the browser voice is used. */
+  browserVoiceOnly?: boolean;
+  /** "Re-run setup": onboarding shows again until it is saved. */
+  setupPending?: boolean;
+}
 
 export interface OnboardingInput {
   topics: string[];
@@ -26,6 +35,7 @@ export const MAX_AUTO_TOPICS = 3;
 
 const file = () => p(".koda", "settings.json");
 export const loadSettings = (): Settings => readJson<Settings>(file(), {});
+export const saveSettings = (next: Settings): void => writeJson(file(), next);
 
 /** Records each new topic as an `authored` taste signal (the strongest positive signal the user can give). */
 function recordInterests(topics: string[], previous: string[]): string[] {
@@ -63,7 +73,7 @@ export function saveOnboarding(input: OnboardingInput, actor = "operator"): Sett
     input: { mode, hour, minute, schedules: schedules.map((s) => s.id) },
   });
 
-  const next: Settings = { ...prev, topics, folder, automation: { mode, hour, minute, decidedAt: new Date().toISOString() } };
+  const next: Settings = { ...prev, topics, folder, automation: { mode, hour, minute, decidedAt: new Date().toISOString() }, setupPending: undefined };
   writeJson(file(), next);
   return next;
 }

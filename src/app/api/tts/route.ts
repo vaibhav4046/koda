@@ -9,6 +9,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { jsonError, parseBody } from "@/lib/api";
+import { loadSettings } from "@/lib/settings";
 import { visemesFromAlignment } from "@/lib/visemes";
 import type { Alignment, VisemeCue } from "@/lib/visemes";
 import { TtsBody, elevenVoiceFor } from "./voices";
@@ -39,8 +40,9 @@ async function elevenLabs(text: string, voiceId: string): Promise<Clip | null> {
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key || (store.__kodaElevenDownUntil ?? 0) > Date.now()) return null;
   try {
-    // with-timestamps returns the same mp3 plus per-character timing, which drives the lip-sync.
-    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/with-timestamps?output_format=mp3_44100_128`, {
+    // with-timestamps returns the mp3 plus per-character timing (lip-sync). Small mp3 + latency level 3 = fastest first byte;
+    // the call client requests one clip per streamed clause, so visemes stay exact per clause.
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/with-timestamps?output_format=mp3_22050_32&optimize_streaming_latency=3`, {
       method: "POST",
       headers: { "xi-api-key": key, "content-type": "application/json" },
       signal: AbortSignal.timeout(ELEVEN_TIMEOUT_MS),
@@ -94,6 +96,8 @@ async function piper(text: string, voice: Voice): Promise<Clip | null> {
 }
 
 export async function POST(req: Request): Promise<Response> {
+  // Privacy & consent: "Use browser voice only" keeps spoken text on this device (the client falls back on 501).
+  if (loadSettings().browserVoiceOnly) return jsonError(501, "browser voice only (privacy setting)");
   const body = await parseBody(req, TtsBody);
   if ("error" in body) return body.error;
   const { text, voice, avatar } = body.data;

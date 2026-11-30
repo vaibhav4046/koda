@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { Paper } from "@/lib/types";
+import type { CoverInput, Variant } from "@/lib/covers";
+import CoverArt from "./covers/CoverArt";
 import styles from "./Explore.module.css";
 
 /** Allow only http(s) or same-origin paths; anything else is treated as absent. */
@@ -24,12 +26,26 @@ export function formatDate(iso: string): string {
 
 export type Aspect = "tall" | "square" | "wide";
 
-const INKS = ["#273f2b", "#1b2f1e", "#000000", "#2f4a34"];
+/** Underrated picks get the paper-white "gem" cover; exploration picks get the inverted neon one. */
+function variantOf(paper: Paper): Variant {
+  const shelf = "shelf" in paper ? paper.shelf : "slot" in paper ? paper.slot : undefined;
+  if (shelf === "underrated" || paper.tags.includes("underrated")) return "gem";
+  if ("isExploration" in paper && paper.isExploration === true) return "inverted";
+  return "default";
+}
 
-function inkFor(id: string): string {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return INKS[h % INKS.length];
+function coverInput(paper: Paper): CoverInput {
+  const summary = "summary" in paper && Array.isArray(paper.summary) ? paper.summary.filter((s): s is string => typeof s === "string").join(" ") : undefined;
+  return {
+    id: paper.id,
+    title: paper.title,
+    abstract: paper.abstract,
+    summary,
+    tags: paper.tags,
+    source: paper.source,
+    publishedAt: paper.publishedAt,
+    variant: variantOf(paper),
+  };
 }
 
 interface PaperVisualProps {
@@ -38,40 +54,29 @@ interface PaperVisualProps {
   /** Called once when the thumbnail is missing or fails, so the parent can adapt. */
   onFallback?: () => void;
   className?: string;
+  /** Motif only, no cover type: for callers that overlay their own title (e.g. notebook featured cards). */
+  isArtOnly?: boolean;
 }
 
-export default function PaperVisual({ paper, aspect, onFallback, className = "" }: PaperVisualProps) {
+/** Generative cover art is the face; a real HF figure, when one loads, peeks in as a small inset. */
+export default function PaperVisual({ paper, aspect, onFallback, className = "", isArtOnly = false }: PaperVisualProps) {
   const src = safeUrl(paper.thumbnailUrl);
   const [hasFailed, setFailed] = useState(!src);
 
-  if (src && !hasFailed) {
-    return (
-      <div className={`${styles.visual} ${styles[aspect]} ${className}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- remote thumbnails, unknown hosts */}
-        <img
-          src={src}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          onError={() => {
-            setFailed(true);
-            onFallback?.();
-          }}
-        />
-      </div>
-    );
-  }
+  const figure =
+    src && !hasFailed ? (
+      // eslint-disable-next-line @next/next/no-img-element -- remote thumbnails, unknown hosts
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        onError={() => {
+          setFailed(true);
+          onFallback?.();
+        }}
+      />
+    ) : undefined;
 
-  const ref = paper.arxivId ? `arXiv ${paper.arxivId}` : formatDate(paper.publishedAt);
-  return (
-    <div
-      className={`${styles.visual} ${styles.cover} ${styles[aspect]} ${className}`}
-      style={{ backgroundColor: inkFor(paper.id) }}
-      aria-hidden="true"
-    >
-      <span className={`mono ${styles.coverTop}`}>{paper.source}</span>
-      <span className={`serif ${styles.coverTitle}`}>{paper.title}</span>
-      <span className={`mono ${styles.coverBottom}`}>{ref}</span>
-    </div>
-  );
+  return <CoverArt input={coverInput(paper)} className={`${styles.visual} ${styles[aspect]} ${className}`} figure={figure} isArtOnly={isArtOnly} />;
 }

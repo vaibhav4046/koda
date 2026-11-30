@@ -6,23 +6,29 @@ import { humanizeRetriever } from "./exploreTypes";
 import PaperVisual, { safeUrl } from "./PaperVisual";
 import type { Aspect } from "./PaperVisual";
 import ScoreBreakdown, { PredictedBars, pct } from "./ScoreBreakdown";
+import { readBadge, spark } from "@/lib/feed/spark";
+import stackStyles from "./feed/Stack.module.css";
 import styles from "./Explore.module.css";
 
 interface PaperCardProps {
-  paper: RankedPaperX;
+  /** Shelf papers also carry a one-line reason built from API numbers. */
+  paper: RankedPaperX & { reason?: string };
   aspect: Aspect;
   onOpen: (paper: RankedPaperX) => void;
   register: (id: string, el: HTMLElement | null) => void;
+  /** Today's Stack: "Mark seen" advances progress without a like or dislike. */
+  onSeen?: (paper: RankedPaperX) => void;
+  isReviewed?: boolean;
 }
 
-export default function PaperCard({ paper, aspect, onOpen, register }: PaperCardProps) {
+export default function PaperCard({ paper, aspect, onOpen, register, onSeen, isReviewed = false }: PaperCardProps) {
   const [hasImage, setHasImage] = useState(Boolean(safeUrl(paper.thumbnailUrl)));
   const tipId = useId();
   const score = pct(paper.matchScore);
   const retrievers = paper.retriever ?? [];
 
   return (
-    <article ref={(el) => register(paper.id, el)} className={styles.card}>
+    <article ref={(el) => register(paper.id, el)} className={`${styles.card} ${isReviewed ? stackStyles.reviewed : ""}`}>
       <button
         type="button"
         className={styles.open}
@@ -34,9 +40,18 @@ export default function PaperCard({ paper, aspect, onOpen, register }: PaperCard
       </button>
 
       <div className={styles.badges} aria-hidden="true">
-        <span className="chip chip-leaf mono">{score}% match</span>
+        {paper.matchScore > 0 && <span className="chip chip-leaf mono">{score}% match</span>}
+        <span className="chip mono">{readBadge(paper.abstract)}</span>
         {paper.isExploration && <span className="chip chip-glow">Explore</span>}
       </div>
+
+      <p className={`${stackStyles.spark} ${styles.sparkLine}`}>{spark(paper.abstract || paper.title)}</p>
+      {paper.reason && <p className={`mono ${styles.reason}`}>{paper.reason}</p>}
+      {onSeen && (
+        <button type="button" className={`btn btn-sm ${styles.seenBtn}`} onClick={() => onSeen(paper)} disabled={isReviewed}>
+          {isReviewed ? "Reviewed" : "Mark seen"}
+        </button>
+      )}
 
       <div className={styles.meta}>
         <div className={styles.tags}>

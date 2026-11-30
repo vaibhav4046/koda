@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { fromError, killedResponse, parseBody } from "@/lib/api";
 import { getExplore, recordFeedback } from "@/lib/explore";
+import { addToDaily } from "@/lib/notebooks";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,6 +38,8 @@ export async function POST(req: Request): Promise<NextResponse> {
   }
   try {
     const result = await recordFeedback(paper, action, position);
+    // A liked paper is filed into the vault; it also lands in Daily Curiosity.
+    if (action === "like" && result.filed) addToDaily([result.filed]);
     return NextResponse.json({ ...result, explore: await getExplore(req.signal) });
   } catch (err) {
     return fromError(err);

@@ -1,0 +1,142 @@
+/* Today's Stack bar, finish card, spark line. Forest tokens only. */
+
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.pill {
+  height: 36px;
+  padding: 0 16px;
+  border-color: transparent;
+  background: var(--leaf);
+  color: var(--forest-ink);
+  font-weight: 700;
+}
+
+.tuned {
+  border-color: var(--hairline-strong);
+  color: var(--sage);
+  animation: fadeIn var(--dur-move) var(--ease);
+}
+
+.counter {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.counter strong {
+  color: var(--glow);
+}
+
+.counter[data-pulse] {
+  animation: pulse 900ms var(--ease);
+}
+
+.track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--hairline);
+  overflow: hidden;
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  background: var(--leaf);
+  transform-origin: left;
+  transition: transform var(--dur-move) var(--ease);
+}
+
+.finish {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(24px, 4vw, 48px);
+  border-radius: var(--radius-l);
+  background: var(--chapter);
+  color: var(--text);
+}
+
+.finishScreen {
+  height: 100%;
+  box-sizing: border-box;
+  justify-content: center;
+  scroll-snap-align: start;
+  border-radius: 0;
+}
+
+.finish h2 {
+  margin: 0;
+  color: var(--white);
+}
+
+.receipt {
+  margin: 0;
+  font-size: clamp(16px, 1.6vw, 20px);
+}
+
+.receipt strong {
+  color: var(--leaf);
+}
+
+.finish p {
+  margin: 0;
+}
+
+.finishActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spark {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--heading);
+}
+
+.reviewed {
+  opacity: 0.45;
+  transition: opacity var(--dur-move) var(--ease);
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.08); color: var(--leaf); }
+  100% { transform: scale(1); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .counter[data-pulse],
+  .tuned {
+    animation: none;
+  }
+
+  .track span {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .counter {
+    margin-left: 0;
+    width: 100%;
+  }
+}

@@ -555,3 +555,35 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+
+.reason {
+  margin: 0;
+  padding: 6px 8px 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--glow);
+}
+
+.sparkLine {
+  padding: 6px 8px 0;
+  font-size: 15px;
+  color: var(--white);
+}
+
+.seenBtn {
+  align-self: flex-start;
+  margin: 4px 8px 0;
+}
+
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 0 18px;
+  line-height: 1.45;
+}
+
+.post strong {
+  color: var(--heading);
+}

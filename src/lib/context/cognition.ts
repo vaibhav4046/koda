@@ -27,7 +27,7 @@ export interface Profile {
   updatedAt: string;
 }
 
-const DECAY = 0.92;
+export const DECAY = 0.92;
 const MAX_TERMS = 400;
 const MAX_PROTOTYPES = 20;
 const MAX_RATED = 200;

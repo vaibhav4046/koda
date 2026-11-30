@@ -2,49 +2,55 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { RankedPaper } from "@/lib/types";
-import { errorMessage, postJson, useResource } from "./api";
-import type { FeedbackResponse } from "./api";
+import { useResource } from "./api";
 import { useKoda } from "./KodaContext";
-import { distribute, useColumnCount, useFlip } from "./exploreLayout";
+import { useColumnCount, useFlip } from "./exploreLayout";
 import { sendSignal, useSkipSignals } from "./exploreSignals";
-import type { ExploreResponseX, RankedPaperX } from "./exploreTypes";
+import type { ExploreResponseX, RankedPaperX, Shelf, ShelfPaperX } from "./exploreTypes";
 import ExploreToolbar from "./ExploreToolbar";
-import type { Filter } from "./ExploreToolbar";
-import PaperCard from "./PaperCard";
+import type { ExploreMode } from "./ExploreToolbar";
+import FinishCard from "./feed/FinishCard";
+import PaperGrid, { GridSkeleton } from "./feed/PaperGrid";
+import ScrollFeed, { InfiniteFeed } from "./feed/ScrollFeed";
+import StackBar from "./feed/StackBar";
+import { stackPaper, useDailyStack } from "./feed/useDailyStack";
+import { useStackActions } from "./feed/useStackActions";
+import { useStudyCards, type StudyCard } from "./feed/useStudyCards";
 import PaperModal from "./PaperModal";
-import type { Aspect } from "./PaperVisual";
 import styles from "./Explore.module.css";
 
-const ASPECTS: Aspect[] = ["tall", "square", "wide", "square", "tall", "wide"];
-const SKELETON_HEIGHTS = [320, 240, 280, 260, 340, 220];
+const topTaste = (data: ExploreResponseX) => [...data.taste].sort((a, b) => b.weight - a.weight).slice(0, 3);
 
-function applyFilter(data: ExploreResponseX, filter: Filter): RankedPaperX[] {
-  if (filter === "trending") return [...data.papers].sort((a, b) => b.upvotes - a.upvotes);
-  if (filter === "topics") {
-    const top = new Set(topTaste(data).map((t) => t.topic.toLowerCase()));
-    return data.papers.filter((p) => p.tags.some((t) => top.has(t.toLowerCase())));
-  }
-  return data.papers;
-}
-
-function topTaste(data: ExploreResponseX) {
-  return [...data.taste].sort((a, b) => b.weight - a.weight).slice(0, 3);
-}
-
+/**
+ * Explore opens on Today's Stack (6–8 items, then a stopping cue). The full catalogue — shelves and the
+ * infinite scroll feed — unlocks only when the user picks "Browse deeper archive".
+ */
 export default function ExploreView() {
-  const { toast, openStudio } = useKoda();
-  const res = useResource<ExploreResponseX>("/api/explore");
-  const { setData } = res;
-  const [filter, setFilter] = useState<Filter>("foryou");
+  const { openStudio, toast, status } = useKoda();
+  const [shelf, setShelf] = useState<Shelf>("for-you");
+  const [mode, setMode] = useState<ExploreMode>("grid");
+  const [isDeeper, setDeeper] = useState(false);
   const [selected, setSelected] = useState<RankedPaperX | null>(null);
+  const forYou = useResource<ExploreResponseX>("/api/explore");
+  const other = useResource<ExploreResponseX>(isDeeper && shelf !== "for-you" ? `/api/explore?shelf=${shelf}` : null);
+  const res = shelf === "for-you" || !isDeeper ? forYou : other;
   const cols = useColumnCount();
   const { register, capture } = useFlip(res.data);
+  const stack = useDailyStack(forYou.data?.papers);
 
-  const papers = useMemo(() => (res.data ? applyFilter(res.data, filter) : []), [res.data, filter]);
-  const indexed = useMemo(() => papers.map((paper, i) => ({ paper, aspect: ASPECTS[i % ASPECTS.length] })), [papers]);
-  const columns = distribute(indexed, cols);
-  const funnel = res.data?.funnel;
+  const onExplore = useCallback(
+    (explore: ExploreResponseX, paper: RankedPaper) => {
+      setSelected(null);
+      capture();
+      forYou.setData(explore);
+      if (other.data) other.setData({ ...other.data, papers: other.data.papers.filter((p) => p.id !== paper.id) });
+    },
+    [capture, forYou, other],
+  );
+  const actions = useStackActions({ stack, onExplore });
 
+  const stackPapers = useMemo(() => stack.state.items.map(stackPaper), [stack.state.items]);
+  const papers: RankedPaperX[] = isDeeper ? (res.data?.papers ?? []) : stackPapers;
   const positionOf = useCallback((id: string) => papers.findIndex((p) => p.id === id), [papers]);
   const { observe, markOpened } = useSkipSignals((id) => {
     const position = positionOf(id);
@@ -65,101 +71,83 @@ export default function ExploreView() {
     },
     [markOpened, positionOf],
   );
-
-  const sendFeedback = useCallback(
-    async (paper: RankedPaper, action: "like" | "dislike"): Promise<string | undefined> => {
-      try {
-        const r = await postJson<FeedbackResponse>("/api/explore/feedback", { paper, action });
-        setSelected(null);
-        capture();
-        setData(r.explore);
-        if (r.filed) toast(`Filed to vault → [[${r.filed}]]`);
-        else toast(action === "like" ? "Taste updated." : "Noted. Fewer papers like this.");
-        return r.filed;
-      } catch (e: unknown) {
-        toast(`Feedback failed: ${errorMessage(e)}`);
-        return undefined;
-      }
-    },
-    [capture, setData, toast],
-  );
-
+  const markSeen = useCallback((p: RankedPaperX) => stack.mark(p.id, "seen"), [stack]);
   const sendToStudio = useCallback(
     async (paper: RankedPaper) => {
-      const slug = await sendFeedback(paper, "like");
-      if (slug) {
-        openStudio([slug]);
-      } else {
-        toast("Opening Studio without a scoped source.");
-        openStudio([]);
-      }
+      const slug = await actions.feedback(paper, "like");
+      if (!slug) toast("Opening Studio without a scoped source.");
+      openStudio(slug ? [slug] : []);
     },
-    [openStudio, sendFeedback, toast],
+    [actions, openStudio, toast],
   );
+  // Recall cards come from today's likes, else the latest sweep's filed notes.
+  const studySlugs = stack.state.likedSlugs.length ? stack.state.likedSlugs : (status?.lastRun?.filed ?? []);
+  const studyCards = useStudyCards(mode === "scroll" ? studySlugs : [], stack.notes);
+  const onStudy = useCallback(
+    (card: StudyCard) => {
+      const note = stack.notes.find((n) => n.slug === card.slug);
+      if (note) sendSignal(stackPaper({ id: note.arxivId ? `arxiv:${note.arxivId}` : `vault:${note.slug}`, title: note.title, abstract: note.summary, tags: note.tags, url: note.url ?? "", origin: "sweep" }), "open", 0);
+    },
+    [stack.notes],
+  );
+  const scrollFeedback = useCallback(async (p: ShelfPaperX, a: "like" | "dislike") => void (await actions.feedback(p, a)), [actions]);
 
-  const closeModal = useCallback(() => setSelected(null), []);
+  const finish = (isScreen: boolean) => (
+    <FinishCard progress={stack.progress} likedToday={stack.state.likedTodayIds.length} onTalk={actions.talkStack} onDeeper={() => setDeeper(true)} isScreen={isScreen} />
+  );
+  const funnel = res.data?.funnel;
 
   return (
     <section className={styles.view} aria-labelledby="explore-heading">
       <header className={styles.head}>
-        <h1 id="explore-heading" className="display display-section">
-          Explore
-        </h1>
-        {res.data && <span className={styles.count}>{res.data.papers.length} papers ranked for you</span>}
+        <h1 id="explore-heading" className="display display-section">Explore</h1>
+        <span className={styles.count}>{isDeeper ? `${papers.length} papers ranked for you` : "Today's stack, then you're done"}</span>
       </header>
 
-      {res.data && (
-        <ExploreToolbar filter={filter} onFilter={setFilter} taste={topTaste(res.data)} sources={res.data.sources} />
-      )}
+      <StackBar progress={stack.progress} vaultCount={status?.vaultCount ?? 0} linkCount={stack.linkCount} pulseKey={actions.pulseKey} tuned={actions.tuned} isDeeper={isDeeper} />
 
-      {res.isLoading && !res.data && (
-        <div className={styles.grid} aria-busy="true" aria-label="Loading papers">
-          {distribute(SKELETON_HEIGHTS, cols).map((col, c) => (
-            <div key={c} className={styles.column}>
-              {col.map((h, i) => (
-                <div key={i} className="skeleton" style={{ height: h }} />
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
+      {/* Always rendered: the stack comes from localStorage, so the view toggle must not wait for the ranked feed. */}
+      <ExploreToolbar
+        shelf={shelf}
+        onShelf={setShelf}
+        mode={mode}
+        onMode={setMode}
+        isDeeper={isDeeper}
+        taste={forYou.data ? topTaste(forYou.data) : []}
+        sources={res.data?.sources ?? forYou.data?.sources ?? {}}
+      />
 
       {res.error && !res.data && (
         <div className={styles.errorRow}>
           <p className="error-line">Could not load the feed: {res.error}</p>
-          <button type="button" className="btn btn-sm" onClick={res.reload}>
-            Retry
-          </button>
+          <button type="button" className="btn btn-sm" onClick={res.reload}>Retry</button>
         </div>
       )}
 
-      {res.data && papers.length === 0 && (
-        <p className="empty">
-          {filter === "topics" ? "No papers match your top topics yet." : "No ranked papers yet. Run a watch from Today."}
-        </p>
-      )}
+      {mode === "scroll" &&
+        (isDeeper ? (
+          <InfiniteFeed onFeedback={scrollFeedback} studyCards={studyCards} onStudy={onStudy} />
+        ) : stack.isReady ? (
+          <ScrollFeed items={stackPapers.map((p) => ({ ...p, slot: "for-you" as const }))} onFeedback={scrollFeedback} onSeen={markSeen} footer={finish(true)} studyCards={studyCards} onStudy={onStudy} />
+        ) : (
+          <GridSkeleton cols={1} />
+        ))}
 
-      {funnel && papers.length > 0 && (
+      {mode === "grid" && !isDeeper && (stack.isReady ? <PaperGrid papers={stackPapers} cols={cols} register={registerCard} onOpen={openPaper} onSeen={markSeen} reviewedIds={stack.state.reviewedIds} /> : <GridSkeleton cols={cols} />)}
+      {mode === "grid" && !isDeeper && stack.isReady && finish(false)}
+
+      {mode === "grid" && isDeeper && res.isLoading && !res.data && <GridSkeleton cols={cols} />}
+      {mode === "grid" && isDeeper && res.data && papers.length === 0 && <p className="empty">No ranked papers on this shelf yet. Run a watch from Today.</p>}
+      {mode === "grid" && isDeeper && funnel && papers.length > 0 && (
         <p className={`mono ${styles.funnel}`} aria-label="Ranking funnel">
-          <strong>{funnel.sourced ?? 0}</strong> sourced {"→"} {funnel.firstPass ?? 0} {"→"}{" "}
-          <strong>{funnel.ranked ?? 0}</strong> ranked {"→"} <strong>{funnel.shown ?? 0}</strong> shown
+          <strong>{funnel.sourced ?? 0}</strong> sourced {"→"} {funnel.firstPass ?? 0} {"→"} <strong>{funnel.ranked ?? 0}</strong> ranked {"→"}{" "}
+          <strong>{funnel.shown ?? 0}</strong> shown
         </p>
       )}
-
-      {papers.length > 0 && (
-        <div className={styles.grid}>
-          {columns.map((col, c) => (
-            <div key={c} className={styles.column}>
-              {col.map(({ paper, aspect }) => (
-                <PaperCard key={paper.id} paper={paper} aspect={aspect} onOpen={openPaper} register={registerCard} />
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
+      {mode === "grid" && isDeeper && papers.length > 0 && <PaperGrid papers={papers} cols={cols} register={registerCard} onOpen={openPaper} />}
 
       {selected && (
-        <PaperModal paper={selected} onClose={closeModal} onFeedback={sendFeedback} onOpenStudio={sendToStudio} />
+        <PaperModal paper={selected} notes={stack.notes} onClose={() => setSelected(null)} onFeedback={actions.feedback} onOpenStudio={sendToStudio} onTalk={actions.talkThrough} />
       )}
     </section>
   );

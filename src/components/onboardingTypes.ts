@@ -14,6 +14,8 @@ export interface Settings {
   topics?: string[];
   folder?: { name: string; files: number; scannedAt: string };
   avatar?: AvatarId;
+  browserVoiceOnly?: boolean;
+  setupPending?: boolean;
 }
 
 export interface SettingsResponse {

@@ -1,43 +1,58 @@
 import type { ExploreResponse, TasteTopic } from "@/lib/types";
+import type { Shelf } from "./exploreTypes";
 import { pct } from "./ScoreBreakdown";
 import styles from "./Explore.module.css";
 
-export type Filter = "foryou" | "trending" | "topics";
+export type ExploreMode = "grid" | "scroll";
 
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: "foryou", label: "For you" },
-  { id: "trending", label: "Trending" },
-  { id: "topics", label: "Your topics" },
+const SHELF_CHIPS: { id: Shelf; label: string }[] = [
+  { id: "for-you", label: "For you" },
+  { id: "underrated", label: "Underrated" },
+  { id: "new", label: "New" },
+  { id: "popular", label: "Popular" },
+  { id: "classic", label: "Classic" },
 ];
 
 interface ExploreToolbarProps {
-  filter: Filter;
-  onFilter: (f: Filter) => void;
+  shelf: Shelf;
+  onShelf: (s: Shelf) => void;
+  mode: ExploreMode;
+  onMode: (m: ExploreMode) => void;
+  /** Shelves are part of the deeper archive; before that the view shows only Today's Stack. */
+  isDeeper: boolean;
   taste: TasteTopic[];
   sources: ExploreResponse["sources"];
 }
 
 const SOURCE_DOT: Record<string, string> = { live: "dot dot-live", cached: "dot", snapshot: "dot", failed: "dot" };
 
-export default function ExploreToolbar({ filter, onFilter, taste, sources }: ExploreToolbarProps) {
+export default function ExploreToolbar({ shelf, onShelf, mode, onMode, isDeeper, taste, sources }: ExploreToolbarProps) {
   const maxWeight = Math.max(...taste.map((t) => Math.abs(t.weight)), 0.0001);
   const sourceEntries = Object.entries(sources);
 
   return (
     <div className={styles.toolbar}>
-      <div className={styles.filters} role="group" aria-label="Feed filter">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            className="chip"
-            aria-pressed={filter === f.id}
-            onClick={() => onFilter(f.id)}
-          >
-            {f.label}
+      <div className={styles.filters} role="group" aria-label="View">
+        {(["grid", "scroll"] as const).map((m) => (
+          <button key={m} type="button" className="chip" aria-pressed={mode === m} onClick={() => onMode(m)}>
+            {m === "grid" ? "Grid" : "Scroll"}
           </button>
         ))}
       </div>
+
+      {!isDeeper ? (
+        <span className="label">Today&apos;s stack</span>
+      ) : mode === "grid" ? (
+        <div className={styles.filters} role="group" aria-label="Shelf">
+          {SHELF_CHIPS.map((f) => (
+            <button key={f.id} type="button" className="chip" aria-pressed={shelf === f.id} onClick={() => onShelf(f.id)}>
+              {f.label}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <span className="label">Mixed: for you · underrated · new · popular · classic</span>
+      )}
 
       {taste.length > 0 && (
         <div className={styles.radar} aria-label="Taste radar, top topics">
