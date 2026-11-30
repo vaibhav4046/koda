@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { NoteCard, RankedPaper } from "@/lib/types";
 import { clip, sentences, spark } from "@/lib/feed/spark";
 import Icon from "./Icon";
+import Figures from "./library/Figures";
 import PaperVisual, { formatDate, safeUrl } from "./PaperVisual";
 import ScoreBreakdown, { pct } from "./ScoreBreakdown";
 import styles from "./Explore.module.css";
@@ -134,6 +135,7 @@ export default function PaperModal({ paper, onClose, onFeedback, onOpenStudio, o
             </ul>
           )}
           <p className={styles.abstract}>{paper.abstract || "No abstract available."}</p>
+          {paper.arxivId && <Figures slug="x-arxiv" arxivId={paper.arxivId} />}
           <div className={styles.dialogScore}>
             <p className="label">Why {score}%</p>
             <ScoreBreakdown breakdown={paper.breakdown} />

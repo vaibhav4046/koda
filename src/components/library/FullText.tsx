@@ -6,6 +6,7 @@ import type { FullTextResponse } from "@/app/api/vault/[slug]/fulltext/route";
 import { useResource } from "../api";
 import Icon from "../Icon";
 import Markdown from "../Markdown";
+import Figures from "./Figures";
 import libStyles from "../Library.module.css";
 import styles from "./Reader.module.css";
 
@@ -66,6 +67,7 @@ export default function FullText({ slug, scrollRef }: { slug: string; scrollRef:
           </a>
         )}
       </p>
+      <Figures slug={slug} />
       <Markdown text={data.markdown} />
     </article>
   );
