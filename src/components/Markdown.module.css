@@ -1,0 +1,93 @@
+.md {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #cbd5e1;
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.md ul,
+.md ol {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.md li::marker {
+  color: var(--faint);
+}
+
+.md strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.md code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--raised);
+  border: 1px solid var(--hairline);
+}
+
+.md blockquote {
+  margin: 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+}
+
+.h1 {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  line-height: 1.15;
+  color: var(--text);
+  margin-top: 4px;
+}
+
+.h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 8px;
+}
+
+.h3 {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-top: 6px;
+}
+
+.wikilink {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  height: 20px;
+  padding: 0 7px;
+  margin: 0 1px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: var(--glow-soft);
+  color: var(--glow);
+  font-size: 12px;
+  font-family: var(--font-ui);
+  line-height: 18px;
+  vertical-align: middle;
+}
+
+button.wikilink {
+  cursor: pointer;
+}
+
+button.wikilink:hover {
+  border-color: var(--glow);
+}

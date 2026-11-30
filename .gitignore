@@ -10,3 +10,5 @@ next-env.d.ts
 traces/live/
 coverage/
 *.log
+.claude/
+media/
