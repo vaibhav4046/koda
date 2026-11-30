@@ -3,7 +3,7 @@ import { emptyProfile } from "@/lib/context/cognition";
 import { dedupeAgainstVault, preloadNote, rankForPreload, topicFor } from "@/lib/library/preload";
 import { evaluateAction } from "@/lib/safety/policy";
 import type { VaultNote } from "@/lib/types";
-import { paper } from "./helpers";
+import { paper, useTempRoot } from "./helpers";
 
 const note = (slug: string, title: string, extra: Partial<VaultNote> = {}): VaultNote => ({
   slug, title, authors: [], publishedAt: "2026-01-01", source: "arxiv", tags: ["retrieval"], status: "unread", validFrom: "2026-01-01",
@@ -14,6 +14,8 @@ const vault = [note("dense-retrieval", "Dense Retrieval for QA", { arxivId: "240
 const topics = ["retrieval-augmented generation", "long context", "reasoning"];
 
 describe("library preload selection", () => {
+  // Isolated root: the real workspace kill switch must not leak into policy checks.
+  useTempRoot();
   it("dedupes against the vault by arxivId, doi and title, and within the pool", () => {
     const pool = [
       paper("a", "Totally new paper", [], "abstract", { arxivId: "2401.00001" }),
