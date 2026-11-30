@@ -31,8 +31,9 @@ export interface RunOptions {
 interface Ctx { t: Tracer; signal: AbortSignal; s: RunSummary; harness: Harness | null; interests: string[] }
 
 // One run at a time per vault root (eval sandboxes use their own root).
-const store = globalThis as typeof globalThis & { __kodaRunning?: Map<string, string> };
-const running: Map<string, string> = (store.__kodaRunning ??= new Map());
+interface ActiveRun { runId: string; done: Promise<RunSummary> }
+const store = globalThis as typeof globalThis & { __kodaActiveRuns?: Map<string, ActiveRun> };
+const running: Map<string, ActiveRun> = (store.__kodaActiveRuns ??= new Map());
 
 function checkpoint(ctx: Ctx): void {
   assertNotKilled();
@@ -156,17 +157,17 @@ async function execute(ctx: Ctx, opts: RunOptions): Promise<void> {
   }
 }
 
-/** Starts a run in the background; `done` resolves with the final summary (never rejects). */
-export function startRun(opts: RunOptions): { runId: string; done: Promise<RunSummary> } {
+/**
+ * Starts a run in the background; `done` resolves with the final summary (never rejects).
+ * Idempotent: while a run is active, callers join it instead of starting a second one.
+ */
+export function startRun(opts: RunOptions): { runId: string; done: Promise<RunSummary>; joined: boolean } {
+  const key = root();
+  const active = running.get(key);
+  if (active) return { ...active, joined: true };
   const runId = newRunId();
   const t = new Tracer(runId);
   const s: RunSummary = { runId, trigger: opts.trigger, startedAt: new Date().toISOString(), status: "running", filed: [], skipped: 0, blocked: 0, llmCalls: 0, tokens: 0, costUsd: 0 };
-  const key = root();
-  if (running.has(key)) {
-    t.emit("system", "error", `Run ${running.get(key)} already in progress`);
-    return { runId, done: Promise.resolve({ ...s, status: "failed", endedAt: new Date().toISOString() }) };
-  }
-  running.set(key, runId);
   const signal = registerJob(runId);
   const ctx: Ctx = { t, signal, s, harness: null, interests: [] };
   t.emit("system", "run_start", `Run started (${opts.trigger})`, { topic: opts.topic });
@@ -188,7 +189,8 @@ export function startRun(opts: RunOptions): { runId: string; done: Promise<RunSu
       saveLastRun(s);
       return s;
     });
-  return { runId, done };
+  running.set(key, { runId, done });
+  return { runId, done, joined: false };
 }
 
 export const runAgent = (opts: RunOptions): Promise<RunSummary> => startRun(opts).done;
