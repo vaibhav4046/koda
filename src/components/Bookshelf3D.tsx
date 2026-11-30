@@ -89,7 +89,7 @@ export default function Bookshelf3D({ notes, matches, fresh, selected, onSelect 
 
   return (
     <div className={styles.canvasWrap} role="img" aria-label={`3D reading room with ${notes.length} books on ${caseCount} bookcases. Use the list view for keyboard navigation.`}>
-      <Canvas dpr={[1, 1.5]} camera={{ position: [0, 1.6, 0], fov: 52, near: 0.05, far: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
+      <Canvas dpr={[1, 2]} camera={{ position: [0, 1.6, 0], fov: 52, near: 0.05, far: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
         <Atmosphere focusCase={focusCase} isReduced={isReduced} />
         <CameraRig focusCase={focusCase} isReduced={isReduced} />
         <Bookcases cases={room.cases} focus={focusCase?.index ?? 0} onFocus={setFocus} />

@@ -1,5 +1,6 @@
-import GrainRing from "@/components/GrainRing";
+import DotMascot from "@/components/mascot/DotMascot";
 import s from "./Landing.module.css";
+import st from "./Story.module.css";
 
 const SOURCES = ["arXiv", "HF Daily Papers", "OpenAlex"] as const;
 const OUTPUTS = ["Obsidian notes", "Living wiki", "Reading brief"] as const;
@@ -15,7 +16,7 @@ const STEPS = [
 export default function HowItWorks() {
   return (
     <section id="how" className={s.section} aria-labelledby="how-title">
-      <div className={s.split}>
+      <div className={`${s.split} ${st.reveal}`} data-reveal-root>
         <div>
           <h2 id="how-title" className={`display ${s.h2}`}>
             How it <em className={s.neon}>works</em>
@@ -56,8 +57,7 @@ export default function HowItWorks() {
             ))}
           </ul>
           <div className={s.flowHub}>
-            <GrainRing />
-            <span className={`display ${s.flowHubLabel}`}>KODA</span>
+            <DotMascot size={150} density={26} />
           </div>
           <ul className={`${s.flowCol} ${s.flowOut}`}>
             {OUTPUTS.map((out) => (

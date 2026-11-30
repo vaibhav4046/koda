@@ -1,0 +1,25 @@
+.mascot {
+  display: block;
+  max-width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  touch-action: manipulation;
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* a small hop when the card that hosts the mascot is hovered or focused */
+:global([data-mascot-host]):hover .mascot,
+:global([data-mascot-host]):focus-within .mascot {
+  transform: translateY(-6px) scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot {
+    transition: none;
+  }
+
+  :global([data-mascot-host]):hover .mascot,
+  :global([data-mascot-host]):focus-within .mascot {
+    transform: none;
+  }
+}

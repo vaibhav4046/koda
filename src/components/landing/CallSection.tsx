@@ -1,15 +1,18 @@
 import { AVATAR_IDS, AVATARS } from "@/lib/avatars";
+import DotMascot from "@/components/mascot/DotMascot";
 import { APP_HREF } from "./links";
+import c from "./Call.module.css";
 import s from "./Landing.module.css";
+import st from "./Story.module.css";
 
 /**
- * Four chief-of-staff avatars as cards. The portrait is a placeholder slot (initial + animal)
- * until src/components/avatars/* lands; swap <AvatarSlot> for the real portrait there.
+ * Four chief-of-staff avatars as cards, each drawn as a dot-matrix animal whose eyes follow the cursor.
+ * Hovering a card makes its character hop and say hi (visual only, nothing plays).
  */
 export default function CallSection() {
   return (
     <section id="call" className={s.section} aria-labelledby="call-title">
-      <div className={s.split}>
+      <div className={`${s.split} ${st.reveal}`} data-reveal-root>
         <div className={s.callIntro}>
           <h2 id="call-title" className={`display ${s.h2}`}>
             Call your <em className={s.neon}>chief of staff</em>
@@ -26,8 +29,13 @@ export default function CallSection() {
           {AVATAR_IDS.map((id) => {
             const a = AVATARS[id];
             return (
-              <li key={id} className={s.avatarCard}>
-                <AvatarSlot initial={a.name[0] ?? "?"} animal={a.animal} />
+              <li key={id} className={`${s.avatarCard} ${c.callCard}`} data-mascot-host>
+                <span className={c.avatarStage}>
+                  <DotMascot variant={id} size={84} density={24} label={`${a.name} the ${a.animal}`} />
+                  <span className={c.hello} aria-hidden="true">
+                    Hi, I&apos;m {a.name}
+                  </span>
+                </span>
                 <div>
                   <h3 className={`display ${s.avatarName}`}>{a.name}</h3>
                   <p className={s.avatarTone}>{a.toneShort}</p>
@@ -42,11 +50,3 @@ export default function CallSection() {
   );
 }
 
-function AvatarSlot({ initial, animal }: { initial: string; animal: string }) {
-  return (
-    <span className={s.avatarSlot} aria-hidden="true" data-animal={animal}>
-      <span className="display">{initial}</span>
-      <span className={s.avatarAnimal}>{animal}</span>
-    </span>
-  );
-}

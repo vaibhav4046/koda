@@ -7,12 +7,14 @@ import Hero from "@/components/landing/Hero";
 import HowItWorks from "@/components/landing/HowItWorks";
 import LandingNav from "@/components/landing/LandingNav";
 import ProofSafety from "@/components/landing/ProofSafety";
+import RevealOnScroll from "@/components/landing/RevealOnScroll";
+import SwapScroll from "@/components/landing/SwapScroll";
 import s from "@/components/landing/Landing.module.css";
 
 export const metadata: Metadata = {
   title: "KODA · Your research, filed by morning",
   description:
-    "An autonomous research agent that sweeps new papers, files them into your Obsidian vault, and answers only from your library with a citation on every sentence.",
+    "Keep the quick swipe-and-like loop, but every card teaches you something from new papers, the daily stack ends when you are caught up, and what you like builds your own library and wiki.",
 };
 
 export default function WelcomePage() {
@@ -24,6 +26,7 @@ export default function WelcomePage() {
       <LandingNav />
       <main id="main">
         <Hero />
+        <SwapScroll />
         <HowItWorks />
         <Features />
         <CallSection />
@@ -31,6 +34,7 @@ export default function WelcomePage() {
         <Faq />
       </main>
       <Closing />
+      <RevealOnScroll />
     </div>
   );
 }

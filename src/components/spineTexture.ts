@@ -5,13 +5,20 @@ const TEX_W = 64;
 const TEX_H = 512;
 const PAD = 28;
 
+/** Supersample canvas textures by the display's pixel ratio (1.5x floor, 2x cap to bound GPU memory) so spine text stays crisp. */
+function hiDpiCanvas(w: number, h: number): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D | null } {
+  const scale = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
+  const ctx = canvas.getContext("2d");
+  ctx?.scale(scale, scale);
+  return { canvas, ctx };
+}
 
 /** Draws a vertical spine label (bottom-to-top, like a real book) onto a CanvasTexture. */
 export function makeSpineTexture(title: string, color: string, accent?: string): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = TEX_W;
-  canvas.height = TEX_H;
-  const ctx = canvas.getContext("2d");
+  const { canvas, ctx } = hiDpiCanvas(TEX_W, TEX_H);
   const ink = isLight(color) ? "39, 63, 43" : "242, 245, 235";
   if (ctx) {
     ctx.fillStyle = color;
@@ -40,16 +47,13 @@ export function makeSpineTexture(title: string, color: string, accent?: string):
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
   return tex;
 }
 
 /** Title page shown inside an opened book: paper ground, serif title wrapped to lines, topic in leaf ink. */
 export function makePageTexture(title: string, topic: string): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 384;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
+  const { canvas, ctx } = hiDpiCanvas(384, 512);
   if (ctx) {
     ctx.fillStyle = "#F2F5EB";
     ctx.fillRect(0, 0, 384, 512);
@@ -76,18 +80,17 @@ export function makePageTexture(title: string, topic: string): THREE.CanvasTextu
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
   return tex;
 }
 
 /** Engraved bookcase plaque: dark plate with bevel, uppercase topic, count; the underrated plaque is paper with a caption. */
 export function makePlaqueTexture(topic: string, count: number, caption?: string): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = caption ? 160 : 112;
-  const ctx = canvas.getContext("2d");
+  const w = 512;
+  const h = caption ? 160 : 112;
+  const { canvas, ctx } = hiDpiCanvas(w, h);
   if (ctx) {
     const isPaper = Boolean(caption);
-    const { width: w, height: h } = canvas;
     ctx.fillStyle = isPaper ? "#F2F5EB" : "#1F3522";
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = isPaper ? "#68EF3F" : "rgba(183, 189, 165, 0.45)";
@@ -114,6 +117,6 @@ export function makePlaqueTexture(topic: string, count: number, caption?: string
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
   return tex;
 }

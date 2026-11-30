@@ -28,8 +28,9 @@ export default function Atmosphere({ focusCase, isReduced }: { focusCase: CaseSp
 
   return (
     <>
-      <color attach="background" args={["#0B160C"]} />
-      <fog attach="fog" args={["#0B160C", 6, 15]} />
+      {/* exactly the app stage (--forest) so the room dissolves into the page */}
+      <color attach="background" args={["#122314"]} />
+      <fog attach="fog" args={["#122314", 5, 14]} />
       <hemisphereLight args={["#E7F9DD", "#1B2F1E", 1.1]} />
       <ambientLight intensity={0.35} color="#E7F9DD" />
       <directionalLight position={[0, 6, 2]} intensity={0.9} color="#F2F5EB" />

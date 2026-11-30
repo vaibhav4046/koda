@@ -42,6 +42,8 @@ export default function LibraryView() {
   const counts = notes.reduce<Record<string, number>>((acc, n) => ({ ...acc, [n.status]: (acc[n.status] ?? 0) + 1 }), {});
   const preloaded = notes.filter((n) => n.tags.includes("preloaded")).length;
 
+  const toolbar = <LibraryToolbar filter={filter} topics={topics} shown={filtered.length} onChange={setFilter} />;
+
   const body = (() => {
     if (isLoading && !data) return <div className={`skeleton ${styles.canvasWrap}`} aria-busy="true" />;
     if (error && !data)
@@ -94,10 +96,13 @@ export default function LibraryView() {
         </div>
       </header>
 
-      {notes.length > 0 && <LibraryToolbar filter={filter} topics={topics} shown={filtered.length} onChange={setFilter} />}
+      {notes.length > 0 && mode !== "3d" && toolbar}
 
       <div className={styles.stage}>
-        <div className={styles.main}>{body}</div>
+        <div className={styles.main}>
+          {notes.length > 0 && mode === "3d" && <div className={`shell ${styles.floatBar}`}>{toolbar}</div>}
+          {body}
+        </div>
         {selected && <NotePanel key={selected} slug={selected} onClose={close} onSelect={setSelected} notes={notes} />}
       </div>
     </section>

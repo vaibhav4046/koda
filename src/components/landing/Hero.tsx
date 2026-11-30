@@ -1,13 +1,18 @@
+import DotMascot from "@/components/mascot/DotMascot";
 import { APP_HREF, GITHUB_HREF } from "./links";
 import WorkspacePreview from "./WorkspacePreview";
 import s from "./Landing.module.css";
+import st from "./Story.module.css";
 
 const ROTATING = ["reading brief", "living wiki", "cited answers"] as const;
 
-/** Centered promise with a cycling neon word, lead + secondary capsules, then the workspace rendering. */
+/** Dot-matrix KODA watching the cursor, the promise with a cycling word, the scroll-swap pitch, CTAs, workspace. */
 export default function Hero() {
   return (
     <section className={s.hero} aria-labelledby="hero-title">
+      <div className={st.heroMascot}>
+        <DotMascot size={210} density={32} label="KODA, a little sprout drawn in dots, watching your cursor" />
+      </div>
       <p className={`serif ${s.kicker}`}>An autonomous research &amp; study agent</p>
       <h1 id="hero-title" className={`display ${s.heroTitle}`}>
         Wake up to your
@@ -21,9 +26,10 @@ export default function Hero() {
         </span>
       </h1>
       <p className={s.heroLede}>
-        Every morning KODA sweeps arXiv, Hugging Face Daily Papers and OpenAlex, files what matters to you into
-        your Obsidian vault, and writes the brief beside your deadlines. Ask anything: it answers only from your
-        library, with a citation on every sentence.
+        Feeds keep you scrolling on anticipation: the next card might be the good one. KODA keeps that quick loop
+        of swipe, like and react, but every card teaches you something from papers in your field, the day&apos;s
+        stack ends with &ldquo;you&apos;re caught up&rdquo;, and what you like is filed into your own library and
+        wiki. Ask it anything and it answers only from that library, with a citation on every sentence.
       </p>
       <div className={s.ctaRow}>
         <a className="btn btn-primary" href={APP_HREF}>

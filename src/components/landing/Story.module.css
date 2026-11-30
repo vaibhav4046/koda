@@ -1,0 +1,201 @@
+/* Landing additions: dot mascots, "Swap the scroll", scroll reveals, call-card hellos. */
+
+.reveal {
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal[data-reveal="pending"] > * {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.reveal[data-reveal="shown"] > * {
+  transition: opacity 700ms var(--ease-out-quint), transform 700ms var(--ease-out-quint);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+/* ---------- hero mascot ---------- */
+
+.heroMascot {
+  display: grid;
+  justify-items: center;
+  margin: 0 auto clamp(8px, 2vw, 20px);
+  cursor: pointer;
+}
+
+/* ---------- swap the scroll ---------- */
+
+.swap {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: clamp(16px, 3vw, 40px);
+  align-items: stretch;
+}
+
+.feedSide,
+.stackSide {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: var(--radius-l);
+}
+
+.feedSide {
+  border: 1px dashed var(--hairline-strong);
+}
+
+.stackSide {
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--glass-line);
+}
+
+.sideTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.stackSide .sideTitle {
+  color: var(--leaf);
+}
+
+.feedMock {
+  display: grid;
+  gap: 10px;
+  height: 220px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 35%, transparent);
+  mask-image: linear-gradient(#000 35%, transparent);
+}
+
+.feedCard {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-m);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.feedCard span {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(183, 189, 165, 0.25);
+}
+
+.feedCard span + span {
+  width: 60%;
+}
+
+.feedMock .feedCard {
+  animation: feedDrift 2.4s linear infinite;
+}
+
+/* identical cards drift up exactly one card + gap, so the loop seam is invisible */
+@keyframes feedDrift {
+  to {
+    transform: translateY(calc(-100% - 10px));
+  }
+}
+
+.traits,
+.stackTraits {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15.5px;
+}
+
+.traits li {
+  color: var(--muted);
+}
+
+.traits li::before {
+  content: "∞ ";
+  color: var(--faint);
+}
+
+.stackTraits li {
+  color: var(--text);
+}
+
+.stackTraits strong {
+  color: var(--heading);
+}
+
+.stackMock {
+  display: grid;
+  gap: 10px;
+}
+
+.stackCard {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: var(--radius-m);
+  background: var(--white);
+  color: var(--ink-body);
+  box-shadow: 0 0 0 8px var(--glass);
+  margin: 8px;
+}
+
+.stackCount {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.stackHead {
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--forest-ink);
+}
+
+.stackRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.react {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--forest-ink);
+}
+
+.caughtUp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--leaf);
+}
+
+@media (max-width: 760px) {
+  .swap {
+    grid-template-columns: 1fr;
+  }
+
+  .feedMock {
+    height: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal[data-reveal="pending"] > * {
+    transform: none;
+  }
+
+  .feedMock .feedCard {
+    animation: none;
+  }
+}
