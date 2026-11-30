@@ -162,6 +162,13 @@ export const llmOptionsFor = (mode: "text" | "voice", signal?: AbortSignal): Llm
 /** Citation verification always runs on the final full text (streamed or not); no LLM text -> extractive fallback. */
 export function finishAnswer(prep: PreparedAnswer, llmText: string | null, provider: LlmProvider): ChatAnswer {
   const answer = llmText ? normalizeCitations(llmText) : extractiveAnswer(prep.question, prep.pack, prep.mode === "voice" ? 2 : 3);
+  // A "no evidence" reply is an abstention, not a claim: it must not carry citations.
+  const abstains = answer.length < 320 && /\b(?:does\s+not\s+contain|do(?:es)?n't\s+contain|no\s+evidence|not\s+covered|don't\s+cover|can(?:not|'t)\s+find|no\s+information|no\s+mention|not\s+mentioned)\b/i.test(answer);
+  if (abstains) {
+    const clean = answer.replace(/\[[a-z0-9][\w.-]*#\d+\]/gi, "").replace(/\s+/g, " ").trim();
+    appendAudit({ actor: "chat", action: "answer", target: "question", decision: "ABSTAIN", reason: "insufficient scoped evidence in answer", input: prep.question });
+    return { answer: clean, citations: [], unsupported: [], faithfulness: 1, telemetry: prep.telemetry, provider: llmText ? provider : "sandbox", latencyMs: Date.now() - prep.started };
+  }
   // On a call, a leading filler ("Hmm.") and a closing follow-up question ("Want the gist?") are conversation, not claims.
   const verdict = prep.mode === "voice" ? verifyCitations(stripLeadingFiller(answer).replace(/(?<=[.!\]])\s+[^.!?[\]]{1,80}\?\s*$/, ""), prep.pack) : verifyCitations(answer, prep.pack);
   return { answer, ...verdict, telemetry: prep.telemetry, provider: llmText ? provider : "sandbox", latencyMs: Date.now() - prep.started };

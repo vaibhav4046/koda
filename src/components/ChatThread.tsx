@@ -66,7 +66,8 @@ export default function ChatThread({ slugs, starters, sourceLabel }: ChatThreadP
   };
 
   const busy = turns.some((t) => t.isPending);
-  const lastAnswer = [...turns].reverse().find((t) => t.answer && !t.answer.blocked)?.answer;
+  const latest = turns[turns.length - 1];
+  const lastAnswer = busy ? undefined : latest?.answer && !latest.answer.blocked ? latest.answer : undefined;
 
   return (
     <section className={`panel ${styles.chat}`} aria-label="Ask the vault">

@@ -33,7 +33,8 @@ function findCitation(marker: string, citations: Citation[]): { citation: Citati
   return { citation: hit, index: citations.indexOf(hit) + 1 };
 }
 
-function renderWithChips(text: string, citations: Citation[], keyBase: string): ReactNode[] {
+function renderWithChips(text: string, citations: Citation[], keyBase: string, enabled = true): ReactNode[] {
+  if (!enabled) return [text.replace(MARKER, "").replace(/\s+/g, " ").trim()];
   return text.split(MARKER).map((part, i) => {
     if (i % 2 === 0) return part;
     const found = findCitation(part, citations);
@@ -53,11 +54,12 @@ function AnswerBody({ answer }: { answer: ChatAnswer }) {
         <p key={pi}>
           {para.split(/(?<=[.!?])\s+/).map((sentence, si) => {
             const key = `${pi}-${si}`;
-            const body = renderWithChips(sentence, answer.citations, key);
-            if (!isUnsupported(sentence, answer.unsupported)) return <span key={key}>{body} </span>;
+            const unsupported = isUnsupported(sentence, answer.unsupported);
+            const body = renderWithChips(sentence, answer.citations, key, !unsupported);
+            if (!unsupported) return <span key={key}>{body} </span>;
             return (
               <span key={key} className={styles.unsupported}>
-                {body}
+                {body}{" "}
                 <span className={`chip chip-danger ${styles.unsupportedPill}`}>unsupported</span>{" "}
               </span>
             );
