@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { PodcastLine } from "@/lib/types";
 import { request } from "./api";
 import Icon from "./Icon";
+import PodcastAsk from "./PodcastAsk";
+import { setMediaSession } from "./mediaSession";
 import styles from "./Studio.module.css";
 
 type Phase = "idle" | "playing" | "paused";
@@ -24,7 +26,18 @@ function pickVoices(): Voices {
   return { A, B };
 }
 
-export default function PodcastPlayer({ script }: { script: PodcastLine[] }) {
+interface PodcastPlayerProps {
+  script: PodcastLine[];
+  /** Notebook scope: enables "Ask" (answers grounded on these sources). */
+  slugs?: string[];
+  /** Lock-screen / media-key title. */
+  title?: string;
+  autoPlay?: boolean;
+  /** Big phone-friendly play button. */
+  isLarge?: boolean;
+}
+
+export default function PodcastPlayer({ script, slugs, title = "Study podcast", autoPlay = false, isLarge = false }: PodcastPlayerProps) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [current, setCurrent] = useState(-1);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -32,6 +45,9 @@ export default function PodcastPlayer({ script }: { script: PodcastLine[] }) {
   const useTtsRef = useRef(true);
   const sessionRef = useRef(0);
   const lineRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const currentRef = useRef(-1);
+  /** Set when "Ask" stopped the hosts mid-line; resuming replays that line. */
+  const interruptedRef = useRef(false);
 
   const releaseAudio = () => {
     audioRef.current?.pause();
@@ -46,6 +62,8 @@ export default function PodcastPlayer({ script }: { script: PodcastLine[] }) {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setPhase("idle");
     setCurrent(-1);
+    currentRef.current = -1;
+    interruptedRef.current = false;
   };
 
   useEffect(() => stop, []); // eslint-disable-line react-hooks/exhaustive-deps -- unmount cleanup only
@@ -55,6 +73,15 @@ export default function PodcastPlayer({ script }: { script: PodcastLine[] }) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     lineRefs.current[current]?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
   }, [current]);
+
+  useEffect(() => {
+    setMediaSession(title, phase === "idle" ? null : { play: () => phase === "paused" && toggle(), pause: () => phase === "playing" && toggle(), stop });
+    if ("mediaSession" in navigator) navigator.mediaSession.playbackState = phase === "playing" ? "playing" : phase === "paused" ? "paused" : "none";
+  }); // eslint-disable-line react-hooks/exhaustive-deps -- handlers must see the current phase every render
+
+  useEffect(() => {
+    if (autoPlay) toggle();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- start once on mount
 
   const speakFallback = (line: PodcastLine, onDone: () => void) => {
     if (!("speechSynthesis" in window)) {
@@ -80,6 +107,7 @@ export default function PodcastPlayer({ script }: { script: PodcastLine[] }) {
       return;
     }
     setCurrent(i);
+    currentRef.current = i;
     const line = script[i];
     const next = () => void playLine(i + 1, session);
     if (useTtsRef.current) {
@@ -102,7 +130,25 @@ export default function PodcastPlayer({ script }: { script: PodcastLine[] }) {
     if (session === sessionRef.current) speakFallback(line, next);
   };
 
+  const interrupt = () => {
+    if (phase !== "playing") return;
+    sessionRef.current += 1;
+    releaseAudio();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    interruptedRef.current = true;
+    setPhase("paused");
+  };
+
+  const resumeAfterAsk = () => {
+    if (!interruptedRef.current) return;
+    interruptedRef.current = false;
+    const session = ++sessionRef.current;
+    setPhase("playing");
+    void playLine(Math.max(0, currentRef.current), session);
+  };
+
   const toggle = () => {
+    if (phase === "paused" && interruptedRef.current) return resumeAfterAsk();
     if (phase === "playing") {
       audioRef.current?.pause();
       if ("speechSynthesis" in window) window.speechSynthesis.pause();
@@ -125,11 +171,11 @@ export default function PodcastPlayer({ script }: { script: PodcastLine[] }) {
       <div className={styles.podcastControls}>
         <button
           type="button"
-          className="btn btn-primary btn-sm"
+          className={`btn btn-primary ${isLarge ? styles.bigPlay : "btn-sm"}`}
           onClick={toggle}
           aria-label={phase === "playing" ? "Pause podcast" : "Play podcast"}
         >
-          <Icon name={phase === "playing" ? "pause" : "play"} size={13} />
+          <Icon name={phase === "playing" ? "pause" : "play"} size={isLarge ? 22 : 13} />
           {phase === "playing" ? "Pause" : phase === "paused" ? "Resume" : "Play"}
         </button>
         <button type="button" className="btn btn-ghost btn-sm" onClick={stop} disabled={phase === "idle"}>
@@ -139,6 +185,9 @@ export default function PodcastPlayer({ script }: { script: PodcastLine[] }) {
           {current >= 0 ? current + 1 : 0} / {script.length}
         </span>
       </div>
+      {slugs && phase !== "idle" && (
+        <PodcastAsk slugs={slugs} currentLine={script[current]?.text ?? ""} onInterrupt={interrupt} onDone={resumeAfterAsk} />
+      )}
       <ol className={styles.script}>
         {script.map((line, i) => (
           <li

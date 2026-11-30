@@ -62,37 +62,42 @@ export default function StudioOutputs({ slugs }: { slugs: string[] }) {
         </div>
       )}
       {!result && !error && pending === null && <div className="empty">Nothing generated yet.</div>}
-      {result && (
-        <div className={styles.result} aria-live="polite">
-          <div className={styles.resultHead}>
-            <span className="chip chip-glow">{result.kind}</span>
-            <span className="mono muted">{result.provider}</span>
-          </div>
-          <h3 className={`serif ${styles.resultTitle}`}>{result.title}</h3>
-          {result.kind === "podcast" && result.script?.length ? (
-            <PodcastPlayer key={result.title} script={result.script} />
-          ) : (
-            <Markdown
-              text={result.markdown}
-              renderCitation={(id, key) => {
-                const idx = result.citations.findIndex((c) => c.id === id || `${c.slug}#${c.id}` === id);
-                const c = result.citations[idx];
-                return c ? <CitationChip key={key} citation={c} index={idx + 1} /> : `[${id}]`;
-              }}
-            />
-          )}
-          {result.citations.length > 0 && (
-            <ol className={styles.citeList}>
-              {result.citations.map((c, i) => (
-                <li key={c.id + i}>
-                  <CitationChip citation={c} index={i + 1} />
-                  <span>{c.title}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
-      )}
+      {result && <StudioResultView result={result} />}
     </aside>
+  );
+}
+
+/** One generated output: podcast player or cited markdown, plus its citation list. */
+export function StudioResultView({ result, slugs }: { result: StudioResult; slugs?: string[] }) {
+  return (
+    <div className={styles.result} aria-live="polite">
+      <div className={styles.resultHead}>
+        <span className="chip chip-glow">{result.kind}</span>
+        <span className="mono muted">{result.provider}</span>
+      </div>
+      <h3 className={`serif ${styles.resultTitle}`}>{result.title}</h3>
+      {result.kind === "podcast" && result.script?.length ? (
+        <PodcastPlayer key={result.title} script={result.script} slugs={slugs} title={result.title} />
+      ) : (
+        <Markdown
+          text={result.markdown}
+          renderCitation={(id, key) => {
+            const idx = result.citations.findIndex((c) => c.id === id || `${c.slug}#${c.id}` === id);
+            const c = result.citations[idx];
+            return c ? <CitationChip key={key} citation={c} index={idx + 1} /> : `[${id}]`;
+          }}
+        />
+      )}
+      {result.citations.length > 0 && (
+        <ol className={styles.citeList}>
+          {result.citations.map((c, i) => (
+            <li key={c.id + i}>
+              <CitationChip citation={c} index={i + 1} />
+              <span>{c.title}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
   );
 }

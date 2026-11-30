@@ -19,9 +19,13 @@ interface Turn {
 
 interface ChatThreadProps {
   slugs: string[];
+  /** Notebook workspace: suggested first questions shown as cards on an empty thread. */
+  starters?: string[];
+  /** Notebook workspace: the source count shown in the composer. */
+  sourceLabel?: string;
 }
 
-export default function ChatThread({ slugs }: ChatThreadProps) {
+export default function ChatThread({ slugs, starters, sourceLabel }: ChatThreadProps) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const nextId = useRef(0);
@@ -45,8 +49,8 @@ export default function ChatThread({ slugs }: ChatThreadProps) {
     }
   };
 
-  const send = () => {
-    const question = draft.trim();
+  const send = (text = draft) => {
+    const question = text.trim();
     if (!question) return;
     const id = ++nextId.current;
     setTurns((ts) => [...ts, { id, question, isPending: true }]);
@@ -73,7 +77,21 @@ export default function ChatThread({ slugs }: ChatThreadProps) {
         </ul>
       )}
       <div className={styles.thread} aria-live="polite">
-        {turns.length === 0 && (
+        {turns.length === 0 && starters && (
+          <div className={styles.chatEmpty}>
+            <p className="display display-section">Let&apos;s start</p>
+            <p className="muted">Every answer cites this notebook&apos;s sources. Unsupported sentences are flagged.</p>
+            <div className={styles.starters}>
+              {starters.map((q) => (
+                <button key={q} type="button" className={styles.starter} onClick={() => send(q)}>
+                  <Icon name="spark" size={14} />
+                  <span>{q}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {turns.length === 0 && !starters && (
           <div className={styles.chatEmpty}>
             <span className="label">Ask the vault</span>
             <p className="muted">
@@ -118,7 +136,7 @@ export default function ChatThread({ slugs }: ChatThreadProps) {
           id="studio-q"
           className={`input ${styles.textarea}`}
           rows={2}
-          placeholder={slugs.length ? `Ask across ${slugs.length} selected notes` : "Ask across the whole vault"}
+          placeholder={sourceLabel ? `Ask a question or create something · ${sourceLabel}` : slugs.length ? `Ask across ${slugs.length} selected notes` : "Ask across the whole vault"}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}

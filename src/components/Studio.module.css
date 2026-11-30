@@ -568,3 +568,48 @@
     max-width: 92%;
   }
 }
+
+/* ---------- notebook starters ---------- */
+
+.starters {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.starter {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--paper);
+  color: var(--ink-body);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.starter:hover {
+  border-color: var(--leaf-active);
+  transform: translateY(-1px);
+}
+
+.starter svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--leaf-ink);
+}
+
+/* ---------- podcast: big play + ask ---------- */
+.bigPlay:global(.btn) { height: 64px; padding: 0 28px; font-size: 17px; }
+.ask { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: var(--radius-m); background: var(--paper); }
+.askRow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.askForm { display: flex; flex-wrap: wrap; gap: 6px; }
+.askForm :global(.input) { flex: 1 1 180px; min-width: 0; }
+.askAnswer { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-left: 3px solid var(--leaf-active); background: var(--white); border-radius: var(--radius-s); }
+.askAnswer p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-body); }
+.askCites { display: flex; flex-wrap: wrap; gap: 4px; }

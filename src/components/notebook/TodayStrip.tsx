@@ -1,0 +1,37 @@
+"use client";
+
+import type { Deadline } from "@/lib/types";
+import { useKoda } from "../KodaContext";
+import styles from "./Home.module.css";
+
+const DAY_MS = 86_400_000;
+
+export const clock = (iso: string): string => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+/** The Today brief, folded into one line at the top of Home, with a link to the full brief. */
+export default function TodayStrip({ deadlines }: { deadlines: Deadline[] }) {
+  const { status, setTab } = useKoda();
+  const run = status?.lastRun;
+  const now = Date.now();
+  const next = deadlines.map((d) => Date.parse(d.due)).filter((t) => t >= now - DAY_MS).sort((a, b) => a - b)[0];
+  const days = next === undefined ? null : Math.max(0, Math.ceil((next - now) / DAY_MS));
+  const filed = run?.filed.length ?? 0;
+
+  const parts = [
+    `${filed} new paper${filed === 1 ? "" : "s"}`,
+    days === null ? "no deadlines ahead" : `next deadline ${days === 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`}`,
+    run ? `last sweep ${clock(run.startedAt)}${run.status === "running" ? " (running)" : ""}` : "no sweep yet",
+  ];
+
+  return (
+    <div className={styles.strip}>
+      <span className={`dot ${run?.status === "running" ? "dot-live" : ""}`} aria-hidden="true" />
+      <p>
+        <strong>This morning:</strong> {parts.join(" · ")}
+      </p>
+      <button type="button" className={styles.stripLink} onClick={() => setTab("today")}>
+        Full brief
+      </button>
+    </div>
+  );
+}

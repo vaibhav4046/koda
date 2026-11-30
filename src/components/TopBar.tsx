@@ -48,6 +48,28 @@ function KillSwitch() {
   );
 }
 
+/** Agent monitor as an icon: live dot while a sweep runs, red when killed, count of approvals waiting. */
+function AgentButton() {
+  const { tab, setTab, status, killed } = useKoda();
+  const running = status?.lastRun?.status === "running";
+  const pending = status?.pendingApprovals ?? 0;
+  const state = killed ? "killed" : running ? "sweeping" : "idle";
+  return (
+    <button
+      type="button"
+      className={`btn ${styles.agent}`}
+      aria-current={tab === "agent" ? "page" : undefined}
+      onClick={() => setTab("agent")}
+      aria-label={`Agent monitor (${state}${pending ? `, ${pending} approvals waiting` : ""})`}
+      title={`Agent: ${state}`}
+    >
+      <Icon name="agent" />
+      <span className={`dot ${killed ? "dot-danger" : "dot-live"} ${styles.agentDot}`} data-running={running ? "true" : undefined} aria-hidden="true" />
+      {pending > 0 && <span className={styles.agentCount}>{pending}</span>}
+    </button>
+  );
+}
+
 export default function TopBar() {
   const { tab, setTab, setCallOpen, killed } = useKoda();
   return (
@@ -72,6 +94,7 @@ export default function TopBar() {
         </nav>
         <div className={styles.right}>
         <StatusPill />
+        <AgentButton />
         <button
           type="button"
           className={`btn btn-primary ${styles.call}`}
