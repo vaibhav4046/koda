@@ -1,7 +1,14 @@
 .view {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
+}
+
+.chapterHead {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 16px;
 }
 
 .header {
@@ -41,18 +48,22 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-serif);
-  font-size: 24px;
-  color: var(--text);
+  font-size: 28px;
+  color: var(--white);
+}
+
+.currentAgent {
+  color: var(--leaf);
 }
 
 .killPanel {
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 14px 16px 14px 20px;
-  border-radius: var(--radius-l);
-  border: 1px solid var(--hairline);
-  background: var(--surface);
+  padding: 8px 8px 8px 24px;
+  border-radius: var(--radius-nav);
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
 }
 
 .killPanelOn {
@@ -78,11 +89,11 @@
   color: #fca5a5;
 }
 
-.killBtn {
+.killBtn:global(.btn) {
   background: var(--danger);
   border-color: var(--danger);
   color: #fff;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .killBtn:hover:not(:disabled) {
@@ -93,18 +104,23 @@
 .counters {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--glass-line);
   border-radius: var(--radius-l);
-  background: var(--surface);
+  background: linear-gradient(45deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.08));
+  backdrop-filter: blur(2px);
   overflow: hidden;
 }
 
 .counter {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px 18px;
-  border-left: 1px solid var(--hairline);
+  gap: 8px;
+  padding: 18px 20px;
+  border-left: 1px solid var(--glass-line);
+}
+
+.counter :global(.label) {
+  color: var(--sage);
 }
 
 .counter:first-child {
@@ -112,9 +128,10 @@
 }
 
 .counterValue {
-  font-size: 26px;
-  line-height: 1;
-  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 0.9;
+  color: var(--white);
 }
 
 .counterDanger .counterValue {
@@ -150,14 +167,15 @@
 }
 
 .sectionTitle {
-  font-size: 13px;
+  font-size: 20px;
+  line-height: 1.2;
   font-weight: 600;
 }
 
 .side,
 .timeline,
 .audit {
-  padding: 18px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -578,4 +596,51 @@
   .counter {
     padding: 12px 14px;
   }
+}
+
+/* Trap pack score: large enough to read in a 1280x720 demo capture. */
+/* Trap pack score: proof capsule (pale leaf, neon number). */
+.score {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 10px 28px 10px 10px;
+  border-radius: var(--radius-proof);
+  background: var(--leaf-pale);
+  color: var(--forest-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreNum {
+  display: inline-flex;
+  align-items: center;
+  height: 72px;
+  padding: 0 22px;
+  border-radius: var(--radius-proof);
+  background: var(--leaf);
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.scoreLabel {
+  font-family: var(--font-display);
+  font-size: 24px;
+  text-transform: uppercase;
+}
+
+.scorePass {
+  color: var(--forest-ink);
+}
+
+.scoreFail {
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.scoreFail .scoreNum {
+  background: var(--danger);
+  color: #fff;
 }

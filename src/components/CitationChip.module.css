@@ -12,10 +12,11 @@
   min-width: 20px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 5px;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  background: var(--glow-soft);
-  color: var(--glow);
+  border-radius: 999px;
+  border: 0;
+  background: var(--leaf-pale);
+  color: var(--forest-ink);
+  font-weight: 600;
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1;
@@ -25,8 +26,7 @@
 
 .chip:hover,
 .chip[aria-expanded="true"] {
-  border-color: var(--glow);
-  background: rgba(56, 189, 248, 0.2);
+  background: var(--leaf);
 }
 
 .pop {
@@ -41,8 +41,11 @@
   gap: 4px;
   padding: 12px 14px;
   border-radius: var(--radius-m);
-  background: var(--raised);
+  background: var(--forest-ink);
   box-shadow: var(--shadow-pop);
+  --text: var(--white);
+  --faint: var(--sage);
+  --muted: var(--sage);
   text-align: left;
   animation: rise 160ms var(--ease);
 }

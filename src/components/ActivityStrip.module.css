@@ -7,11 +7,15 @@
   justify-content: space-between;
   gap: 16px;
   height: var(--strip-h);
-  padding: 0 var(--gutter);
-  background: rgba(11, 17, 32, 0.85);
+  max-width: 1440px;
+  width: calc(100% - 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--hairline);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -34,7 +38,7 @@
 .state {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--faint);
+  color: var(--sage);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -70,7 +74,7 @@
 
 .alert .agent,
 .alert .msg {
-  color: #fca5a5;
+  color: #fecaca;
 }
 
 .meter {
@@ -83,9 +87,10 @@
 }
 
 .sep {
-  width: 1px;
-  height: 10px;
-  background: var(--hairline-strong);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--olive);
 }
 
 @media (max-width: 720px) {

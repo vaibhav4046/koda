@@ -6,6 +6,7 @@ import type { ChatAnswer } from "@/lib/types";
 import { errorMessage, postJson } from "./api";
 import AnswerCard from "./AnswerCard";
 import Icon from "./Icon";
+import ProofCapsule from "./ProofCapsule";
 import styles from "./Studio.module.css";
 
 interface Turn {
@@ -61,9 +62,16 @@ export default function ChatThread({ slugs }: ChatThreadProps) {
   };
 
   const busy = turns.some((t) => t.isPending);
+  const lastAnswer = [...turns].reverse().find((t) => t.answer && !t.answer.blocked)?.answer;
 
   return (
     <section className={`panel ${styles.chat}`} aria-label="Ask the vault">
+      {lastAnswer && (
+        <ul className={`proof-row ${styles.proofRow}`} aria-label="Last answer">
+          <ProofCapsule value={`${Math.round(lastAnswer.telemetry.compressionPct)}%`} label="Context saved" isLead />
+          <ProofCapsule value={`${Math.round(lastAnswer.faithfulness <= 1 ? lastAnswer.faithfulness * 100 : lastAnswer.faithfulness)}%`} label="Faithful" />
+        </ul>
+      )}
       <div className={styles.thread} aria-live="polite">
         {turns.length === 0 && (
           <div className={styles.chatEmpty}>

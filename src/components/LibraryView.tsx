@@ -55,7 +55,7 @@ export default function LibraryView() {
     <section className={styles.view} aria-labelledby="library-heading">
       <header className={styles.head}>
         <div className={styles.headText}>
-          <h1 id="library-heading" className={`serif ${styles.title}`}>
+          <h1 id="library-heading" className="display display-section">
             Library
           </h1>
           <p className={`mono ${styles.counts}`}>
@@ -86,7 +86,7 @@ export default function LibraryView() {
 
       <div className={styles.stage}>
         <div className={styles.main}>{body}</div>
-        {selected && <NotePanel key={selected} slug={selected} onClose={close} onSelect={setSelected} />}
+        {selected && <NotePanel key={selected} slug={selected} onClose={close} onSelect={setSelected} notes={notes} />}
       </div>
     </section>
   );

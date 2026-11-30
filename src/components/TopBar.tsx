@@ -52,7 +52,7 @@ export default function TopBar() {
   const { tab, setTab, setCallOpen, killed } = useKoda();
   return (
     <header className={styles.bar}>
-      <div className={styles.left}>
+      <div className={styles.capsule}>
         <span className={styles.wordmark} aria-label="KODA">
           KODA<span className={styles.mark} aria-hidden="true" />
         </span>
@@ -70,12 +70,11 @@ export default function TopBar() {
             </button>
           ))}
         </nav>
-      </div>
-      <div className={styles.right}>
+        <div className={styles.right}>
         <StatusPill />
         <button
           type="button"
-          className={`btn ${styles.call}`}
+          className={`btn btn-primary ${styles.call}`}
           onClick={() => setCallOpen(true)}
           disabled={killed}
           aria-label="Start voice call with KODA"
@@ -83,7 +82,8 @@ export default function TopBar() {
           <Icon name="phone" />
           <span className={styles.hideSm}>Call</span>
         </button>
-        <KillSwitch />
+          <KillSwitch />
+        </div>
       </div>
     </header>
   );

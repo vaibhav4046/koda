@@ -12,6 +12,9 @@ import ExploreView from "./ExploreView";
 import LibraryView from "./LibraryView";
 import StudioView from "./StudioView";
 import AgentView from "./AgentView";
+import GrainRing from "./GrainRing";
+import GrainBackdrop from "./GrainBackdrop";
+import ProofCapsule from "./ProofCapsule";
 import styles from "./AppShell.module.css";
 
 const CallModal = dynamic(() => import("./CallModal"), { ssr: false });
@@ -31,11 +34,32 @@ function ActiveView({ tab }: { tab: Tab }) {
   }
 }
 
+/** Today opening: display title, real last-run proof, and the grain ring clipped by the right edge. */
+function TodayOpening() {
+  const run = useKoda().status?.lastRun;
+  return (
+    <div className={styles.opening}>
+      <GrainRing className={styles.ring} />
+      <p className={`display display-hero ${styles.openingTitle}`} aria-hidden="true">
+        Today
+      </p>
+      {run && run.status !== "running" && (
+        <ul className="proof-row" aria-label="Last run">
+          <ProofCapsule value={String(run.filed.length)} label="Papers filed" isLead />
+          <ProofCapsule value={String(run.blocked)} label="Actions blocked" />
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function AppShell() {
   const { tab, setTab, killed, isCallOpen, setCallOpen } = useKoda();
+  const isChapter = tab === "agent" || tab === "studio";
 
   return (
-    <div className={styles.shell} data-killed={killed ? "true" : undefined}>
+    <div className={styles.shell} data-killed={killed ? "true" : undefined} data-tab={tab}>
+      {isChapter && <GrainBackdrop />}
       <TopBar />
       <ActivityStrip />
       {killed && (
@@ -46,6 +70,7 @@ export default function AppShell() {
         </div>
       )}
       <main className={styles.main} id="main" aria-labelledby={`tab-${tab}`}>
+        {tab === "today" && <TodayOpening />}
         <ActiveView tab={tab} />
       </main>
       <nav className={styles.tabbar} aria-label="Sections">

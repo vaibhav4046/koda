@@ -20,10 +20,18 @@ export default function StudioView() {
   }, [studioSlugs]);
 
   return (
-    <div className={styles.studio}>
-      <SourcePicker vault={vault} selected={selected} onChange={setSelected} />
-      <ChatThread slugs={selected} />
-      <StudioOutputs slugs={selected} />
-    </div>
+    <section className={styles.chapter} aria-labelledby="studio-heading">
+      <header className={styles.chapterHead}>
+        <h1 id="studio-heading" className="display display-section">
+          Studio
+        </h1>
+        <p className={styles.chapterLede}>Ask your vault. Every answer cites its notes.</p>
+      </header>
+      <div className={styles.studio}>
+        <SourcePicker vault={vault} selected={selected} onChange={setSelected} />
+        <ChatThread slugs={selected} />
+        <StudioOutputs slugs={selected} />
+      </div>
+    </section>
   );
 }

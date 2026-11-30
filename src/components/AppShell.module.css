@@ -3,6 +3,7 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow-x: clip;
 }
 
 .shell[data-killed]::after {
@@ -11,34 +12,67 @@
   inset: 0;
   pointer-events: none;
   z-index: 90;
-  box-shadow: inset 0 0 0 2px var(--danger), inset 0 0 120px rgba(239, 68, 68, 0.12);
+  box-shadow: inset 0 0 0 3px var(--danger), inset 0 0 120px rgba(239, 68, 68, 0.14);
 }
 
 .main {
+  position: relative;
   flex: 1;
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 28px var(--gutter) 64px;
-  animation: rise 260ms var(--ease);
+  padding: 40px var(--gutter) 128px;
+  animation: rise 300ms var(--ease);
 }
+
+/* ---------- Today opening ---------- */
+
+.opening {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 24px 0 64px;
+  min-height: 300px;
+}
+
+.openingTitle {
+  position: relative;
+  font-size: clamp(80px, 13vw, 176px);
+}
+
+.opening :global(.proof-row) {
+  position: relative;
+}
+
+.ring {
+  position: absolute;
+  top: -120px;
+  right: calc(-1 * var(--gutter) - 14vw);
+  width: min(760px, 62vw);
+  opacity: 0.95;
+}
+
+/* ---------- kill banner (red is the safety signal) ---------- */
 
 .killBanner {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px var(--gutter);
-  background: var(--danger-soft);
-  border-bottom: 1px solid rgba(239, 68, 68, 0.45);
-  color: #fecaca;
-  font-size: 13px;
-  font-weight: 500;
+  max-width: 1440px;
+  width: calc(100% - 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 12px 24px;
+  border-radius: var(--radius-pill);
+  background: var(--danger);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .killSub {
-  color: #fca5a5;
-  opacity: 0.8;
   font-weight: 400;
+  opacity: 0.92;
 }
 
 .tabbar {
@@ -47,26 +81,40 @@
 
 @media (max-width: 720px) {
   .main {
-    padding: 20px var(--gutter) calc(var(--tabbar-h) + 32px + env(safe-area-inset-bottom));
+    padding: 24px var(--gutter) calc(var(--tabbar-h) + 48px + env(safe-area-inset-bottom));
+  }
+
+  .opening {
+    gap: 20px;
+    padding: 8px 0 40px;
+    min-height: 0;
+  }
+
+  .ring {
+    top: -40px;
+    right: -38vw;
+    width: 88vw;
   }
 
   .killSub {
     display: none;
   }
 
+  /* bottom tab bar: a floating forest capsule */
   .tabbar {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
     z-index: 60;
-    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
-    background: rgba(5, 7, 13, 0.88);
-    backdrop-filter: blur(18px) saturate(140%);
-    border-top: 1px solid var(--hairline);
+    height: var(--tabbar-h);
+    padding: 6px;
+    border-radius: var(--radius-nav);
+    background: var(--forest-ink);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   }
 
   .tabbarItem {
@@ -74,20 +122,24 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     border: 0;
+    border-radius: var(--radius-pill);
     background: none;
-    color: var(--faint);
-    font-size: 10.5px;
+    color: var(--sage);
+    font-size: 11px;
     font-weight: 500;
     cursor: pointer;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
   }
 
   .tabbarItem[aria-current="page"] {
-    color: var(--text);
+    background: var(--paper);
+    color: var(--forest-ink);
+    font-weight: 600;
   }
 
   .tabbarItem[aria-current="page"] svg {
-    color: var(--glow);
+    color: var(--leaf-ink);
   }
 }

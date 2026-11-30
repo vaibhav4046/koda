@@ -71,7 +71,7 @@ export default function PaperModal({ paper, onClose, onFeedback, onOpenStudio }:
     <div className={styles.overlay} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={dialogRef}
-        className={styles.dialog}
+        className={`inset ${styles.dialog}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="paper-modal-title"
@@ -97,8 +97,8 @@ export default function PaperModal({ paper, onClose, onFeedback, onOpenStudio }:
           </h2>
           {authors && <p className={styles.authors}>{authors}</p>}
           <div className={styles.tags}>
-            <span className="chip chip-glow mono">{score}% match</span>
-            {paper.isExploration && <span className={`chip ${styles.exploreBadge}`}>Explore</span>}
+            <span className="chip chip-leaf mono">{score}% match</span>
+            {paper.isExploration && <span className="chip chip-glow">Explore</span>}
             {paper.tags.map((t) => (
               <span key={t} className="chip">
                 {t}

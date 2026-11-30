@@ -34,8 +34,8 @@ export default function PaperCard({ paper, aspect, onOpen, register }: PaperCard
       </button>
 
       <div className={styles.badges} aria-hidden="true">
-        <span className="chip chip-glow mono">{score}% match</span>
-        {paper.isExploration && <span className={`chip ${styles.exploreBadge}`}>Explore</span>}
+        <span className="chip chip-leaf mono">{score}% match</span>
+        {paper.isExploration && <span className="chip chip-glow">Explore</span>}
       </div>
 
       <div className={styles.meta}>

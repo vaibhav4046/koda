@@ -24,7 +24,7 @@ export function formatDate(iso: string): string {
 
 export type Aspect = "tall" | "square" | "wide";
 
-const INKS = ["#0a1430", "#08112a", "#0c1838"];
+const INKS = ["#273f2b", "#1b2f1e", "#000000", "#2f4a34"];
 
 function inkFor(id: string): string {
   let h = 0;

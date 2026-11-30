@@ -1,12 +1,12 @@
 import type { NoteStatus } from "@/lib/types";
 
-/** Cobalt / ice-cyan family used for spines and tag accents. */
-const SPINE_SHADES = ["#1D4ED8", "#2563EB", "#1E40AF", "#0EA5E9", "#38BDF8", "#0369A1", "#334155"];
+/** Forest / leaf / paper family used for spines and tag accents. */
+const SPINE_SHADES = ["#273F2B", "#3E5B43", "#7E8371", "#B7BDA5", "#F2F5EB", "#26A200", "#1B2F1E"];
 
 export const STATUS_COLOR: Record<NoteStatus, string> = {
-  unread: "#38BDF8",
-  briefed: "#2563EB",
-  cited: "#F8FAFC",
+  unread: "#68EF3F",
+  briefed: "#26A200",
+  cited: "#7E8371",
 };
 
 /** Deterministic 32-bit FNV-1a hash, stable across renders and sessions. */

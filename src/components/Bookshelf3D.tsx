@@ -142,7 +142,7 @@ function Shelf({ notes, selected, onSelect, interacting }: ShelfProps & { intera
         <group key={row.y}>
           <mesh position={[0, row.y - 0.03, 0]}>
             <boxGeometry args={[row.width, 0.06, BOOK_DEPTH + 0.25]} />
-            <meshStandardMaterial color="#0F172A" roughness={0.8} />
+            <meshStandardMaterial color="#0B160C" roughness={0.8} />
           </mesh>
           {row.books.map((b) => (
             <Book key={b.note.slug} book={b} isSelected={selected === b.note.slug} onSelect={onSelect} />
@@ -163,12 +163,12 @@ export default function Bookshelf3D({ notes, selected, onSelect }: ShelfProps) {
   return (
     <div className={styles.canvasWrap} role="img" aria-label={`3D bookshelf of ${notes.length} vault notes. Use the list view for keyboard navigation.`}>
       <Canvas dpr={[1, 1.75]} camera={{ position: [0, 0.4, distance], fov: 40 }} gl={{ antialias: true }}>
-        <color attach="background" args={["#05070D"]} />
-        <fog attach="fog" args={["#05070D", distance - 1.5, distance + 7]} />
-        <ambientLight intensity={0.22} />
-        <directionalLight position={[2.5, 3, 5]} intensity={1.1} color="#2563EB" />
-        <directionalLight position={[0, 2.5, -5]} intensity={2.4} color="#38BDF8" />
-        <pointLight position={[0, 1, 4]} intensity={6} distance={10} color="#CBD5E1" />
+        <color attach="background" args={["#122314"]} />
+        <fog attach="fog" args={["#122314", distance - 1.5, distance + 7]} />
+        <ambientLight intensity={0.3} color="#E7F9DD" />
+        <directionalLight position={[2.5, 3, 5]} intensity={1.2} color="#F2F5EB" />
+        <directionalLight position={[0, 2.5, -5]} intensity={2.2} color="#68EF3F" />
+        <pointLight position={[0, 1, 4]} intensity={6} distance={10} color="#E7F9DD" />
         <Shelf notes={notes} selected={selected} onSelect={onSelect} interacting={interacting} />
         <OrbitControls
           enablePan={false}

@@ -9,6 +9,7 @@ import ApprovalsPanel from "./ApprovalsPanel";
 import AuditTrail from "./AuditTrail";
 import TrapPack from "./TrapPack";
 import HarnessPanel from "./HarnessPanel";
+import ProofCapsule from "./ProofCapsule";
 import { formatCost, formatInt } from "./format";
 import styles from "./Agent.module.css";
 
@@ -76,6 +77,15 @@ export default function AgentView() {
 
   return (
     <div className={styles.view}>
+      <div className={styles.chapterHead}>
+        <h1 className="display display-section">Agent</h1>
+        {run && run.status !== "running" && (
+          <ul className="proof-row" aria-label="Last run">
+            <ProofCapsule value={String(run.filed.length)} label="Papers filed" isLead />
+            <ProofCapsule value={String(run.blocked)} label="Actions blocked" />
+          </ul>
+        )}
+      </div>
       <header className={styles.header}>
         <CurrentStep />
         <KillPanel />

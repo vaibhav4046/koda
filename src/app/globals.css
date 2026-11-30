@@ -1,36 +1,105 @@
 :root {
-  --bg: #05070d;
-  --surface: #0b1120;
-  --raised: #0f172a;
-  --hairline: #1e293b;
-  --hairline-strong: #2a3a52;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --faint: #64748b;
-  --accent: #2563eb;
-  --accent-hover: #3b76f6;
-  --accent-soft: rgba(37, 99, 235, 0.14);
-  --glow: #38bdf8;
-  --glow-soft: rgba(56, 189, 248, 0.12);
-  --danger: #ef4444;
-  --danger-soft: rgba(239, 68, 68, 0.12);
+  /* ---------- palette (forest / leaf / paper) ---------- */
+  --forest: #122314; /* app stage */
+  --forest-ink: #273f2b; /* dark chapters, inverse buttons, ink on light */
+  --moss: #3e5b43; /* hover on dark green */
+  --leaf: #68ef3f; /* lead actions, status dots, proof fill: concentrated only */
+  --leaf-hover: #32d200;
+  --leaf-active: #26a200; /* decorative/large on light */
+  --leaf-ink: #1e7b00; /* small leaf text on light (4.5:1 on white + paper) */
+  --leaf-pale: #e7f9dd;
+  --paper: #f2f5eb;
+  --white: #ffffff;
+  --black: #000000;
+  --ink-body: #30322a; /* body text on light */
+  --ink-muted: #5c6150; /* muted text on light (#7e8371 fails 4.5:1 for text) */
+  --olive: #7e8371; /* non-text muted: icons, rules, tracks */
+  --sage: #b7bda5; /* support text on dark */
+  --rule: #d9deca;
+  --fog: #dcdfe3;
+  --chapter: linear-gradient(#000, #273f2b);
+  --glass: rgba(255, 255, 255, 0.12);
+  --glass-line: rgba(255, 255, 255, 0.16);
+  --glow-hero: 0 4px 40px rgba(104, 239, 63, 0.4);
 
-  --font-ui: var(--font-geist), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Semantic tokens, dark stage. Re-declared on .stage and on modals so a dialog
+   opened from inside a light panel (e.g. onboarding) stays on the dark stage. */
+:root,
+.stage,
+[aria-modal="true"] {
+  --bg: var(--forest);
+  --surface: #1a2f1d;
+  --raised: #223a25;
+  --hairline: #2d4531;
+  --hairline-strong: var(--moss);
+  --text: var(--paper);
+  --heading: var(--white);
+  --muted: var(--sage);
+  --faint: #959b84;
+  --accent: var(--leaf);
+  --accent-hover: var(--leaf-hover);
+  --accent-ink: var(--forest-ink);
+  --accent-soft: rgba(104, 239, 63, 0.14);
+  --glow: var(--leaf); /* accent text / live status on the current surface */
+  --glow-soft: rgba(104, 239, 63, 0.12);
+  --danger: #ef4444; /* reserved: kill switch + guardrail blocks */
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --danger-text: #fecaca;
+  --focus-ring: 0 0 0 4px var(--leaf);
+  color-scheme: dark;
+}
+
+:root {
+  --font-ui: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-lilita), "Arial Black", Impact, sans-serif;
   --font-serif: var(--font-instrument), "Iowan Old Style", Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Consolas, monospace;
 
-  --radius-s: 6px;
-  --radius-m: 10px;
-  --radius-l: 16px;
+  /* radii: plain card 8, inner panel 16, outer shell 24, action 28, nav 40, proof 64 */
+  --radius-s: 8px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --radius-pill: 28px;
+  --radius-nav: 40px;
+  --radius-proof: 64px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --dur: 180ms;
-  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--hairline);
+  --dur: 200ms;
+  --dur-move: 300ms;
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.45);
 
-  --topbar-h: 56px;
-  --strip-h: 30px;
-  --tabbar-h: 62px;
-  --gutter: clamp(16px, 3vw, 32px);
+  --topbar-h: 104px;
+  --strip-h: 36px;
+  --tabbar-h: 72px;
+  --gutter: clamp(16px, 3vw, 40px);
   color-scheme: dark;
+}
+
+/*
+ * Light scope: white insets and paper bands flip the semantic tokens locally,
+ * so any component nested inside reads dark-on-light without its own overrides.
+ */
+.panel,
+.inset,
+.paper,
+[aria-modal="true"].inset {
+  --bg: var(--white);
+  --surface: var(--paper);
+  --raised: #e9eedf;
+  --hairline: var(--rule);
+  --hairline-strong: #c3c9b1;
+  --text: var(--ink-body);
+  --heading: var(--forest-ink);
+  --muted: var(--ink-muted);
+  --faint: #656a59;
+  --glow: var(--leaf-ink);
+  --glow-soft: var(--leaf-pale);
+  --accent-soft: var(--leaf-pale);
+  --danger-text: #991b1b;
+  --focus-ring: 0 0 0 2px var(--forest-ink), 0 0 0 5px var(--leaf);
+  color: var(--text);
+  color-scheme: light;
 }
 
 *,
@@ -46,7 +115,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -64,6 +133,7 @@ h4 {
   margin: 0;
   font-weight: 500;
   letter-spacing: -0.01em;
+  color: var(--heading);
 }
 
 p {
@@ -88,17 +158,34 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid var(--glow);
-  outline-offset: 2px;
-  border-radius: 4px;
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 8px;
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--text);
+  background: var(--leaf);
+  color: var(--forest-ink);
 }
 
-/* ---------- shared primitives ---------- */
+/* ---------- type ---------- */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+  color: var(--heading);
+}
+
+.display-hero {
+  font-size: clamp(56px, 8vw, 80px);
+}
+
+.display-section {
+  font-size: clamp(40px, 5vw, 56px);
+}
 
 .serif {
   font-family: var(--font-serif);
@@ -117,8 +204,8 @@ select {
 }
 
 .label {
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--faint);
@@ -136,28 +223,34 @@ select {
   border: 0;
 }
 
+/* ---------- capsule actions ---------- */
+
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: var(--radius-s);
-  border: 1px solid var(--hairline-strong);
-  background: var(--raised);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 500;
+  height: 48px;
+  padding: 12px 20px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--heading);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none;
   transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease),
-    transform var(--dur) var(--ease);
+    color var(--dur) var(--ease), transform var(--dur-move) var(--ease);
 }
 
 .btn:hover:not(:disabled) {
-  border-color: #3a4d6b;
-  background: #142039;
+  background: rgba(255, 255, 255, 0.2);
+  text-decoration: none;
 }
 
 .btn:active:not(:disabled) {
@@ -169,105 +262,184 @@ select {
   cursor: not-allowed;
 }
 
-.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
+/* secondary on light: white capsule with a rule */
+:where(.panel, .inset, .paper) .btn:where(:not(:is([aria-modal="true"]:not(.inset), .stage) .btn)) {
+  background: var(--white);
+  border-color: var(--rule);
+  color: var(--forest-ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+:where(.panel, .inset, .paper) .btn:where(:not(:is([aria-modal="true"]:not(.inset), .stage) .btn)):hover:not(:disabled) {
+  background: var(--paper);
+  border-color: #c3c9b1;
 }
 
-.btn-ghost {
+/* lead action: neon leaf with forest ink */
+.btn.btn-primary {
+  background: var(--leaf);
+  border-color: var(--leaf);
+  color: var(--forest-ink);
+}
+
+.btn.btn-primary:hover:not(:disabled) {
+  background: var(--leaf-hover);
+  border-color: var(--leaf-hover);
+  color: var(--forest-ink);
+}
+
+/* inverse: dark green with white text */
+.btn.btn-inverse {
+  background: var(--forest-ink);
+  border-color: var(--forest-ink);
+  color: var(--white);
+}
+
+.btn.btn-inverse:hover:not(:disabled) {
+  background: var(--moss);
+  border-color: var(--moss);
+  color: var(--white);
+}
+
+.btn.btn-ghost {
   background: transparent;
   border-color: transparent;
   color: var(--muted);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
-.btn-ghost:hover:not(:disabled) {
+.btn.btn-ghost:hover:not(:disabled) {
   background: var(--raised);
-  border-color: var(--hairline);
-  color: var(--text);
+  border-color: transparent;
+  color: var(--heading);
 }
 
-.btn-danger {
-  background: var(--danger-soft);
-  border-color: rgba(239, 68, 68, 0.55);
-  color: #fecaca;
-}
-
-.btn-danger:hover:not(:disabled) {
+.btn.btn-danger {
   background: var(--danger);
   border-color: var(--danger);
   color: #fff;
 }
 
-.btn-sm {
-  height: 28px;
-  padding: 0 10px;
-  font-size: 12px;
+.btn.btn-danger:hover:not(:disabled) {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
 }
+
+.btn.btn-sm {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+/* ---------- capsules / chips ---------- */
 
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 24px;
-  padding: 0 9px;
+  height: 28px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--hairline);
   background: var(--surface);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 button.chip {
   cursor: pointer;
-  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
 }
 
 button.chip:hover {
   border-color: var(--hairline-strong);
-  color: var(--text);
+  color: var(--heading);
 }
 
 .chip[aria-pressed="true"],
 .chip[aria-selected="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--text);
+  border-color: var(--leaf);
+  background: var(--leaf);
+  color: var(--forest-ink);
+  font-weight: 600;
 }
 
+/* proof pill: pale leaf with forest ink */
 .chip-glow {
-  border-color: rgba(56, 189, 248, 0.4);
-  background: var(--glow-soft);
-  color: var(--glow);
+  border-color: var(--leaf-pale);
+  background: var(--leaf-pale);
+  color: var(--forest-ink);
+}
+
+/* neon capsule: a single lead number (match score, live state) */
+.chip-leaf {
+  border-color: var(--leaf);
+  background: var(--leaf);
+  color: var(--forest-ink);
+  font-weight: 600;
 }
 
 .chip-danger {
-  border-color: rgba(239, 68, 68, 0.5);
+  border-color: rgba(239, 68, 68, 0.55);
   background: var(--danger-soft);
-  color: #fca5a5;
+  color: var(--danger-text);
 }
 
+/* ---------- surfaces ---------- */
+
+/*
+ * Signature content panel: a white inset (radius 16) inside a translucent
+ * shell (8px ring, outer radius 24). The ring is a spread shadow so no extra
+ * wrapper markup is needed; the 8px margin keeps the ring in layout.
+ */
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--hairline);
+  background: var(--white);
+  border-radius: var(--radius-m);
+  box-shadow: 0 0 0 8px var(--glass);
+  margin: 8px;
+}
+
+.inset {
+  background: var(--white);
+  border-radius: var(--radius-m);
+  padding: 8px;
+}
+
+.shell {
+  background: var(--glass);
   border-radius: var(--radius-l);
+  padding: 8px;
+}
+
+.paper {
+  background: var(--paper);
+  border-radius: var(--radius-l);
+}
+
+.showcase {
+  background: linear-gradient(45deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.08));
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-l);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
 }
 
 .input {
   width: 100%;
-  height: 38px;
-  padding: 0 12px;
-  border-radius: var(--radius-s);
-  border: 1px solid var(--hairline);
+  height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline-strong);
   background: var(--bg);
   color: var(--text);
-  font-size: 14px;
-  transition: border-color var(--dur) var(--ease);
+  font-size: 15px;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
 .input::placeholder {
@@ -276,22 +448,22 @@ button.chip:hover {
 
 .input:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--forest-ink);
+  box-shadow: 0 0 0 3px var(--leaf);
 }
 
 .dot {
   display: inline-block;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--faint);
+  background: var(--olive);
   flex: none;
 }
 
 .dot-live {
-  background: var(--glow);
-  box-shadow: 0 0 0 3px var(--glow-soft);
+  background: var(--leaf);
+  box-shadow: 0 0 0 3px rgba(104, 239, 63, 0.22);
 }
 
 .dot-danger {
@@ -309,6 +481,11 @@ button.chip:hover {
   flex: none;
 }
 
+.btn-primary .spinner {
+  border-color: rgba(39, 63, 43, 0.3);
+  border-top-color: var(--forest-ink);
+}
+
 .skeleton {
   background: linear-gradient(90deg, var(--surface) 0%, var(--raised) 50%, var(--surface) 100%);
   background-size: 200% 100%;
@@ -317,20 +494,93 @@ button.chip:hover {
 }
 
 .empty {
-  padding: 28px 20px;
-  border: 1px dashed var(--hairline);
+  padding: 24px 20px;
   border-radius: var(--radius-m);
+  background: var(--surface);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   text-align: center;
 }
 
 /* Errors stay calm: red is reserved for the kill switch and guardrail blocks. */
 .error-line {
   color: var(--muted);
-  font-size: 13px;
-  padding-left: 10px;
+  font-size: 14px;
+  padding-left: 12px;
   border-left: 2px solid var(--hairline-strong);
+}
+
+/* ---------- proof capsules ---------- */
+
+.proof-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  height: 104px;
+  padding: 0 40px 0 12px;
+  border-radius: var(--radius-proof);
+  background: var(--leaf-pale);
+  color: var(--forest-ink);
+}
+
+.proof-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  height: 80px;
+  padding: 0 24px;
+  border-radius: var(--radius-proof);
+  background: var(--leaf);
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.proof-label {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 0.95;
+  text-transform: uppercase;
+  max-width: 9ch;
+}
+
+.proof-quiet .proof-value {
+  background: var(--white);
+}
+
+@media (max-width: 720px) {
+  :root {
+    --topbar-h: 72px;
+  }
+
+  .proof {
+    height: 72px;
+    gap: 12px;
+    padding: 0 24px 0 8px;
+  }
+
+  .proof-value {
+    min-width: 56px;
+    height: 56px;
+    padding: 0 16px;
+    font-size: 32px;
+  }
+
+  .proof-label {
+    font-size: 18px;
+  }
 }
 
 @keyframes spin {

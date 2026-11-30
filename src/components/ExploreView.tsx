@@ -102,10 +102,10 @@ export default function ExploreView() {
   return (
     <section className={styles.view} aria-labelledby="explore-heading">
       <header className={styles.head}>
-        <h1 id="explore-heading" className="serif">
+        <h1 id="explore-heading" className="display display-section">
           Explore
         </h1>
-        {res.data && <span className="mono muted">{res.data.papers.length} ranked</span>}
+        {res.data && <span className={styles.count}>{res.data.papers.length} papers ranked for you</span>}
       </header>
 
       {res.data && (
