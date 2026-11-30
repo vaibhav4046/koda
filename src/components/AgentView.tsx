@@ -10,6 +10,7 @@ import AuditTrail from "./AuditTrail";
 import TrapPack from "./TrapPack";
 import HarnessPanel from "./HarnessPanel";
 import ProofCapsule from "./ProofCapsule";
+import ConnectPanel from "./connect/ConnectPanel";
 import { formatCost, formatInt } from "./format";
 import styles from "./Agent.module.css";
 
@@ -118,6 +119,8 @@ export default function AgentView() {
       </div>
 
       <AuditTrail />
+
+      <ConnectPanel />
     </div>
   );
 }

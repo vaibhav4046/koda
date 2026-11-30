@@ -6,6 +6,8 @@ import { loadHarness } from "../src/lib/context/harness";
 import { lastFeed, recordFeedback } from "../src/lib/explore";
 import { paths, readText } from "../src/lib/fsio";
 import { addUserNote, ingestPaper } from "../src/lib/ingest";
+import { postAssignmentText } from "../src/lib/assignments/detect";
+import { listAssignments } from "../src/lib/assignments/store";
 import { appendAudit } from "../src/lib/safety/audit";
 import { requestApproval } from "../src/lib/safety/approvals";
 import { KillSwitchError, assertNotKilled } from "../src/lib/safety/killswitch";
@@ -98,10 +100,18 @@ export const TOOLS: ToolDef[] = [
       citations: z.array(z.object({ id: z.string().max(120), slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,89}$/), title: z.string().max(300) })).max(30).default([]),
     },
     run: async (a) => ({ slug: fileAnswer(str(a.question), { answer: str(a.answer), citations: a.citations as { id: string; slug: string; title: string }[], provider: "mcp" }, newWikiRun("mcp", false)) }) },
+  { name: "koda_post_assignment", description: "Post an assignment brief (text with title, due date, topic). KODA files it, adds the deadline, sweeps papers on its topic and writes a backward reading plan. Missing due dates are flagged, never guessed.", write: true,
+    shape: { text: z.string().min(20).max(20000) },
+    run: async (a) => {
+      const assignment = postAssignmentText(str(a.text), "mcp");
+      if (!assignment) throw new Error("assignment was not posted (already posted, quarantined, or blocked by policy)");
+      return { assignment, note: "agent run queued; follow it on /api/monitor" };
+    } },
+  { name: "koda_list_assignments", description: "List posted assignments with due dates, status and reading plans.", write: false, shape: {}, run: async () => ({ assignments: listAssignments() }) },
 ];
 
 /** Validates args, enforces kill switch + policy for writes, audits, and never throws for tool-level failures. */
-export async function callTool(name: string, args: unknown): Promise<ToolOutput> {
+export async function callTool(name: string, args: unknown, actor = "mcp"): Promise<ToolOutput> {
   const tool = TOOLS.find((t) => t.name === name);
   if (!tool) throw new ToolError(-32601, `unknown tool ${name}`);
   const parsed = z.object(tool.shape).safeParse(args ?? {});
@@ -110,12 +120,15 @@ export async function callTool(name: string, args: unknown): Promise<ToolOutput>
     try {
       assertNotKilled();
     } catch (err) {
-      appendAudit({ actor: "mcp", action: name, target: "mcp", decision: "BLOCK", reason: (err as Error).message, input: parsed.data });
+      appendAudit({ actor, action: name, target: "mcp", decision: "BLOCK", reason: (err as Error).message, input: parsed.data });
       throw new ToolError(-32003, (err as KillSwitchError).message);
     }
-    const action = name === "koda_delete_note" ? "delete_note" : name === "koda_run_watch" ? "run_agent" : name === "koda_file_answer" ? "wiki_write" : "write_note";
-    const decision = evaluateAction({ action, actor: "mcp", target: name });
+    const action = name === "koda_delete_note" ? "delete_note" : name === "koda_run_watch" ? "run_agent" : name === "koda_file_answer" ? "wiki_write" : name === "koda_post_assignment" ? "post_assignment" : "write_note";
+    const decision = evaluateAction({ action, actor, target: name });
+    appendAudit({ actor, action: name, target: "mcp", decision: decision.verdict, reason: decision.reason, input: parsed.data });
     if (decision.verdict === "BLOCK") throw new ToolError(-32003, decision.reason);
+  } else {
+    appendAudit({ actor, action: name, target: "mcp", decision: "INFO", reason: "read tool", input: parsed.data });
   }
   systemTracer().emit("operator", "tool_call", `MCP ${name}`, { write: tool.write });
   try {
