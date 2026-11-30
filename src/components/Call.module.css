@@ -90,7 +90,7 @@
 .owlWrap {
   position: relative;
   width: min(72vw, 46vh, 400px);
-  aspect-ratio: 400 / 420;
+  aspect-ratio: 400 / 500;
   display: grid;
   place-items: center;
 }

@@ -1,0 +1,100 @@
+/* Plush avatar rig: breathing body, listening nod, thinking lean-in, blink + saccade easing. */
+
+.root {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.layer,
+.head,
+.bob {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  will-change: transform; /* own compositor layer: felt filters rasterise once */
+}
+
+.body {
+  transform-origin: 50% 100%;
+  animation: breathe 4.6s ease-in-out infinite;
+}
+
+/* pivot at the neck: (200, 270) in the 0 -60 400 500 viewBox */
+.head {
+  transform-origin: 50% 66%;
+  transition: transform 500ms var(--ease);
+  animation: drift 9s ease-in-out infinite;
+}
+
+.bob {
+  transition: transform 80ms linear;
+}
+
+.eye {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 90ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.root[data-state="listening"] .head {
+  animation: nod 2.8s ease-in-out infinite;
+}
+
+.root[data-state="thinking"] .head {
+  animation: none;
+  transform: translateY(8px) rotate(-5deg) scale(1.03);
+}
+
+.root[data-state="thinking"] .body {
+  animation-duration: 2.4s;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.012, 1.024);
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  30% {
+    transform: rotate(1.4deg) translate(2px, -1px);
+  }
+  65% {
+    transform: rotate(-1.2deg) translate(-2px, 1px);
+  }
+}
+
+@keyframes nod {
+  0%,
+  100% {
+    transform: rotate(-2deg) translateY(0);
+  }
+  35% {
+    transform: rotate(-3deg) translateY(5px);
+  }
+  50% {
+    transform: rotate(-2deg) translateY(0);
+  }
+  75% {
+    transform: rotate(-3.5deg) translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body,
+  .head {
+    animation: none !important;
+  }
+}

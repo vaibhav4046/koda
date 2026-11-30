@@ -1,3 +1,5 @@
+import type { AvatarId } from "@/lib/avatars";
+
 /** Client-side shapes for /api/settings (mirrors src/lib/settings.ts and src/lib/interests.ts). */
 
 export interface Automation {
@@ -11,6 +13,7 @@ export interface Settings {
   automation?: Automation;
   topics?: string[];
   folder?: { name: string; files: number; scannedAt: string };
+  avatar?: AvatarId;
 }
 
 export interface SettingsResponse {

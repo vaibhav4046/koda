@@ -3,8 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { ChatAnswer } from "@/lib/types";
+import { AVATARS } from "@/lib/avatars";
 import { toSpeakable } from "@/lib/voice";
 import { errorMessage, getJson, postJson } from "./api";
+import AvatarPicker from "./avatars/AvatarPicker";
+import { useSavedAvatar } from "./avatars/useSavedAvatar";
 import CallCaptions from "./CallCaptions";
 import CallControls from "./CallControls";
 import Icon from "./Icon";
@@ -20,19 +23,16 @@ interface CallModalProps {
   onClose: () => void;
 }
 
-const STATE_LABEL: Record<OwlState, string> = {
-  listening: "Listening",
-  thinking: "Thinking",
-  speaking: "Speaking",
-  idle: "Muted",
-};
+const STATE_LABEL: Record<OwlState, string> = { listening: "Listening", thinking: "Thinking", speaking: "Speaking", idle: "Muted" };
 
 function formatElapsed(sec: number): string {
   return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 }
 
 export default function CallModal({ onClose }: CallModalProps) {
-  const voice = useOwlVoice();
+  const saved = useSavedAvatar();
+  const voice = useOwlVoice(saved.avatar);
+  const [isPicking, setPicking] = useState(false);
   const [isMuted, setMuted] = useState(false);
   const [isCamOn, setCamOn] = useState(true);
   const [isTyping, setTyping] = useState(false);
@@ -78,7 +78,7 @@ export default function CallModal({ onClose }: CallModalProps) {
   const shouldIgnore = useCallback((heard: string) => voice.isSpeaking && isLikelyEcho(heard, spokenRef.current), [voice.isSpeaking]);
 
   const turns = useSpeechTurns({
-    isActive: !isMuted,
+    isActive: !isMuted && !isPicking,
     onUserSpeech: stop,
     onTurn: (utterance) => void ask(utterance),
     shouldIgnore,
@@ -87,14 +87,16 @@ export default function CallModal({ onClose }: CallModalProps) {
   // The owl only speaks once the user is silent; a queued answer waits for the gap.
   useEffect(() => {
     const text = queued.current;
-    if (!text || turns.isHearing || isThinking) return;
+    if (!text || turns.isHearing || isThinking || isPicking) return;
     queued.current = null;
     spokenRef.current = text;
     void speak(text);
-  }, [turns.isHearing, isThinking, queuedAt, speak]);
+  }, [turns.isHearing, isThinking, isPicking, queuedAt, speak]);
 
-  // Open the call with a short, grounded greeting (last run, deadlines), like picking up the phone.
+  // Open the call with a short, grounded greeting (last run, deadlines), like picking up the phone,
+  // once the saved avatar is known so the greeting comes in that avatar's voice.
   useEffect(() => {
+    if (!saved.isReady) return;
     const ctrl = new AbortController();
     getJson<{ greeting: string }>("/api/call", ctrl.signal)
       .then(({ greeting }) => {
@@ -104,12 +106,10 @@ export default function CallModal({ onClose }: CallModalProps) {
       })
       .catch(() => undefined); // no greeting is fine; the call still works
     return () => ctrl.abort();
-  }, []);
+  }, [saved.isReady, saved.avatar]); // a newly chosen avatar introduces itself, unless the user already asked
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !isPicking && onClose();
     window.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -120,7 +120,7 @@ export default function CallModal({ onClose }: CallModalProps) {
       document.body.style.overflow = prevOverflow;
       window.clearInterval(timer);
     };
-  }, [onClose]);
+  }, [onClose, isPicking]);
 
   const unlocked = useRef(false);
   const unlockOnce = () => {
@@ -154,7 +154,8 @@ export default function CallModal({ onClose }: CallModalProps) {
       onPointerDown={unlockOnce}
     >
       <header className={styles.header}>
-        <span className={styles.callName}>KODA</span>
+        <span className={styles.callName}>{AVATARS[saved.avatar].name.toUpperCase()}</span>
+        <button type="button" className="btn btn-ghost" onClick={() => { stop(); setPicking(true); }} aria-label="Change chief of staff">Change</button>
         <span className={`${styles.statePill} ${styles[`pill_${state}`] ?? ""}`} aria-live="polite">
           <span className={styles.stateDot} />
           {turns.isSupported || state !== "idle" ? STATE_LABEL[state] : "Text mode"}
@@ -163,13 +164,18 @@ export default function CallModal({ onClose }: CallModalProps) {
       </header>
 
       <main className={styles.stage}>
-        <OwlAvatar mouth={voice.mouth} state={state} />
+        <OwlAvatar mouth={voice.mouth} state={state} avatar={saved.avatar} />
         {voice.needsTap && (
           <button type="button" className={`btn btn-primary ${styles.tapToStart}`} onClick={voice.unlock}>
             Tap to hear KODA
           </button>
         )}
       </main>
+
+      {isPicking && (
+        <AvatarPicker variant="sheet" current={saved.avatar} closeLabel="Back to call"
+          onChosen={(id) => { saved.setAvatar(id); setPicking(false); }} onClose={() => setPicking(false)} />
+      )}
 
       <SelfView isEnabled={isCamOn} />
 

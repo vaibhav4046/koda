@@ -1,10 +1,13 @@
-/** Audio helpers for the owl: amplitude + rough viseme shape from an AnalyserNode, and natural voice picking. */
+/** Audio helpers for the avatar: amplitude + rough lip shape from an AnalyserNode, and natural voice picking. */
+import type { Viseme } from "@/lib/visemes";
 
 export interface Mouth {
   /** 0 closed .. 1 wide open (loudness). */
   open: number;
   /** 0 wide ("ee") .. 1 round ("oo"), from where the voice's energy sits in the spectrum. */
   round: number;
+  /** Timed mouth shape from TTS alignment or word boundaries; absent means loudness-only lip-sync. */
+  viseme?: Viseme;
 }
 
 /** Quantized to 0.05 so React skips identical frames. */
@@ -38,9 +41,15 @@ export function mouthFromAnalyser(analyser: AnalyserNode, freq: Uint8Array<Array
 const PREFERRED = [/natural/i, /neural/i, /online/i, /google uk english/i, /samantha/i, /google us english/i, /daniel|karen|moira/i];
 const ROBOTIC = /espeak|microsoft (david|zira|mark)(?! .*natural)|compact/i;
 
-/** Most natural English voice available; avoids the robotic OS defaults when anything better exists. */
-export function pickNaturalVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
-  const english = voices.filter((v) => v.lang.toLowerCase().startsWith("en"));
+const FEMALE = /female|zira|aria|jenny|samantha|karen|moira|susan|hazel|libby|sonia|emma|michelle|ava|allison|serena|tessa|fiona|victoria|natasha|clara/i;
+const MALE = /male|david|mark|guy|daniel|ryan|george|christopher|eric|alex|fred|thomas|oliver|arthur|william|liam|andrew|brian|roger/i;
+
+/** Most natural English voice available (matching `gender` when the name says so); avoids robotic OS defaults. */
+export function pickNaturalVoice(voices: SpeechSynthesisVoice[], gender?: "male" | "female"): SpeechSynthesisVoice | undefined {
+  const all = voices.filter((v) => v.lang.toLowerCase().startsWith("en"));
+  const want = gender === "female" ? FEMALE : gender === "male" ? MALE : null;
+  const matching = want ? all.filter((v) => want.test(v.name) && !(gender === "male" && FEMALE.test(v.name))) : all;
+  const english = matching.length ? matching : all;
   for (const re of PREFERRED) {
     const hit = english.find((v) => re.test(v.name));
     if (hit) return hit;

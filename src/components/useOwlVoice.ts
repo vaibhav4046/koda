@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AVATARS, DEFAULT_AVATAR } from "@/lib/avatars";
+import type { AvatarId } from "@/lib/avatars";
+import { visemeAt, visemesForWord } from "@/lib/visemes";
+import type { VisemeCue } from "@/lib/visemes";
 import { splitForSpeech, toSpeakable } from "@/lib/voice";
-import { ApiError, request } from "./api";
+import { ApiError } from "./api";
+import { blendMouth, boundaryWord, fetchTimedClip } from "./avatars/lipsync";
+import type { TimedClip } from "./avatars/lipsync";
 import { mouthFromAnalyser, pickNaturalVoice, quantize } from "./owlAudio";
 import type { Mouth } from "./owlAudio";
 
@@ -14,7 +20,8 @@ export interface OwlVoice {
   /** True when the browser blocked audio until the user taps (mobile autoplay rules). */
   needsTap: boolean;
   unlock: () => void;
-  speak: (text: string) => Promise<void>;
+  /** `as` overrides the hook's avatar for this reply (the picker previews any avatar with one hook). */
+  speak: (text: string, as?: AvatarId) => Promise<void>;
   stop: () => void;
 }
 
@@ -26,10 +33,11 @@ interface AudioRig { ctx: AudioContext; audio: HTMLAudioElement; analyser: Analy
 
 /**
  * Speaks a reply sentence by sentence: sentence 1 plays while sentence 2 is synthesised by /api/tts.
- * Mouth shape comes from a Web Audio analyser on the real audio; if TTS is unavailable it falls back
- * to the most natural speechSynthesis voice, with the mouth driven by word boundaries.
+ * Lip-sync: timed visemes from ElevenLabs alignment set the mouth shape at audio.currentTime, and a Web Audio
+ * analyser on the real audio sets how far it opens. Without neural TTS it falls back to the most natural
+ * speechSynthesis voice of the avatar's gender, with visemes approximated from word boundaries.
  */
-export function useOwlVoice(): OwlVoice {
+export function useOwlVoice(avatar: AvatarId = DEFAULT_AVATAR): OwlVoice {
   const [mouth, setMouth] = useState<Mouth>(CLOSED);
   const [isSpeaking, setSpeaking] = useState(false);
   const [spoken, setSpoken] = useState("");
@@ -40,6 +48,8 @@ export function useOwlVoice(): OwlVoice {
   const settle = useRef<(() => void) | null>(null);
   const blocked = useRef<string | null>(null);
   const useSynth = useRef(false);
+  const current = useRef<AvatarId>(avatar);
+  current.current = avatar;
 
   const ensureRig = useCallback((): AudioRig => {
     if (rig.current) return rig.current;
@@ -70,7 +80,7 @@ export function useOwlVoice(): OwlVoice {
   }, [halt]);
 
   const playClip = useCallback(
-    (blob: Blob): Promise<void> => {
+    ({ blob, visemes }: TimedClip): Promise<void> => {
       const { audio, analyser, ctx } = ensureRig();
       const url = URL.createObjectURL(blob);
       audio.src = url;
@@ -79,7 +89,7 @@ export function useOwlVoice(): OwlVoice {
       let prev = CLOSED;
       const tick = () => {
         prev = mouthFromAnalyser(analyser, freq, wave, ctx.sampleRate, prev);
-        setMouth({ open: quantize(prev.open), round: quantize(prev.round) });
+        setMouth(visemes.length ? blendMouth(visemeAt(visemes, audio.currentTime), prev.open) : { open: quantize(prev.open), round: quantize(prev.round) });
         raf.current = requestAnimationFrame(tick);
       };
       return new Promise<void>((resolve, reject) => {
@@ -102,17 +112,22 @@ export function useOwlVoice(): OwlVoice {
     [ensureRig],
   );
 
-  const speakSynth = useCallback((text: string): Promise<void> => {
+  const speakSynth = useCallback((text: string, as: AvatarId): Promise<void> => {
     if (!("speechSynthesis" in window)) return Promise.resolve();
     return new Promise<void>((resolve) => {
       const u = new SpeechSynthesisUtterance(text);
-      const voice = pickNaturalVoice(window.speechSynthesis.getVoices());
+      const voice = pickNaturalVoice(window.speechSynthesis.getVoices(), AVATARS[as].gender);
       if (voice) u.voice = voice;
       u.rate = 1;
       u.pitch = 0.96 + Math.random() * 0.08; // a little variation between sentences sounds less robotic
       let env = 0;
-      u.onboundary = () => {
+      let cues: VisemeCue[] = [];
+      const started = performance.now();
+      const now = () => (performance.now() - started) / 1000;
+      u.onboundary = (e) => {
         env = 0.85;
+        const { word, duration } = boundaryWord(text, e.charIndex, e.charLength);
+        cues = visemesForWord(word, now(), duration);
       };
       const finish = () => {
         cancelAnimationFrame(raf.current);
@@ -121,12 +136,11 @@ export function useOwlVoice(): OwlVoice {
       u.onend = finish;
       u.onerror = finish;
       settle.current = finish;
-      const started = performance.now();
       const tick = () => {
         env *= DECAY;
-        const t = performance.now() - started;
-        const murmur = window.speechSynthesis.speaking ? 0.16 + 0.08 * Math.sin(t / 70) : 0;
-        setMouth({ open: quantize(Math.max(env, murmur)), round: quantize(0.5 + 0.5 * Math.sin(t / 260)) });
+        const t = now();
+        const loud = Math.max(env, window.speechSynthesis.speaking ? 0.3 : 0);
+        setMouth(cues.length ? blendMouth(visemeAt(cues, t), loud) : { open: quantize(loud * 0.5), round: quantize(0.5 + 0.5 * Math.sin(t * 4)) });
         raf.current = requestAnimationFrame(tick);
       };
       window.speechSynthesis.speak(u);
@@ -134,11 +148,10 @@ export function useOwlVoice(): OwlVoice {
     });
   }, []);
 
-  const fetchClip = useCallback(async (sentence: string): Promise<Blob | null> => {
+  const fetchClip = useCallback(async (sentence: string, as: AvatarId): Promise<TimedClip | null> => {
     if (useSynth.current) return null;
     try {
-      const res = await request("/api/tts", { body: { text: sentence, voice: "A" } });
-      return await res.blob();
+      return await fetchTimedClip(sentence, as);
     } catch (e: unknown) {
       if (e instanceof ApiError && e.status === 501) useSynth.current = true;
       return null;
@@ -146,30 +159,30 @@ export function useOwlVoice(): OwlVoice {
   }, []);
 
   const speak = useCallback(
-    async (text: string) => {
+    async (text: string, as: AvatarId = current.current) => {
       stop();
       const mine = token.current;
       const sentences = splitForSpeech(toSpeakable(text));
       if (!sentences.length) return;
       setSpoken("");
       setSpeaking(true);
-      const clips: Promise<Blob | null>[] = [];
-      const clip = (i: number) => (clips[i] ??= i < sentences.length ? fetchClip(sentences[i]) : Promise.resolve(null));
+      const clips: Promise<TimedClip | null>[] = [];
+      const clip = (i: number) => (clips[i] ??= i < sentences.length ? fetchClip(sentences[i], as) : Promise.resolve(null));
       for (let i = 0; i < sentences.length; i++) {
         void clip(i + 1); // synthesise the next sentence while this one plays
-        const blob = await clip(i);
+        const timed = await clip(i);
         if (mine !== token.current) return;
         setSpoken((s) => `${s} ${sentences[i]}`.trim());
         try {
-          if (blob) await playClip(blob);
-          else await speakSynth(sentences[i]);
+          if (timed) await playClip(timed);
+          else await speakSynth(sentences[i], as);
         } catch (e: unknown) {
           if (e instanceof DOMException && e.name === "NotAllowedError") {
             blocked.current = sentences.slice(i).join(" ");
             setNeedsTap(true);
             break;
           }
-          if (mine === token.current) await speakSynth(sentences[i]);
+          if (mine === token.current) await speakSynth(sentences[i], as);
         }
         if (mine !== token.current) return;
       }

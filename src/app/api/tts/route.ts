@@ -1,5 +1,6 @@
 /**
- * POST /api/tts {text, voice:"A"|"B"} -> audio. Provider order: ElevenLabs (flash model, low latency)
+ * POST /api/tts {text, voice?:"A"|"B", avatar?:AvatarId} -> audio; with ?timing=1 -> JSON {audio (base64), type, visemes}. `avatar` picks that avatar's voice from the
+ * server-side allowlist in lib/avatars (clients can never send a raw voice id). Provider order: ElevenLabs (flash model, low latency)
  * -> local Piper -> 501, so the browser falls back to speechSynthesis. Results are cached in memory by text hash.
  */
 import { spawn } from "node:child_process";
@@ -7,23 +8,25 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { z } from "zod";
 import { jsonError, parseBody } from "@/lib/api";
+import { visemesFromAlignment } from "@/lib/visemes";
+import type { Alignment, VisemeCue } from "@/lib/visemes";
+import { TtsBody, elevenVoiceFor } from "./voices";
+import type { HostVoice } from "./voices";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const Body = z.object({ text: z.string().trim().min(1).max(2000), voice: z.enum(["A", "B"]) });
-type Voice = z.infer<typeof Body>["voice"];
+type Voice = HostVoice;
 
 const PIPER_TIMEOUT_MS = 30_000;
 const ELEVEN_TIMEOUT_MS = 15_000;
 const ELEVEN_BACKOFF_MS = 5 * 60_000;
 const CACHE_MAX = 200;
-// Premade voices (verified via GET /v1/voices): Chris "Charming, Down-to-Earth" (conversational) and Jessica "Playful, Bright, Warm".
-const ELEVEN_VOICES: Record<Voice, string> = { A: "iP95p4xoKVk53GoZ742B", B: "cgSgspJ2msm6clMCkdW9" };
 
-interface Clip { bytes: Uint8Array; type: string }
+/** visemes is empty when the provider gave no timing (Piper): the client then lip-syncs from loudness only. */
+interface Clip { bytes: Uint8Array; type: string; visemes: VisemeCue[] }
+interface ElevenTimed { audio_base64: string; alignment?: Alignment | null }
 const store = globalThis as typeof globalThis & { __kodaTts?: Map<string, Clip>; __kodaElevenDownUntil?: number };
 const cache: Map<string, Clip> = (store.__kodaTts ??= new Map());
 
@@ -32,14 +35,14 @@ function remember(key: string, clip: Clip): void {
   if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value as string);
 }
 
-async function elevenLabs(text: string, voice: Voice): Promise<Clip | null> {
+async function elevenLabs(text: string, voiceId: string): Promise<Clip | null> {
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key || (store.__kodaElevenDownUntil ?? 0) > Date.now()) return null;
-  const voiceId = (voice === "A" ? process.env.ELEVENLABS_VOICE_A : process.env.ELEVENLABS_VOICE_B) ?? ELEVEN_VOICES[voice];
   try {
-    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
+    // with-timestamps returns the same mp3 plus per-character timing, which drives the lip-sync.
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/with-timestamps?output_format=mp3_44100_128`, {
       method: "POST",
-      headers: { "xi-api-key": key, "content-type": "application/json", accept: "audio/mpeg" },
+      headers: { "xi-api-key": key, "content-type": "application/json" },
       signal: AbortSignal.timeout(ELEVEN_TIMEOUT_MS),
       body: JSON.stringify({
         text,
@@ -52,7 +55,8 @@ async function elevenLabs(text: string, voice: Voice): Promise<Clip | null> {
       if ([401, 402, 403, 429].includes(res.status)) store.__kodaElevenDownUntil = Date.now() + ELEVEN_BACKOFF_MS;
       return null;
     }
-    return { bytes: new Uint8Array(await res.arrayBuffer()), type: "audio/mpeg" };
+    const data = (await res.json()) as ElevenTimed;
+    return { bytes: new Uint8Array(Buffer.from(data.audio_base64, "base64")), type: "audio/mpeg", visemes: data.alignment ? visemesFromAlignment(data.alignment) : [] };
   } catch {
     return null;
   }
@@ -81,7 +85,7 @@ async function piper(text: string, voice: Voice): Promise<Clip | null> {
   const out = path.join(os.tmpdir(), `koda-tts-${crypto.randomBytes(6).toString("hex")}.wav`);
   try {
     await runPiper(exe, model, text, out);
-    return { bytes: new Uint8Array(await fs.readFile(out)), type: "audio/wav" };
+    return { bytes: new Uint8Array(await fs.readFile(out)), type: "audio/wav", visemes: [] };
   } catch {
     return null;
   } finally {
@@ -90,12 +94,16 @@ async function piper(text: string, voice: Voice): Promise<Clip | null> {
 }
 
 export async function POST(req: Request): Promise<Response> {
-  const body = await parseBody(req, Body);
+  const body = await parseBody(req, TtsBody);
   if ("error" in body) return body.error;
-  const { text, voice } = body.data;
-  const key = crypto.createHash("sha256").update(`${voice}\n${text}`).digest("hex");
-  const clip = cache.get(key) ?? (await elevenLabs(text, voice)) ?? (await piper(text, voice));
+  const { text, voice, avatar } = body.data;
+  const voiceId = elevenVoiceFor({ voice, avatar });
+  const key = crypto.createHash("sha256").update(`${voiceId}\n${text}`).digest("hex");
+  const clip = cache.get(key) ?? (await elevenLabs(text, voiceId)) ?? (await piper(text, voice));
   if (!clip) return jsonError(501, "neural TTS not available; browser speech is used");
   remember(key, clip);
+  if (new URL(req.url).searchParams.get("timing") === "1") {
+    return Response.json({ audio: Buffer.from(clip.bytes).toString("base64"), type: clip.type, visemes: clip.visemes }, { headers: { "cache-control": "no-store" } });
+  }
   return new Response(new Uint8Array(clip.bytes), { headers: { "content-type": clip.type, "cache-control": "no-store" } });
 }

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { fromError } from "@/lib/api";
+import { DEFAULT_AVATAR } from "@/lib/avatars";
+import { loadSettings } from "@/lib/settings";
 import { loadLastRun } from "@/lib/trace";
 import { listDeadlines } from "@/lib/vault/deadlines";
 import { getNote, listNotes } from "@/lib/vault/obsidian";
@@ -15,7 +17,7 @@ export function GET(): NextResponse {
     seedVault();
     const lastRun = loadLastRun();
     const filedTitles = (lastRun?.filed ?? []).map((slug) => getNote(slug)?.title).filter((t): t is string => Boolean(t));
-    const greeting = composeGreeting({ lastRun, filedTitles, deadlines: listDeadlines(), libraryCount: listNotes().length });
+    const greeting = composeGreeting({ lastRun, filedTitles, deadlines: listDeadlines(), libraryCount: listNotes().length, avatar: loadSettings().avatar ?? DEFAULT_AVATAR });
     return NextResponse.json({ greeting });
   } catch (err) {
     return fromError(err);

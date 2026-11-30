@@ -3,6 +3,7 @@
  * and whether the library updates itself every morning (automatic) or only on Run (manual).
  */
 import path from "node:path";
+import type { AvatarId } from "./avatars";
 import { p, readJson, writeJson } from "./fsio";
 import { applySignal, loadProfile, saveProfile } from "./context/cognition";
 import { rebuildHarness } from "./context/harness";
@@ -12,7 +13,7 @@ import { setAutoSchedules } from "./watch/scheduler";
 
 export interface Automation { mode: "auto" | "manual"; hour: number; minute: number; decidedAt: string }
 export interface FolderSource { name: string; files: number; scannedAt: string }
-export interface Settings { automation?: Automation; topics?: string[]; folder?: FolderSource }
+export interface Settings { automation?: Automation; topics?: string[]; folder?: FolderSource; avatar?: AvatarId }
 
 export interface OnboardingInput {
   topics: string[];
@@ -62,7 +63,16 @@ export function saveOnboarding(input: OnboardingInput, actor = "operator"): Sett
     input: { mode, hour, minute, schedules: schedules.map((s) => s.id) },
   });
 
-  const next: Settings = { topics, folder, automation: { mode, hour, minute, decidedAt: new Date().toISOString() } };
+  const next: Settings = { ...prev, topics, folder, automation: { mode, hour, minute, decidedAt: new Date().toISOString() } };
   writeJson(file(), next);
+  return next;
+}
+
+/** Saves the call avatar (chief of staff) and audits the change. Other settings are kept as they are. */
+export function saveAvatar(avatar: AvatarId, actor = "operator"): Settings {
+  const prev = loadSettings();
+  const next: Settings = { ...prev, avatar };
+  writeJson(file(), next);
+  appendAudit({ actor, action: "set_avatar", target: avatar, decision: "ALLOW", reason: `call avatar ${prev.avatar ?? "default"} -> ${avatar}`, input: { avatar } });
   return next;
 }

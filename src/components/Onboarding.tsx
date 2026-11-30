@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { FormEvent } from "react";
 import { errorMessage, postJson } from "./api";
+import AvatarPicker from "./avatars/AvatarPicker";
 import OnboardingFolder from "./OnboardingFolder";
 import { formatTime } from "./onboardingTypes";
 import type { FolderScan, Settings, SettingsResponse } from "./onboardingTypes";
@@ -31,6 +32,7 @@ export default function Onboarding({ initial, onDone, onDismiss }: OnboardingPro
   const [time, setTime] = useState(prev.automation ? formatTime(prev.automation.hour, prev.automation.minute) : "07:30");
   const [isSaving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [savedSettings, setSavedSettings] = useState<Settings | null>(null); // set => optional avatar step
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -64,7 +66,7 @@ export default function Onboarding({ initial, onDone, onDismiss }: OnboardingPro
     try {
       const folder = scan && kept.length ? { path: scan.folder, files: scan.files } : undefined;
       const res = await postJson<{ settings: Settings }>("/api/settings", { action: "save", topics, folder, automation: { mode, hour, minute } });
-      onDone(res.settings);
+      setSavedSettings(res.settings);
     } catch (err: unknown) {
       setError(errorMessage(err));
       setSaving(false);
@@ -73,9 +75,19 @@ export default function Onboarding({ initial, onDone, onDismiss }: OnboardingPro
 
   const canNext = step !== 0 || picked.length > 0 || extra.trim().length > 1;
 
+  const avatarStep = savedSettings && (
+    <AvatarPicker closeLabel="Skip for now" onChosen={(avatar) => onDone({ ...savedSettings, avatar })} onClose={() => onDone(savedSettings)} />
+  );
+
   // Portal to <body> so the fixed backdrop is not trapped inside a card that uses backdrop-filter.
   return createPortal(
     <div className={styles.backdrop}>
+      {avatarStep ? (
+        <div ref={dialogRef} className={`panel ${styles.sheet}`} role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title" tabIndex={-1}>
+          <span className="label">Optional · last step</span>
+          {avatarStep}
+        </div>
+      ) : (
       <div ref={dialogRef} className={`panel ${styles.sheet}`} role="dialog" aria-modal="true" aria-labelledby="onb-title" tabIndex={-1}>
         <div className={styles.progress} aria-hidden="true">
           {STEPS.map((s, i) => <span key={s} className={i <= step ? styles.on : ""} />)}
@@ -145,6 +157,7 @@ export default function Onboarding({ initial, onDone, onDismiss }: OnboardingPro
           )}
         </div>
       </div>
+      )}
     </div>,
     document.body,
   );
