@@ -10,6 +10,7 @@ import FlipCard from "./FlipCard";
 import type { StudyCard } from "./useStudyCards";
 import { useDwell, verdictFor } from "./useDwell";
 import { useFeedQueue } from "./useFeedQueue";
+import { recordActivity } from "./loopStore";
 import styles from "./Feed.module.css";
 
 const SAVED_KEY = "koda.feed.saved";
@@ -100,7 +101,10 @@ export default function ScrollFeed({ items, onFeedback, onSeen, onNearEnd, foote
         } catch {
           /* storage blocked: the save still counts as a light positive signal */
         }
-        if (next.includes(paper.id)) sendSignal(paper, "open", position);
+        if (next.includes(paper.id)) {
+          sendSignal(paper, "open", position);
+          recordActivity({ kind: "save" });
+        }
         toast(next.includes(paper.id) ? "Saved for later (on this device)." : "Removed from saved.");
         return;
       }

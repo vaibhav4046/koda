@@ -10,6 +10,7 @@ export const SHELF_LABEL: Record<Shelf, string> = {
   new: "New",
   popular: "Popular",
   classic: "Classic",
+  blogs: "Blogs & articles",
 };
 
 /**

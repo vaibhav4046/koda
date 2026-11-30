@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { NoteCard, Paper } from "@/lib/types";
+import { spark } from "@/lib/feed/spark";
 import { freshState, localDate, pickStack, progress, restore, review, type Review, type StackItem, type StackState } from "@/lib/feed/dailyStack";
 import { useResource, type VaultIndex } from "../api";
 import type { RankedPaperX, ShelfPaperX } from "../exploreTypes";
 import { useKoda } from "../KodaContext";
+import { markSeen, recordActivity } from "./loopStore";
 
 const KEY = "koda.dailyStack";
 
@@ -23,7 +25,7 @@ function save(st: StackState): void {
   }
 }
 
-const fromNote = (n: NoteCard): StackItem => ({
+export const fromNote = (n: NoteCard): StackItem => ({
   id: n.arxivId ? `arxiv:${n.arxivId}` : `vault:${n.slug}`, title: n.title, abstract: n.summary, tags: n.tags, url: n.url ?? "",
   slug: n.slug, origin: "sweep", publishedAt: n.publishedAt, arxivId: n.arxivId,
 });
@@ -70,7 +72,19 @@ export function useDailyStack(forYou: RankedPaperX[] | undefined) {
     save(next);
   }, [isLoaded, state, forYou, vault.data, notes, status?.lastRun]);
 
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
   const mark = useCallback((id: string, kind: Review, slug?: string) => {
+    // Shared with the learning loop: a reviewed stack card counts as seen and as a card today.
+    const item = stateRef.current.items.find((i) => i.id === id);
+    if (item && !stateRef.current.reviewedIds.includes(id)) {
+      markSeen([id]);
+      recordActivity({ kind: "card" });
+      if (kind === "like") recordActivity({ kind: "like", item: { id, title: item.title, spark: spark(item.abstract) } });
+    }
     setState((prev) => {
       if (!prev.items.some((i) => i.id === id)) return prev;
       const next = review(prev, id, kind, slug);

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { errorMessage, useResource } from "../api";
 import type { VaultIndex } from "../api";
+import StoriesRow from "../feed/StoriesRow";
 import Icon from "../Icon";
 import { useKoda } from "../KodaContext";
 import DailyBrief from "./DailyBrief";
@@ -52,6 +53,7 @@ export default function HomeView({ mode }: HomeViewProps) {
 
   return (
     <section className={styles.home} aria-labelledby="home-heading">
+      {mode === "all" && <StoriesRow notebooks={book.notebooks} notes={notes} />}
       <TodayStrip deadlines={vault.data?.deadlines ?? []} />
       {mode === "all" && <DailyBrief />}
       <div className={styles.toolbar}>

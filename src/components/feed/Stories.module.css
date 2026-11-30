@@ -1,0 +1,83 @@
+/* ---------- Home: streak line, new-since pill, stories row ---------- */
+.loop { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.loopHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.streak { margin: 0; color: var(--muted); font-size: 13px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--hairline); border-radius: var(--radius-pill);
+  padding: 7px 14px; background: var(--surface); color: var(--heading);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: transform 150ms ease, border-color 150ms ease;
+}
+.pill:hover { border-color: var(--leaf); transform: translateY(-1px); }
+.pill:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--leaf); }
+
+.row {
+  display: flex; gap: 18px; overflow-x: auto; padding: 4px 2px 8px;
+  scroll-snap-type: x proximity; scrollbar-width: none;
+}
+.row::-webkit-scrollbar { display: none; }
+.row > * { scroll-snap-align: start; flex: none; }
+.ghost { width: 72px; height: 72px; border-radius: 50%; flex: none; }
+
+.bubble {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; width: 92px;
+  border: 0; background: none; padding: 0; color: var(--text); font: inherit; cursor: pointer;
+}
+.bubble:focus-visible { outline: none; }
+.bubble:focus-visible .ring { box-shadow: var(--focus-ring); }
+.ring {
+  display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%;
+  padding: 3px; background: var(--hairline); transition: transform 150ms ease;
+}
+.bubble[data-unseen] .ring { background: conic-gradient(var(--leaf), var(--leaf-active), var(--leaf)); }
+.bubble:hover .ring { transform: scale(1.05); }
+.bubble:active .ring { transform: scale(0.96); }
+.face {
+  display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%;
+  border: 3px solid var(--bg); background: var(--surface); color: var(--heading);
+  font-family: var(--font-serif, serif); font-size: 20px; text-transform: capitalize;
+}
+.bubbleLabel { max-width: 92px; font-size: 12px; text-align: center; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.bubble[data-unseen] .bubbleLabel { color: var(--heading); font-weight: 600; }
+
+/* ---------- Full-screen viewer ---------- */
+.viewer {
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+  background: rgb(4 12 6 / 0.88); backdrop-filter: blur(6px);
+}
+.frame {
+  position: relative; display: flex; flex-direction: column; width: min(440px, 100vw); height: min(820px, 100dvh);
+  background: var(--bg); color: var(--text); border-radius: 20px; overflow: hidden;
+  touch-action: pan-x; user-select: none;
+}
+@media (max-width: 520px) { .frame { border-radius: 0; } }
+.bars { display: flex; gap: 3px; padding: 10px 12px 0; }
+.bar { flex: 1; height: 3px; border-radius: 2px; background: var(--hairline); overflow: hidden; }
+.fill { display: block; height: 100%; background: var(--leaf); transform-origin: left; transform: scaleX(0); }
+.fill[data-state="done"] { transform: scaleX(1); }
+.fill[data-state="live"] { animation: storyFill linear forwards; }
+@keyframes storyFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.viewerHead { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+.viewerLabel { font-weight: 600; color: var(--heading); text-transform: capitalize; }
+.close {
+  margin-left: auto; width: 36px; height: 36px; border-radius: 50%; border: 0;
+  background: var(--surface); color: var(--heading); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.close:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.card { flex: 1; display: flex; flex-direction: column; overflow-y: auto; animation: storyIn 220ms ease-out; }
+@keyframes storyIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.storyCover { width: 100%; flex: none; }
+.storyBody { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 24px; }
+.storyMeta { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
+.storyTitle { margin: 0; font-size: 24px; line-height: 1.2; color: var(--heading); }
+.storySpark { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 600; color: var(--text); }
+.storyActions { display: flex; gap: 10px; margin-top: 4px; }
+.storyBridge { margin: 0; padding: 18px 20px 4px; font-size: 18px; line-height: 1.35; color: var(--heading); }
+.storyVia { margin: 0; padding: 0 20px 12px; font-size: 12px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .fill[data-state="live"] { animation: none; }
+  .pill, .ring { transition: none; }
+}
