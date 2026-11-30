@@ -38,4 +38,10 @@ describe("context funnel", () => {
     expect(telemetry.graphExpanded).toBeGreaterThanOrEqual(1);
     expect(pack.some((c) => c.slug === "memory")).toBe(true);
   });
+
+  it("recalls a non-English note for a query in the same language", () => {
+    const ru: FunnelDoc = { slug: "ru", title: "Нейронные сети", tags: [], text: "Трансформер использует механизм внимания для машинного перевода.", validUntil: null, links: [] };
+    const { pack } = runFunnel("механизм внимания трансформер", [...docs, ru]);
+    expect(pack[0]?.slug).toBe("ru");
+  });
 });

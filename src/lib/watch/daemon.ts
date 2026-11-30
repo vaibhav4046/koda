@@ -75,6 +75,7 @@ async function scoutAndSentry(ctx: Ctx, topic: string, opts: RunOptions): Promis
     onRetry: (i) => ctx.t.emit("scout", "retry", `Retry ${i.attempt} for ${new URL(i.url).host} in ${i.delayMs}ms`, { status: i.status, error: i.error }),
   });
   ctx.t.emit("scout", "tool_result", `${papers.length} candidates`, { health });
+  ctx.s.screened = papers.length;
   if (health.snapshot) ctx.t.emit("scout", "guardrail", "All live sources failed: using offline snapshot", { health });
   checkpoint(ctx);
   const clean: Paper[] = [];
@@ -208,13 +209,16 @@ async function morningAudio(ctx: Ctx): Promise<void> {
  * Starts a run in the background; `done` resolves with the final summary (never rejects).
  * Idempotent: while a run is active, callers join it instead of starting a second one.
  */
+/** Assumption behind the "time saved" headline: screening one abstract by hand takes about 2 minutes. */
+const MANUAL_MINUTES_PER_ABSTRACT = 2;
+
 export function startRun(opts: RunOptions): { runId: string; done: Promise<RunSummary>; joined: boolean } {
   const key = root();
   const active = running.get(key);
   if (active) return { ...active, joined: true };
   const runId = newRunId();
   const t = new Tracer(runId);
-  const s: RunSummary = { runId, trigger: opts.trigger, startedAt: new Date().toISOString(), status: "running", filed: [], skipped: 0, blocked: 0, llmCalls: 0, tokens: 0, costUsd: 0 };
+  const s: RunSummary = { runId, trigger: opts.trigger, startedAt: new Date().toISOString(), status: "running", filed: [], skipped: 0, blocked: 0, llmCalls: 0, tokens: 0, costUsd: 0, screened: 0 };
   const signal = registerJob(runId);
   const ctx: Ctx = { t, signal, s, harness: null, interests: [] };
   t.emit("system", "run_start", `Run started (${opts.trigger})`, { topic: opts.topic });
@@ -231,6 +235,8 @@ export function startRun(opts: RunOptions): { runId: string; done: Promise<RunSu
       releaseJob(runId);
       running.delete(key);
       s.endedAt = new Date().toISOString();
+      s.seconds = Math.round((Date.parse(s.endedAt) - Date.parse(s.startedAt)) / 1000);
+      s.estManualMinutes = (s.screened ?? 0) * MANUAL_MINUTES_PER_ABSTRACT;
       // Free-tier providers bill $0; costUsd stays an honest 0.
       t.emit("system", "run_end", `Run ${s.status}: filed ${s.filed.length}, skipped ${s.skipped}, blocked ${s.blocked}`, { ...s, pricing: "free tier, $0" }, s.tokens);
       saveLastRun(s);

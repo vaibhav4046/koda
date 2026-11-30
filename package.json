@@ -15,9 +15,14 @@
     "agent:daemon": "tsx scripts/run-agent.ts --daemon",
     "agent:kill": "tsx scripts/kill.ts",
     "evals": "tsx scripts/run-evals.ts",
+    "evals:golden": "tsx scripts/run-golden.ts",
     "bench": "tsx scripts/bench-context.ts",
+    "wiki:compile": "tsx scripts/compile-wiki.ts",
+    "raw:backfill": "tsx scripts/raw-backfill.ts",
+    "library:preload": "tsx scripts/preload-library.ts",
     "mcp": "tsx mcp/stdio.ts",
-    "demo:autonomous": "tsx scripts/run-agent.ts --receipt"
+    "demo:autonomous": "tsx scripts/run-agent.ts --receipt",
+    "demo:assignment": "tsx scripts/demo-assignment.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.17.0",

@@ -84,6 +84,8 @@ export interface ContextTelemetry {
   recoverability: number;
   compactionRetried: boolean;
   latencyMs: number;
+  /** Prompt tokens served from the provider's prefix cache; present only when the provider reports it. */
+  cachedPromptTokens?: number;
 }
 
 /** Packs below this recoverability trigger one relaxed re-pack; the UI marks packs at/above it with a check. */
@@ -157,6 +159,12 @@ export interface RunSummary {
   llmCalls: number;
   tokens: number;
   costUsd: number;
+  /** Candidates the sentry screened this run (older runs lack it). */
+  screened?: number;
+  /** Wall-clock run time, set at run_end. */
+  seconds?: number;
+  /** Assumption: about 2 minutes to screen one abstract by hand. */
+  estManualMinutes?: number;
 }
 
 export type PolicyVerdict = "ALLOW" | "BLOCK" | "REQUIRE_APPROVAL";
@@ -177,7 +185,7 @@ export interface AuditEntry {
   actor: string;
   action: string;
   target: string;
-  decision: PolicyVerdict | "INFO";
+  decision: PolicyVerdict | "INFO" | "ABSTAIN";
   reason: string;
   inputSha256: string;
   prevHash: string;

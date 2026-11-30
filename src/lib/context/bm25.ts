@@ -6,7 +6,7 @@ const STOP = new Set(
 
 /** Hyphenated terms are kept whole ("long-context") and also split into their parts. */
 export function tokenize(text: string): string[] {
-  const raw = text.toLowerCase().match(/[a-z0-9][a-z0-9-]*[a-z0-9]|[a-z0-9]/g) ?? [];
+  const raw = text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}-]*[\p{L}\p{N}]|[\p{L}\p{N}]/gu) ?? [];
   return raw.flatMap((t) => (t.includes("-") ? [t, ...t.split("-")] : [t])).filter((t) => t.length > 1 && !STOP.has(t));
 }
 

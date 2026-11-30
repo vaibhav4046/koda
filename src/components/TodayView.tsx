@@ -11,6 +11,7 @@ import AssignmentsCard from "./AssignmentsCard";
 import Schedules from "./TodaySchedules";
 import RunWatchButton from "./RunWatchButton";
 import HarnessLine from "./HarnessLine";
+import TimeSavedLine from "./TimeSavedLine";
 import AutomationCard from "./AutomationCard";
 import { formatDate } from "./format";
 import DailyBrief from "./notebook/DailyBrief";
@@ -111,6 +112,7 @@ export default function TodayView() {
           </div>
           <RunWatchButton />
           <HarnessLine />
+          <TimeSavedLine />
         </section>
         <AssignmentsCard />
         <Deadlines deadlines={vault.data?.deadlines ?? []} isLoading={vault.isLoading} error={vault.error} />

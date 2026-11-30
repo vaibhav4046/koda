@@ -6,6 +6,10 @@ loadEnv();
 const live = process.argv.includes("--live") && process.env.KODA_FORCE_SANDBOX !== "1";
 const { summary, rows } = await runGoldenEval({ live });
 for (const r of rows) {
+  if (r.abstainPass !== undefined) {
+    process.stdout.write(`${r.id}  abstain ${r.abstainPass ? "pass" : "FAIL"}  "${r.answer.slice(0, 70)}"\n`);
+    continue;
+  }
   const miss = r.missingFacts.length ? `  missing: ${r.missingFacts.join(", ")}` : "";
   process.stdout.write(`${r.id}  recall@${r.k} ${r.recallAtK}  citeP ${r.citationPrecision}  facts ${r.keyFactCoverage}  faith ${r.faithfulness}  ${r.packedTokens} tok  ${r.latencyMs}ms${miss}\n`);
 }

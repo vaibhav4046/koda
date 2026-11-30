@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { normalizeCitations, verifyCitations } from "@/lib/answer";
 import type { PackedChunk } from "@/lib/context/pack";
 
-const chunk = (id: string): PackedChunk => ({ id, slug: id.split("#")[0], title: id, text: "evidence text", score: 1, tokens: 3, trimmed: false });
+const chunk = (id: string): PackedChunk => ({ id, slug: id.split("#")[0], title: id, text: "MemGPT pages memory. Self-RAG critiques itself. Accuracy rises up to 21.4 % on NQ with fewer tokens.", score: 1, tokens: 3, trimmed: false });
 const pack = [chunk("memgpt#0"), chunk("self-rag#1")];
 
 describe("citation verifier", () => {

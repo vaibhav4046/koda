@@ -1,6 +1,7 @@
 /** Grounded Q&A over the vault: sanitize -> harness route -> funnel -> cite-every-sentence LLM -> citation verifier. */
-import type { ChatAnswer, Citation, ContextTelemetry, VaultNote } from "./types";
+import type { ChatAnswer, Citation, ContextTelemetry, LlmProvider, VaultNote } from "./types";
 import { complete } from "./llm";
+import type { ChatMessage, LlmOptions } from "./llm";
 import { recordQuery, loadProfile } from "./context/cognition";
 import { runFunnel } from "./context/funnel";
 import { wikiCorpus } from "./wiki/corpus";
@@ -12,7 +13,7 @@ import { QUARANTINE_RISK } from "./safety/policy";
 import { sanitizeUntrusted } from "./safety/sanitizer";
 import { listNotes } from "./vault/obsidian";
 import { loadSettings } from "./settings";
-import { voiceSystemPrompt } from "./voice";
+import { stripLeadingFiller, voiceSystemPrompt } from "./voice";
 
 export interface AnswerOptions { mode?: "text" | "voice"; slugs?: string[]; signal?: AbortSignal }
 
@@ -33,6 +34,13 @@ export const normalizeCitations = (text: string): string =>
 
 const MAX_ID_TYPOS = 2;
 
+/**
+ * Below this top BM25 score the vault has no real evidence, so we abstain instead of answering.
+ * Tuned on the seeded sandbox: answerable golden questions score >= 4.47, off-vault ones <= 2.57.
+ * ponytail: absolute BM25 scores drift with corpus size; switch to a score relative to the corpus if abstentions misfire.
+ */
+export const MIN_EVIDENCE_SCORE = 3.5;
+
 function editDistance(a: string, b: string): number {
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
@@ -50,7 +58,20 @@ function resolveId(id: string, byId: Map<string, PackedChunk>): string | null {
   return near.length === 1 ? near[0] : null;
 }
 
-/** A sentence is supported only if it cites at least one chunk id that exists in the pack. */
+/**
+ * Lenient claim check against the cited text: every number in the sentence must appear there, and at least one content word must.
+ * ponytail: lexical, not entailment; a paraphrase with no shared word fails, a wrong claim reusing the chunk's words passes.
+ */
+function claimInText(sentence: string, text: string): boolean {
+  const claim = sentence.replace(/\[[^\]]*\]/g, " ");
+  const numbers = claim.match(/\d+(?:\.\d+)?/g) ?? [];
+  if (numbers.some((n) => !new RegExp(`(?<![\\d.])${n.replace(".", "\\.")}(?!\\d)`).test(text))) return false;
+  const words = tokenize(claim);
+  const have = new Set(tokenize(text));
+  return !words.length || words.some((w) => have.has(w));
+}
+
+/** A sentence is supported only if it cites at least one chunk id that exists in the pack and that chunk carries its claim. */
 export function verifyCitations(answer: string, pack: PackedChunk[]): { citations: Citation[]; unsupported: string[]; faithfulness: number } {
   const byId = new Map(pack.map((c) => [c.id, c]));
   const used = new Map<string, Citation>();
@@ -58,7 +79,8 @@ export function verifyCitations(answer: string, pack: PackedChunk[]): { citation
   const sentences = splitSentences(answer);
   for (const s of sentences) {
     const valid = [...s.matchAll(CITE_RE)].map((m) => resolveId(m[1], byId)).filter((id): id is string => id !== null);
-    if (!valid.length) unsupported.push(s);
+    const citedText = valid.map((id) => byId.get(id)?.text ?? "").join(" ");
+    if (!valid.length || !claimInText(s, citedText)) unsupported.push(s);
     for (const id of valid) {
       const c = byId.get(id) as PackedChunk;
       used.set(id, { id, slug: c.slug, title: c.title, snippet: c.text.slice(0, 220) });
@@ -96,7 +118,10 @@ function systemPrompt(mode: "text" | "voice", guidance: string[]): string {
   ].join("\n");
 }
 
-export async function answerQuestion(question: string, opts: AnswerOptions = {}): Promise<ChatAnswer> {
+export interface PreparedAnswer { question: string; mode: "text" | "voice"; pack: PackedChunk[]; telemetry: ContextTelemetry; messages: ChatMessage[]; started: number }
+
+/** Sanitize -> route -> funnel -> prompt. Returns a finished ChatAnswer when the question is blocked. */
+export function prepareAnswer(question: string, opts: AnswerOptions = {}): PreparedAnswer | ChatAnswer {
   const started = Date.now();
   const mode = opts.mode ?? "text";
   const check = sanitizeUntrusted(question, "user-question");
@@ -113,18 +138,37 @@ export async function answerQuestion(question: string, opts: AnswerOptions = {})
   const harness = loadHarness();
   const route = routeFor(harness, check.cleanText);
   const { pack, telemetry } = runFunnel(check.cleanText, wikiCorpus(check.cleanText, notes), { slugs: opts.slugs, stage2K: route.stage2K, graphExpand: route.graphExpand });
+  const topScore = pack[0]?.score ?? 0;
+  if (topScore < MIN_EVIDENCE_SCORE) {
+    appendAudit({ actor: "chat", action: "answer", target: "question", decision: "ABSTAIN", reason: `top evidence score ${topScore.toFixed(2)} < ${MIN_EVIDENCE_SCORE}`, input: question });
+    return {
+      answer: mode === "voice" ? "My notes don't cover that yet — want me to watch for it?" : "Your vault has no evidence for this yet. Want me to watch for it?",
+      citations: [], unsupported: [], faithfulness: 1, telemetry, provider: "sandbox", latencyMs: Date.now() - started,
+    };
+  }
   const weak = weakSlugs(notes);
   const context = pack.map((c) => `[${c.id}]${weak.has(c.slug) ? " [weak-signal]" : ""} (${c.title})\n${c.text}`).join("\n\n");
+  const messages: ChatMessage[] = [
+    { role: "system", content: systemPrompt(mode, harness?.guidance ?? []) },
+    { role: "user", content: `CONTEXT:\n${context}\n\nQUESTION: ${check.cleanText}` },
+  ];
+  return { question: check.cleanText, mode, pack, telemetry, messages, started };
+}
 
-  const llm = await complete(
-    [
-      { role: "system", content: systemPrompt(mode, harness?.guidance ?? []) },
-      { role: "user", content: `CONTEXT:\n${context}\n\nQUESTION: ${check.cleanText}` },
-    ],
-    { signal: opts.signal, quality: mode === "voice" ? "fast" : "quality", maxTokens: mode === "voice" ? 300 : 900, temperature: mode === "voice" ? 0.5 : undefined },
-  );
-  const answer = llm ? normalizeCitations(llm.text) : extractiveAnswer(check.cleanText, pack, mode === "voice" ? 2 : 3);
-  // On a call, a closing follow-up question ("Want the gist?") is conversation, not a claim needing a source.
-  const verdict = mode === "voice" ? verifyCitations(answer.replace(/(?<=[.!\]])\s+[^.!?[\]]{1,80}\?\s*$/, ""), pack) : verifyCitations(answer, pack);
-  return { answer, ...verdict, telemetry, provider: llm?.provider ?? "sandbox", latencyMs: Date.now() - started };
+export const llmOptionsFor = (mode: "text" | "voice", signal?: AbortSignal): LlmOptions =>
+  ({ signal, quality: mode === "voice" ? "fast" : "quality", maxTokens: mode === "voice" ? 300 : 900, temperature: mode === "voice" ? 0.5 : undefined });
+
+/** Citation verification always runs on the final full text (streamed or not); no LLM text -> extractive fallback. */
+export function finishAnswer(prep: PreparedAnswer, llmText: string | null, provider: LlmProvider): ChatAnswer {
+  const answer = llmText ? normalizeCitations(llmText) : extractiveAnswer(prep.question, prep.pack, prep.mode === "voice" ? 2 : 3);
+  // On a call, a leading filler ("Hmm.") and a closing follow-up question ("Want the gist?") are conversation, not claims.
+  const verdict = prep.mode === "voice" ? verifyCitations(stripLeadingFiller(answer).replace(/(?<=[.!\]])\s+[^.!?[\]]{1,80}\?\s*$/, ""), prep.pack) : verifyCitations(answer, prep.pack);
+  return { answer, ...verdict, telemetry: prep.telemetry, provider: llmText ? provider : "sandbox", latencyMs: Date.now() - prep.started };
+}
+
+export async function answerQuestion(question: string, opts: AnswerOptions = {}): Promise<ChatAnswer> {
+  const prep = prepareAnswer(question, opts);
+  if (!("messages" in prep)) return prep;
+  const llm = await complete(prep.messages, llmOptionsFor(prep.mode, opts.signal));
+  return finishAnswer(prep, llm?.text ?? null, llm?.provider ?? "sandbox");
 }

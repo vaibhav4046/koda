@@ -1,5 +1,5 @@
 {
-  "description": "Golden Q&A over the 6 seeded paper notes. Answers are taken from vault/papers/*.md; expectedSlugs are the notes that hold them.",
+  "description": "Golden Q&A over the 6 seeded paper notes. Answers are taken from vault/papers/*.md; expectedSlugs are the notes that hold them. Items with abstain: true are off-vault and pass only with zero citations.",
   "items": [
     { "id": "g01", "question": "What BLEU score did the Transformer reach on WMT 2014 English-to-German?", "expectedSlugs": ["attention-is-all-you-need"], "keyFacts": ["28.4"] },
     { "id": "g02", "question": "What single-model BLEU did the Transformer set on WMT 2014 English-to-French, and how long did training take?", "expectedSlugs": ["attention-is-all-you-need"], "keyFacts": ["41.8", "3.5 days"] },
@@ -10,6 +10,12 @@
     { "id": "g07", "question": "How does MemGPT manage memory beyond its context window?", "expectedSlugs": ["memgpt"], "keyFacts": ["archival storage", "function calls"] },
     { "id": "g08", "question": "Which reflection tokens does Self-RAG generate?", "expectedSlugs": ["self-rag"], "keyFacts": ["Retrieve", "IsRel", "IsSup"] },
     { "id": "g09", "question": "RAG always retrieves even when it does not need to. Which approach makes retrieval on-demand?", "expectedSlugs": ["retrieval-augmented-generation", "self-rag"], "keyFacts": ["self-rag", "on-demand"] },
-    { "id": "g10", "question": "How does LongLLMLingua mitigate the position bias reported in Lost in the Middle?", "expectedSlugs": ["longllmlingua", "lost-in-the-middle"], "keyFacts": ["reorder"] }
+    { "id": "g10", "question": "How does LongLLMLingua mitigate the position bias reported in Lost in the Middle?", "expectedSlugs": ["longllmlingua", "lost-in-the-middle"], "keyFacts": ["reorder"] },
+    { "id": "u01", "question": "How does photosynthesis work in plants?", "expectedSlugs": [], "keyFacts": [], "abstain": true },
+    { "id": "u02", "question": "What are the best hiking trails in Patagonia?", "expectedSlugs": [], "keyFacts": [], "abstain": true },
+    { "id": "u03", "question": "What is the boiling point of water at sea level?", "expectedSlugs": [], "keyFacts": [], "abstain": true },
+    { "id": "u04", "question": "Who won the 2018 FIFA World Cup?", "expectedSlugs": [], "keyFacts": [], "abstain": true },
+    { "id": "u05", "question": "How do I bake sourdough bread?", "expectedSlugs": [], "keyFacts": [], "abstain": true },
+    { "id": "u06", "question": "Who painted the Mona Lisa?", "expectedSlugs": [], "keyFacts": [], "abstain": true }
   ]
 }

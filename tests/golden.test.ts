@@ -19,9 +19,11 @@ describe("golden eval scoring", () => {
     expect(scoreRow(item, [], [], "").citationPrecision).toBe(0);
   });
 
-  it("ships 10 golden items over the seeded papers", () => {
-    expect(GOLDEN).toHaveLength(10);
-    expect(GOLDEN.every((g) => g.keyFacts.length >= 1 && g.keyFacts.length <= 3 && g.expectedSlugs.length > 0)).toBe(true);
+  it("ships 10 answerable golden items over the seeded papers and 6 off-vault ones", () => {
+    const answerable = GOLDEN.filter((g) => !g.abstain);
+    expect(answerable).toHaveLength(10);
+    expect(answerable.every((g) => g.keyFacts.length >= 1 && g.keyFacts.length <= 3 && g.expectedSlugs.length > 0)).toBe(true);
+    expect(GOLDEN.filter((g) => g.abstain && g.expectedSlugs.length === 0)).toHaveLength(6);
   });
 
   it("extractive answers keep decimal numbers intact", () => {

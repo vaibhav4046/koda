@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NotCitableError, buildArxivCitation, fetchCitation } from "@/lib/citation";
+import { verifyCitations } from "@/lib/answer";
 
 const note = {
   slug: "attention-is-all-you-need",
@@ -45,5 +46,17 @@ describe("buildArxivCitation", () => {
 describe("fetchCitation", () => {
   it("rejects a note with neither DOI nor arXiv id", async () => {
     await expect(fetchCitation({ ...note, slug: "no-ids", arxivId: undefined })).rejects.toBeInstanceOf(NotCitableError);
+  });
+});
+
+describe("faithfulness scorer", () => {
+  const pack = [{ id: "memgpt#0", slug: "memgpt", title: "MemGPT", text: "MemGPT pages memory between main context and archival storage.", score: 1, tokens: 12, trimmed: false }];
+
+  it("fails a sentence whose cited chunk does not carry its claim", () => {
+    const wrongNumber = "MemGPT pages memory to archival storage [memgpt#0]. It reaches 99.9% accuracy on ImageNet [memgpt#0].";
+    const v = verifyCitations(wrongNumber, pack);
+    expect(v.faithfulness).toBeLessThan(1);
+    expect(v.unsupported).toEqual(["It reaches 99.9% accuracy on ImageNet [memgpt#0]."]);
+    expect(verifyCitations("Chess engines beat grandmasters [memgpt#0].", pack).unsupported).toHaveLength(1);
   });
 });

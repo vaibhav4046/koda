@@ -15,17 +15,22 @@ import { listNotes } from "../vault/obsidian";
 import { seedVault } from "../vault/seed";
 import { wikiCorpus } from "../wiki/corpus";
 
-export interface GoldenItem { id: string; question: string; expectedSlugs: string[]; keyFacts: string[] }
+/** `abstain: true` items are off-vault: they pass only when the answer cites nothing. */
+export interface GoldenItem { id: string; question: string; expectedSlugs: string[]; keyFacts: string[]; abstain?: boolean }
 
 export interface GoldenRow {
   id: string; question: string; provider: string; answer: string;
   k: number; recallAtK: number; citationPrecision: number; keyFactCoverage: number; missingFacts: string[];
   faithfulness: number; packedTokens: number; latencyMs: number;
+  /** Set only on abstain items: true when the answer cited nothing. */
+  abstainPass?: boolean;
 }
 
 export interface GoldenSummary {
   mode: "sandbox" | "live"; provider: string; questions: number;
   recallAtK: number; citationPrecision: number; keyFactCoverage: number; faithfulness: number;
+  /** Off-vault questions answered with zero citations / off-vault questions. */
+  abstentionQuestions: number; abstentionAccuracy: number;
   meanPackedTokens: number; meanLatencyMs: number; p50LatencyMs: number;
 }
 
@@ -62,6 +67,13 @@ async function evalItem(item: GoldenItem): Promise<GoldenRow> {
   // Same retrieval path answerQuestion uses, so recall@k measures exactly the context the model sees.
   const { pack } = runFunnel(item.question, wikiCorpus(item.question, listNotes()), routeFor(loadHarness(), item.question));
   const a = await answerQuestion(item.question);
+  if (item.abstain) {
+    return {
+      id: item.id, question: item.question, provider: a.provider, answer: a.answer, k: pack.length,
+      recallAtK: 0, citationPrecision: 0, keyFactCoverage: 0, missingFacts: [],
+      faithfulness: a.faithfulness, packedTokens: a.telemetry.packedTokens, latencyMs: a.latencyMs, abstainPass: a.citations.length === 0,
+    };
+  }
   return {
     id: item.id, question: item.question, provider: a.provider, answer: a.answer, k: pack.length,
     ...scoreRow(item, pack.map((c) => c.slug), a.citations.map((c) => c.slug), a.answer),
@@ -69,12 +81,16 @@ async function evalItem(item: GoldenItem): Promise<GoldenRow> {
   };
 }
 
-export function summarize(rows: GoldenRow[], mode: GoldenSummary["mode"]): GoldenSummary {
+/** Quality metrics average over answerable items only; abstain items feed abstentionAccuracy. */
+export function summarize(allRows: GoldenRow[], mode: GoldenSummary["mode"]): GoldenSummary {
+  const rows = allRows.filter((r) => r.abstainPass === undefined);
+  const off = allRows.filter((r) => r.abstainPass !== undefined);
   const lat = rows.map((r) => r.latencyMs).sort((x, y) => x - y);
   return {
     mode, provider: [...new Set(rows.map((r) => r.provider))].join("+"), questions: rows.length,
     recallAtK: round(mean(rows.map((r) => r.recallAtK))), citationPrecision: round(mean(rows.map((r) => r.citationPrecision))),
     keyFactCoverage: round(mean(rows.map((r) => r.keyFactCoverage))), faithfulness: round(mean(rows.map((r) => r.faithfulness))),
+    abstentionQuestions: off.length, abstentionAccuracy: round(mean(off.map((r) => (r.abstainPass ? 1 : 0)))),
     meanPackedTokens: Math.round(mean(rows.map((r) => r.packedTokens))), meanLatencyMs: Math.round(mean(lat)),
     p50LatencyMs: lat.length ? lat[Math.floor((lat.length - 1) / 2)] : 0,
   };
