@@ -1035,3 +1035,39 @@ Append-only. Newest at the bottom.
 ## [2026-11-30] lint | 23 findings
 - 19 orphans, 1 broken links, 0 tensions, 0 stale, 3 missing concepts
 
+## [2026-11-30] ingest | Beyond Context Length: Characterising the Difficulty of Long-Context Reasoning
+- source [[beyond-context-length-characterising-the-difficulty-of-long-cont]]
+- concepts: [[long-context]], [[evaluation]]
+- tensions: 0
+
+## [2026-11-30] ingest | Closed-form weight edits for long context
+- source [[closed-form-weight-edits-for-long-context]]
+- concepts: [[long-context]], [[topic-modeling]]
+- tensions: 0
+
+## [2026-11-30] ingest | Auditing and Adapting kNNGuard for Long-Context Prompts
+- source [[auditing-and-adapting-knnguard-for-long-context-prompts]]
+- concepts: [[long-context]], [[speech-and-audio]]
+- tensions: 0
+
+## [2026-11-30] lint | 22 findings
+- 18 orphans, 1 broken links, 0 tensions, 0 stale, 3 missing concepts
+
+## [2026-11-30] ingest | CogACT2: Pretraining Simple Vision-Language-Action Models for Strong and Generalizable Robotic Manipulation
+- source [[cogact2-pretraining-simple-vision-language-action-models-for-str]]
+- concepts: none
+- tensions: 0
+
+## [2026-11-30] ingest | Note on Language
+- source [[note-on-language]]
+- concepts: none
+- tensions: 0
+
+## [2026-11-30] ingest | A Proactive Longitudinal Clinical Agent for ICU Monitoring
+- source [[a-proactive-longitudinal-clinical-agent-for-icu-monitoring]]
+- concepts: [[agents]], [[memory]]
+- tensions: 0
+
+## [2026-11-30] lint | 22 findings
+- 18 orphans, 1 broken links, 0 tensions, 0 stale, 3 missing concepts
+

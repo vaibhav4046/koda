@@ -1,15 +1,15 @@
 ---
 concept: "Evaluation and benchmarks"
 aliases: ["evaluation","benchmark","benchmarks"]
-summary: "VibePrevisBench evaluates agentic coding for 4D scene generation in Blender, requiring agents to reconstruct scenes from briefs and render proxy videos across…"
-sources: ["[[lost-in-the-middle]]","[[ree-a-scientific-research-entrance-exam-for-ai-agents]]","[[os-omni-benchmarking-generalist-computer-using-agents-on-long-ho]]","[[self-evolving-evaluation-environments-for-computer-use-agents]]","[[sage-med-scaling-medical-multimodal-intelligence]]","[[drbench-pro-a-knowledge-centric-benchmark-for-professional-deep]]","[[mediastormbench-cameralog-can-multimodal-models-identify-a-camer]]","[[vibeprevisbench-evaluating-agentic-coding-for-4d-scene-generatio]]","[[longbanana-an-expert-verified-benchmark-for-long-context-multi-r]]","[[ascendgym-a-cost-aware-kernel-optimization-benchmark-for-real-wo]]","[[unicorn-a-benchmark-for-unified-compression-and-reranking]]"]
+summary: "LongBanana is the first expert-designed and verified benchmark for long-context multi-reference image synthesis in the age of agent-driven image generation."
+sources: ["[[lost-in-the-middle]]","[[ree-a-scientific-research-entrance-exam-for-ai-agents]]","[[os-omni-benchmarking-generalist-computer-using-agents-on-long-ho]]","[[self-evolving-evaluation-environments-for-computer-use-agents]]","[[sage-med-scaling-medical-multimodal-intelligence]]","[[drbench-pro-a-knowledge-centric-benchmark-for-professional-deep]]","[[mediastormbench-cameralog-can-multimodal-models-identify-a-camer]]","[[vibeprevisbench-evaluating-agentic-coding-for-4d-scene-generatio]]","[[longbanana-an-expert-verified-benchmark-for-long-context-multi-r]]","[[ascendgym-a-cost-aware-kernel-optimization-benchmark-for-real-wo]]","[[unicorn-a-benchmark-for-unified-compression-and-reranking]]","[[beyond-context-length-characterising-the-difficulty-of-long-cont]]"]
 updated: "2026-11-30"
 contradictions: 0
 ---
 # Evaluation and benchmarks
 
 ## Synthesis
-VibePrevisBench evaluates agentic coding for 4D scene generation in Blender, requiring agents to reconstruct scenes from briefs and render proxy videos across 242 tasks with diverse inputs [[vibeprevisbench-evaluating-agentic-coding-for-4d-scene-generatio]]. We introduce LongBanana, the first expert-designed and verified benchmark for long-context multi-reference image synthesis in the age of agent-driven image generation [[longbanana-an-expert-verified-benchmark-for-long-context-multi-r]]. AscendGYM provides a cost-aware kernel-optimization benchmark for real-world workloads on Ascend NPUs, with 48 kernels across three difficulty levels, directly translating performance gains to practical LLM training and inference workloads [[ascendgym-a-cost-aware-kernel-optimization-benchmark-for-real-wo]]. UniCoRn evaluates reranking and compression over a fixed retrieval pool spanning 17 datasets, 10 domains, and 5 languages, comparing 11 compression methods and both hard and soft compression regimes [[unicorn-a-benchmark-for-unified-compression-and-reranking]].
+LongBanana is the first expert-designed and verified benchmark for long-context multi-reference image synthesis in the age of agent-driven image generation [[longbanana-an-expert-verified-benchmark-for-long-context-multi-r]]. AscendGYM offers a cost-aware kernel-optimization benchmark for real-world workloads on Ascend NPUs, with 48 kernels across three difficulty levels, translating performance gains to practical LLM training and inference workloads [[ascendgym-a-cost-aware-kernel-optimization-benchmark-for-real-wo]]. UniCoRn assesses reranking and compression over a fixed retrieval pool spanning 17 datasets, 10 domains, and 5 languages, comparing 11 compression methods and both hard and soft compression regimes [[unicorn-a-benchmark-for-unified-compression-and-reranking]]. Beyond Context Length introduces evidence scope, dispersion, and reasoning depth as key factors that better predict long-context reasoning difficulty than context length alone, showing strong negative correlations with accuracy and sharp performance drops on high-dispersion questions [[beyond-context-length-characterising-the-difficulty-of-long-cont]]​.
 
 ## Sources
 - [[lost-in-the-middle]] — Accuracy follows a U-shaped curve over the position of the relevant document in multi-document QA.
@@ -23,6 +23,7 @@ VibePrevisBench evaluates agentic coding for 4D scene generation in Blender, req
 - [[longbanana-an-expert-verified-benchmark-for-long-context-multi-r]] — LongBanana contains 90 carefully designed tasks organized by a 3-by-3 taxonomy; each task includes about 32 reference images, 20 constraint…
 - [[ascendgym-a-cost-aware-kernel-optimization-benchmark-for-real-wo]] — To address this requirement, we introduce AscendGYM, a benchmark whose initial suite comprises 48 kernels across three difficulty levels.
 - [[unicorn-a-benchmark-for-unified-compression-and-reranking]] — The second-tier, integration testing, evaluates reranking and compression over a fixed retrieval pool spanning 17 datasets, 10 domains, and…
+- [[beyond-context-length-characterising-the-difficulty-of-long-cont]] — Evidence scope, dispersion, and depth each have a strong negative correlation with model accuracy at fixed context length
 
 ## Tensions
 - None noted yet.

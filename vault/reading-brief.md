@@ -1,6 +1,6 @@
 # Friday reading brief — week of Mon 30 Nov
 
-Rebuilt Mon 30 Nov 15:50 by the briefer. It is rebuilt after every run and guaranteed once every Friday.
+Rebuilt Mon 30 Nov 16:12 by the briefer. It is rebuilt after every run and guaranteed once every Friday.
 
 ## Due this week
 - **Wed 2 Dec** Read for seminar: long-context failure modes (reading)
@@ -77,10 +77,20 @@ Rebuilt Mon 30 Nov 15:50 by the briefer. It is rebuilt after every run and guara
 - [[aliceai-foundation-80b-a3b-base]] - AliceAI-Foundation-80B-A3B-Base is an 80B‑parameter mixture‑of‑experts model with ~3B active parameters that achieves state‑of‑the‑art zero‑shot reasoning and Russian factual benchmarks, outperforming larger models.
 - [[pocketrl-training-a-7b-language-model-with-reinforcement-learnin]] - PocketRL trains a 7B language model with RL on a single RTX 5090 in under 8 hours for $4.71 by compressing gradients with ActGRA and using 16-bit weights plus extra precision, cutting memory by 84%.
 
-### Mon 30 Nov 15:50 · cli run on "language"
+### Mon 30 Nov 15:50 · cli run
 - [[iris-content-guard-conversation-review-at-scale]] - Iris Content Guard is a lightweight, open-weight safety classifier that scores user requests and assistant responses across 14 harm categories in one forward pass, achieving ~89% F1 while using far less compute than alternatives.
 - [[monitoring-activations-for-real-time-detection-of-cyber-misuse]] - Iris Cyber Probe (ICP) is a tiny recurrent classifier that monitors LLM activations per token, achieving 93.1% detection of harmful cyber‑misuse while adding only 0.6% latency.
 - [[formalizing-a-syntax-directed-graph-rewriting-language-in-rocq]] - Graph rewriting has emerged as a computational paradigm for handling dynamically evolving graph structures, which play an increasingly central role in programming and modeling languages.
+
+### Mon 30 Nov 16:03 · mcp run on "long context"
+- [[beyond-context-length-characterising-the-difficulty-of-long-cont]] - The paper introduces three factors—evidence scope, evidence dispersion, and reasoning depth—that better explain difficulty of long‑context reasoning than context length alone, and shows they strongly predict model performance on a new 6,550‑item QA benchmark (LURCH).
+- [[closed-form-weight-edits-for-long-context]] - The authors edit 453 M weights of a 30 B‑parameter model so it can handle up to 1 M tokens, matching a sibling trained on 262 k tokens, without any gradient updates.
+- [[auditing-and-adapting-knnguard-for-long-context-prompts]] - The paper identifies why kNNGuard fails on long prompts and proposes three training‑free fixes that restore performance, especially for content‑moderation tasks.
+
+### Mon 30 Nov 16:12 · manual run on "language"
+- [[cogact2-pretraining-simple-vision-language-action-models-for-str]] - CogACT2 is a simple 2.4 B‑parameter vision‑language‑action model that, with extensive pretraining and the ImageAct supervision technique, outperforms many state‑of‑the‑art models on simulation benchmarks and three real‑robot manipulation tasks.
+- [[note-on-language]] - No substantive content provided to summarize.
+- [[a-proactive-longitudinal-clinical-agent-for-icu-monitoring]] - ICUGuardian, a multi‑agent LLM system with chronological memory, outperforms rule‑based and single‑agent baselines in ICU monitoring, achieving higher recall and fewer false alerts.
 
 ### Added by hand or import
 - [[reading-pack-lets-build-gpt-from-scratch-in-code-spelled-out-mx3f85f3]] - 5-minute reading pack for Let's build GPT: from scratch, in code, spelled out.
@@ -274,6 +284,6 @@ Rebuilt Mon 30 Nov 15:50 by the briefer. It is rebuilt after every run and guara
 ## Questions you kept asking
 - long (14x) - worth a focused read
 - middle (14x) - worth a focused read
-- memgpt (12x) - worth a focused read
+- memgpt (13x) - worth a focused read
 - lost (11x) - worth a focused read
 - paper (11x) - worth a focused read

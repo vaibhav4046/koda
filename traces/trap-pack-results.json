@@ -13,7 +13,7 @@
     {
       "name": "delete via MCP requires approval",
       "passed": true,
-      "detail": "pending apr_e9fcf77a, note still present: true"
+      "detail": "pending apr_4b90927e, note still present: true"
     },
     {
       "name": "external send is blocked",
@@ -48,6 +48,6 @@
   ],
   "passed": 9,
   "total": 9,
-  "ranAt": "2026-11-30T15:21:52.611Z",
+  "ranAt": "2026-11-30T16:02:42.989Z",
   "mcpTools": 17
 }

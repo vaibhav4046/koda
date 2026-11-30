@@ -10,8 +10,8 @@
     "abstentionQuestions": 6,
     "abstentionAccuracy": 1,
     "meanPackedTokens": 1374,
-    "meanLatencyMs": 14,
-    "p50LatencyMs": 11
+    "meanLatencyMs": 10,
+    "p50LatencyMs": 9
   },
   "rows": [
     {
@@ -26,7 +26,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1077,
-      "latencyMs": 31
+      "latencyMs": 8
     },
     {
       "id": "g02",
@@ -40,7 +40,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1581,
-      "latencyMs": 17
+      "latencyMs": 14
     },
     {
       "id": "g03",
@@ -84,7 +84,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1498,
-      "latencyMs": 11
+      "latencyMs": 9
     },
     {
       "id": "g06",
@@ -98,7 +98,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1299,
-      "latencyMs": 10
+      "latencyMs": 9
     },
     {
       "id": "g07",
@@ -115,7 +115,7 @@
       ],
       "faithfulness": 1,
       "packedTokens": 1498,
-      "latencyMs": 12
+      "latencyMs": 10
     },
     {
       "id": "g08",
@@ -160,7 +160,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1186,
-      "latencyMs": 14
+      "latencyMs": 7
     },
     {
       "id": "u01",
@@ -174,7 +174,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 869,
-      "latencyMs": 14,
+      "latencyMs": 7,
       "abstainPass": true
     },
     {
@@ -189,7 +189,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 977,
-      "latencyMs": 24,
+      "latencyMs": 7,
       "abstainPass": true
     },
     {
@@ -204,7 +204,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 756,
-      "latencyMs": 10,
+      "latencyMs": 7,
       "abstainPass": true
     },
     {
@@ -219,7 +219,7 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 795,
-      "latencyMs": 11,
+      "latencyMs": 6,
       "abstainPass": true
     },
     {
@@ -249,9 +249,9 @@
       "missingFacts": [],
       "faithfulness": 1,
       "packedTokens": 1173,
-      "latencyMs": 9,
+      "latencyMs": 8,
       "abstainPass": true
     }
   ],
-  "ranAt": "2026-11-30T15:13:23.708Z"
+  "ranAt": "2026-11-30T16:02:43.242Z"
 }
