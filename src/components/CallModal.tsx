@@ -62,6 +62,13 @@ export default function CallModal({ onClose }: CallModalProps) {
       setError(null);
       setThinking(true);
       try {
+        // Streaming path speaks clause by clause as tokens arrive; null means it was cut off (barge-in).
+        const streamed = voice.askStream ? await voice.askStream(question, { slugs: focusSlugs }).catch(() => undefined) : undefined;
+        if (id !== askId.current) return;
+        if (streamed !== undefined) {
+          if (streamed) setAnswer(streamed);
+          return;
+        }
         const res = await postJson<ChatAnswer>("/api/chat", { question, mode: "voice", slugs: focusSlugs });
         if (id !== askId.current) return;
         setAnswer(res);
@@ -75,7 +82,7 @@ export default function CallModal({ onClose }: CallModalProps) {
         if (id === askId.current) setThinking(false);
       }
     },
-    [stop, focusSlugs],
+    [stop, focusSlugs, voice.askStream],
   );
 
   const shouldIgnore = useCallback((heard: string) => voice.isSpeaking && isLikelyEcho(heard, spokenRef.current), [voice.isSpeaking]);

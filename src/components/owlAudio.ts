@@ -67,3 +67,48 @@ export function isLikelyEcho(heard: string, spoken: string): boolean {
   const echoed = heardWords.filter((w) => said.has(w)).length;
   return heardWords.length > 0 && echoed / heardWords.length >= ECHO_OVERLAP;
 }
+
+// ---- Turn-taking: energy VAD, end-of-turn and barge-in (pure; the hooks feed it mic RMS) --------
+
+/** Calibration knobs: real mics and rooms differ, so these are the dials to tune. */
+export const VAD = {
+  silenceMs: 550,
+  questionSilenceMs: 350,
+  minThreshold: 0.012,
+  floorRatio: 3,
+  /** While the avatar talks, echo leaks past echoCancellation; demand this much more energy before barge-in. */
+  agentRatio: 2,
+  bargeInMs: 180,
+  floorAdapt: 0.03,
+} as const;
+
+export interface VadState { floor: number; lastVoiceAt: number; voiceSince: number | null }
+export const initialVad = (now: number): VadState => ({ floor: 0.004, lastVoiceAt: now, voiceSince: null });
+
+/** One analyser tick: is the user voicing, and should the avatar be interrupted (voice > 180 ms while it speaks)? */
+export function vadStep(s: VadState, rms: number, now: number, agentSpeaking: boolean): { state: VadState; isVoice: boolean; bargeIn: boolean } {
+  const threshold = Math.max(VAD.minThreshold, s.floor * VAD.floorRatio) * (agentSpeaking ? VAD.agentRatio : 1);
+  const isVoice = rms > threshold;
+  const floor = isVoice ? s.floor : s.floor * (1 - VAD.floorAdapt) + rms * VAD.floorAdapt;
+  const voiceSince = isVoice ? (s.voiceSince ?? now) : null;
+  const state = { floor, lastVoiceAt: isVoice ? now : s.lastVoiceAt, voiceSince };
+  return { state, isVoice, bargeIn: agentSpeaking && voiceSince !== null && now - voiceSince >= VAD.bargeInMs };
+}
+
+/** Silence needed before replying: shorter after a question, since the user clearly handed the turn over. */
+export const silenceNeeded = (text: string): number => (/\?\s*$/.test(text) ? VAD.questionSilenceMs : VAD.silenceMs);
+
+/** The turn ends only with words heard, no voice right now, and enough silence since the last voiced frame. */
+export function isTurnOver(t: { now: number; lastVoiceAt: number; isVoiceNow: boolean; text: string }): boolean {
+  return t.text.trim().length > 0 && !t.isVoiceNow && t.now - t.lastVoiceAt >= silenceNeeded(t.text);
+}
+
+export function rmsOf(analyser: AnalyserNode, buf: Float32Array<ArrayBuffer>): number {
+  analyser.getFloatTimeDomainData(buf);
+  let sum = 0;
+  for (const v of buf) sum += v * v;
+  return Math.sqrt(sum / buf.length);
+}
+
+// ponytail: one module-level flag shared by the voice hook (writer) and speech hook (reader); a context if two calls ever coexist.
+export const playback = { speaking: false };

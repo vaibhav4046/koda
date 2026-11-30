@@ -1,0 +1,43 @@
+{
+  "updatedAt": "2026-11-30T15:06:56.681Z",
+  "turns": [
+    {
+      "source": "typed",
+      "at": 1796051155339,
+      "llmFirstToken": 515,
+      "ttsFirstAudio": 601
+    },
+    {
+      "source": "typed",
+      "at": 1796051167944,
+      "llmFirstToken": 743,
+      "ttsFirstAudio": 1141
+    },
+    {
+      "source": "typed",
+      "at": 1796051181097,
+      "llmFirstToken": 785,
+      "ttsFirstAudio": 1351
+    },
+    {
+      "source": "typed",
+      "at": 1796051194464,
+      "llmFirstToken": 429,
+      "ttsFirstAudio": 764
+    },
+    {
+      "source": "typed",
+      "at": 1796051207234,
+      "llmFirstToken": 7440,
+      "ttsFirstAudio": 8933
+    }
+  ],
+  "p50": {
+    "llmFirstToken": 743,
+    "ttsFirstAudio": 1141
+  },
+  "p90": {
+    "llmFirstToken": 7440,
+    "ttsFirstAudio": 8933
+  }
+}

@@ -19,6 +19,9 @@ export function voiceSystemPrompt(guidance: string[], avatar?: string): string {
     "If the context doesn't cover the question, say so honestly in one sentence and cite the closest chunk.",
     "Now and then, end with a short, natural follow-up question.",
     "Keep every sentence under 20 words. Never say a paper's full title; use its short name.",
+    "Talk like a person on a call: one idea per sentence, mix short and longer sentences, no lists.",
+    'You may open with ONE light filler like "Hmm—", "So,", or "Right," inside your first cited sentence (never a sentence on its own), and use "..." for a brief beat, but sparingly: never more than one filler per reply, and often none.',
+    "Warmth never replaces grounding: if the notes don't cover it, say so plainly instead of guessing.",
     'Too stiff: "Start with Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection, which shows on-demand retrieval boosts factuality in QA."',
     'Just right: "I\'d start with the Self-RAG one you saved [self-rag#0]. It only looks things up when it needs to, so it makes fewer things up [self-rag#0]. Want the gist?"',
     who.tonePrompt,
@@ -125,4 +128,74 @@ export function composeGreeting({ lastRun, filedTitles, deadlines, libraryCount,
     lines.push(`You've got ${countWord(libraryCount)} papers in your library. What's on your mind?`);
   }
   return lines.join(" ");
+}
+
+// ---- Streaming TTS chunking ----------------------------------------------------------------------
+
+const ABBREVIATION = /\b(?:e\.g|i\.e|etc|vs|al|dr|mr|mrs|ms|fig|eq|approx)\.$/i;
+const SENTENCE_END = /[.!?…]["')\]]*$/;
+const speakableWords = (s: string): number => (toSpeakable(s).match(/[\p{L}\p{N}']+/gu) ?? []).length;
+
+/** First clause gets out fast (≥ 6 words at a comma or sentence end); later ones are longer for smoother prosody. */
+export const CLAUSE_RULES = { firstMinWords: 6, sentenceMinWords: 4, commaMinWords: 12 } as const;
+
+/**
+ * Cuts the next speakable clause off a streaming LLM buffer, or returns null to wait for more tokens.
+ * A boundary is punctuation followed by whitespace, so "21.4" and a half-streamed "[memgpt#0]" never split.
+ */
+export function takeClause(buffer: string, isFirst: boolean): { clause: string; rest: string } | null {
+  const boundary = /([.!?…]+["')\]]*|[,;:—–])(?=\s)|—(?=\S)/g;
+  for (let m = boundary.exec(buffer); m; m = boundary.exec(buffer)) {
+    const end = m.index + m[0].length;
+    const clause = buffer.slice(0, end);
+    if (ABBREVIATION.test(clause)) continue;
+    const words = speakableWords(clause);
+    const isSentence = SENTENCE_END.test(clause);
+    const min = isFirst ? CLAUSE_RULES.firstMinWords : isSentence ? CLAUSE_RULES.sentenceMinWords : CLAUSE_RULES.commaMinWords;
+    if (words >= min) return { clause: clause.trim(), rest: buffer.slice(end).replace(/^\s+/, "") };
+  }
+  return null;
+}
+
+// ---- Filler limiter ------------------------------------------------------------------------------
+
+// "Hmm", "Mm", "Um", "Uh" count with or without punctuation; "So", "Right", "Well", "Okay", "Oh" only when followed by , — or …
+const FILLER = /^(?:(?:h?mm+|um+|uh+)\b[,.…—–-]*|(?:so|right|well|okay|ok|oh)(?:[,…—–]|\.\.\.))\s*/i;
+const INLINE_FILLER = /,?\s+\b(?:um+|uh+)\b,?(?=\s)/gi;
+
+/** At most one filler per reply: keeps the first leading filler if none was used yet, strips the rest. */
+export function limitFillers(clause: string, alreadyUsed: boolean): { text: string; used: boolean } {
+  let text = clause.trimStart();
+  let kept = "";
+  let used = alreadyUsed;
+  for (let m = FILLER.exec(text); m; m = FILLER.exec(text)) {
+    if (!used) {
+      kept = m[0];
+      used = true;
+    }
+    text = text.slice(m[0].length);
+  }
+  if (used) text = text.replace(INLINE_FILLER, "");
+  const stripped = text !== clause.trimStart();
+  const body = !kept && stripped && text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+  return { text: `${kept}${body}`.trim(), used };
+}
+
+/** Removes a leading filler so citation verification does not count "Hmm." as an unsupported claim. */
+export const stripLeadingFiller = (text: string): string => text.replace(FILLER, "");
+
+// ---- Transcript choice ---------------------------------------------------------------------------
+
+const wordSet = (s: string): Set<string> => new Set(s.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? []);
+
+/**
+ * Whisper is more accurate on technical terms, but on noise it can hallucinate ("Thank you."). Trust it unless the
+ * browser heard several words and Whisper shares none of them.
+ */
+export function pickTranscript(browser: string, whisper: string | null): string {
+  const w = whisper?.trim() ?? "";
+  if (!w) return browser.trim();
+  const b = wordSet(browser);
+  if (b.size >= 3 && ![...wordSet(w)].some((x) => b.has(x))) return browser.trim();
+  return w;
 }
