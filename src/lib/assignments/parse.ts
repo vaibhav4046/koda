@@ -1,14 +1,14 @@
 /** Pure parsing for posted assignments: title, due date (never guessed), topic keywords, and .ics VEVENTs. */
 import { tokenize } from "../context/bm25";
 
-export interface ParsedAssignment { title: string; due: string | null; topic: string; keywords: string[] }
+export interface ParsedAssignment { title: string; due: string | null; topic: string; keywords: string[]; clarify: string | null }
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
 const MONTH_WORDS = /^(jan|january|feb|february|mar|march|apr|april|may|jun|june|jul|july|aug|august|sep|sept|september|oct|october|nov|november|dec|december)$/;
 /** Lines that state a deadline; dates elsewhere (lecture dates, reading lists) are not due dates. */
-const DUE_LINE = /\b(due|deadline|submit|submission|hand[\s-]?in|turn[\s-]?in|by)\b/i;
+const DUE_LINE = /\b(due|deadline|closes|submit|submission|hand[\s-]?in|turn[\s-]?in|by)\b/i;
 const GENERIC = new Set(["assignment", "due", "essay", "report", "problem", "set", "submit", "submission", "words", "word", "week", "weeks",
   "deadline", "page", "pages", "pdf", "read", "write", "include", "least", "your", "please", "course", "students", "marks", "grade", "task",
   "friday", "monday", "tuesday", "wednesday", "thursday", "saturday", "sunday", "days", "day", "brief", "title", "topic", "length"]);
@@ -63,14 +63,26 @@ function relativeDate(line: string, posted: Date): Date | null {
   return null;
 }
 
-/** Due date from deadline-bearing lines only; null means "ask the user", never a guess. */
-export function parseDue(text: string, posted: Date): string | null {
+/** Every distinct due date stated on deadline-bearing lines, in order of appearance. */
+export function parseDueDates(text: string, posted: Date): string[] {
+  const out: string[] = [];
   for (const line of text.split(/\r?\n/)) {
     if (!DUE_LINE.test(line)) continue;
     const d = absoluteDate(line, posted) ?? relativeDate(line, posted);
-    if (d) return isoDay(d);
+    if (d && !out.includes(isoDay(d))) out.push(isoDay(d));
   }
-  return null;
+  return out;
+}
+
+/** Due date from deadline-bearing lines only; null means "ask the user", never a guess (none found, or conflicting dates). */
+export function parseDue(text: string, posted: Date): string | null {
+  const dates = parseDueDates(text, posted);
+  return dates.length === 1 ? dates[0] : null;
+}
+
+/** Clarify prompt when the text states more than one due date; null when there is no conflict. */
+export function dueConflict(dates: string[]): string | null {
+  return dates.length > 1 ? `Found ${dates.length} different due dates: ${dates.join(", ")}; which is right?` : null;
 }
 
 export function parseTitle(text: string, fallback: string): string {
@@ -94,7 +106,8 @@ export function parseTopic(text: string, title: string): { topic: string; keywor
 
 export function parseAssignment(text: string, posted: Date, fallbackTitle: string): ParsedAssignment {
   const title = parseTitle(text, fallbackTitle);
-  return { title, due: parseDue(`${title}\n${text}`, posted), ...parseTopic(text, title) };
+  const dates = parseDueDates(`${title}\n${text}`, posted);
+  return { title, due: dates.length === 1 ? dates[0] : null, clarify: dueConflict(dates), ...parseTopic(text, title) };
 }
 
 export interface IcsEvent { uid: string; summary: string; description: string; due: string | null; stamp: string | null }

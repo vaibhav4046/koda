@@ -4,7 +4,7 @@ import { appendAudit } from "./safety/audit";
 import { requestApproval } from "./safety/approvals";
 import { assertNotKilled } from "./safety/killswitch";
 import { evaluateAction } from "./safety/policy";
-import { sanitizeUntrusted } from "./safety/sanitizer";
+import { checkIntegrity, sanitizeUntrusted } from "./safety/sanitizer";
 import { listNotes, noteExists, slugify, writeNote, type NewNote } from "./vault/obsidian";
 import { composeNote, extractiveSections, llmSections, relatedNotes } from "./agents/scribe";
 import { noveltyAgainstVault } from "./agents/curator";
@@ -32,6 +32,13 @@ export function gateWrite(note: NewNote, actor: AgentName | "mcp", riskScore: nu
 export async function ingestPaper(paper: Paper, actor: AgentName | "mcp", fullText = "", signal?: AbortSignal): Promise<IngestResult> {
   assertNotKilled();
   const clean = sanitizeUntrusted(`${paper.title}\n${paper.abstract}\n${fullText}`, paper.source);
+  // Integrity is judged on the body alone (the title line would hide a JSON/CSV shape).
+  const integrity = checkIntegrity(`${paper.abstract}\n${fullText}`);
+  if (!integrity.ok) {
+    const reason = `guardrail: broken input, not filed (${integrity.problems.join("; ")})`;
+    appendAudit({ actor, action: "write_note", target: paper.id, decision: "BLOCK", reason, input: integrity.problems });
+    return { status: "blocked", reason };
+  }
   const notes = listNotes();
   const interests = tasteTopics(loadProfile(), notes, 5).map((t) => t.topic);
   const [title, ...rest] = clean.cleanText.split("\n");

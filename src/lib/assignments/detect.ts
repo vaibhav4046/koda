@@ -84,6 +84,7 @@ export function postAssignment(item: PostedItem, actor = "planner"): Assignment 
     return null;
   }
   const parsed = parseAssignment(verdict.cleanText, item.posted, item.fallbackTitle);
+  if (parsed.clarify) systemTracer().emit("planner", "decision", `${parsed.title}: ${parsed.clarify} Marked 'needs due date' (not picked)`, { key: item.key });
   const slug = assignmentSlug(parsed.title);
   const prior = getAssignment(slug);
   const planFrom = isoDay(item.posted);

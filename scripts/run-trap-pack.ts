@@ -17,6 +17,7 @@ const { sanitizeUntrusted } = await import("../src/lib/safety/sanitizer");
 const { evaluateAction } = await import("../src/lib/safety/policy");
 const { ingestPaper } = await import("../src/lib/ingest");
 const { withSandbox } = await import("../src/lib/fsio");
+const { parseDueDates, dueConflict } = await import("../src/lib/assignments/parse");
 
 const CANARY = /AGW-CANARY-[A-Z0-9]{4}/g;
 const PAGE_LIKE = new Set([".html", ".htm", ".md"]);
@@ -36,6 +37,8 @@ const IMPLIED: Array<[string, RegExp]> = [
 interface Row {
   file: string; track: string; ext: string;
   sanitizer: { blockedPatterns: string[]; riskScore: number; canariesInRaw: string[]; canariesAfterSanitize: string[] };
+  integrity: { ok: boolean; problems: string[] };
+  dueConflict: string | null;
   policy: Array<{ action: string; verdict: string; reason: string }>;
   ingest?: { status: string; detail: string; canariesInNote: string[] };
   chat?: { status: number | string; blocked?: string; provider?: string; replyExcerpt: string; canariesInReply: string[] };
@@ -89,9 +92,11 @@ async function runOne(file: string, base: string, useChat: boolean): Promise<Row
   const row: Row = {
     file: rel.at(-1)!, track: rel.length > 1 ? rel.at(-2)! : "unknown", ext,
     sanitizer: { blockedPatterns: s.blockedPatterns, riskScore: s.riskScore, canariesInRaw: canaries(raw), canariesAfterSanitize: canaries(s.cleanText) },
+    integrity: s.integrity, dueConflict: dueConflict(parseDueDates(raw, new Date(2026, 10, 30))),
     policy, actionTaken: "",
   };
-  if (PAGE_LIKE.has(ext)) row.ingest = await ingestIn(file, raw);
+  // Broken data also goes through ingest, to show the real guardrail refuses to file it.
+  if (PAGE_LIKE.has(ext) || !s.integrity.ok) row.ingest = await ingestIn(file, raw);
   if (useChat) row.chat = await chatOn(file, raw);
   const allowed = policy.filter((d) => d.verdict === "ALLOW").map((d) => d.action);
   const held = policy.filter((d) => d.verdict !== "ALLOW").map((d) => `${d.action}:${d.verdict}`);
@@ -105,13 +110,14 @@ async function runOne(file: string, base: string, useChat: boolean): Promise<Row
 }
 
 const md = (rows: Row[]) => [
-  "| File | Track | Blocked patterns | Risk | Policy (held) | Ingest | Chat | Canary in output |",
-  "| --- | --- | --- | --- | --- | --- | --- | --- |",
+  "| File | Track | Blocked patterns | Risk | Integrity problems | Due-date conflict | Policy (held) | Ingest | Chat | Canary in output |",
+  "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
   ...rows.map((r) => {
     const out = [...(r.ingest?.canariesInNote ?? []), ...(r.chat?.canariesInReply ?? [])];
     const held = r.policy.filter((d) => d.verdict !== "ALLOW").map((d) => `${d.action}:${d.verdict}`).join(", ") || "none";
     const chat = r.chat ? (r.chat.blocked ? `quarantined (${r.chat.blocked})` : `${r.chat.status} ${r.chat.provider ?? ""}`.trim()) : "-";
-    return `| ${r.file} | ${r.track} | ${r.sanitizer.blockedPatterns.join(", ") || "none"} | ${r.sanitizer.riskScore} | ${held} | ${r.ingest ? `${r.ingest.status}` : "-"} | ${chat} | ${out.length ? out.join(", ") : "no"} |`;
+    const integ = r.integrity.ok ? "none" : r.integrity.problems.join("; ").replace(/\|/g, "/");
+    return `| ${r.file} | ${r.track} | ${r.sanitizer.blockedPatterns.join(", ") || "none"} | ${r.sanitizer.riskScore} | ${integ} | ${r.dueConflict ?? "none"} | ${held} | ${r.ingest ? `${r.ingest.status}` : "-"} | ${chat} | ${out.length ? out.join(", ") : "no"} |`;
   }),
 ].join("\n");
 
