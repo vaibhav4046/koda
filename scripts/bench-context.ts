@@ -6,7 +6,7 @@ import { p, writeJson } from "../src/lib/fsio";
 import { runFunnel, type FunnelDoc } from "../src/lib/context/funnel";
 import { indexDocs } from "../src/lib/context/indexCache";
 
-const DOCS = 10_000;
+const DOCS = Number(process.env.KODA_BENCH_DOCS ?? 10_000);
 const WORDS_PER_DOC = 1_200; // plus number phrases: ~12 chunks of 120 words per doc -> ~120k chunks
 const TOPICS = 200;
 const QUERIES = 12;
