@@ -6,12 +6,12 @@
 - [[agents]] — SpecGUI speeds up VLM-based GUI agents via phase-specialised speculative decoding and drafter-guided visual token pruning, achieving up to 3.35× faster decodin… (77 sources, 0 tensions)
 - [[rag]] — In document QA, a five-layer pipeline contrasts sparse BM25 and dense dual-encoder retrieval, uses approximate nearest-neighbour vector search, and outputs ans… (42 sources, 0 tensions)
 - [[long-context]] — Beyond context length, a new benchmark (LURCH) demonstrates that evidence scope, dispersion, and reasoning depth better explain difficulty than length alone, w… (39 sources, 0 tensions)
-- [[memory]] — Similar compression techniques enable practical deployment of vision-language agents for robotic manipulation, though they still suffer from limited memory org… (38 sources, 0 tensions)
+- [[memory]] — Memory organization is critical for both general and domain-specific large-model applications. (39 sources, 0 tensions)
 - [[transformers]] — Recent playable video generation systems use a simulator to update the game state and a video model to render it. (20 sources, 0 tensions)
 - [[quantum]] — In measurement-based quantum computing, graph states are essential resources; a greedy best-first search (GBFS) algorithm outperforms integer-linear-programmin… (16 sources, 0 tensions)
 - [[reasoning]] — Unified multimodal models (UMMs) excel across tasks but still underutilize language-based chain-of-thought for image generation; the LARC method consistently b… (15 sources, 0 tensions)
-- [[reinforcement-learning]] — However, RL’s limited reward signals can hinder learning from sparse demonstrations, as shown by a robot that rarely succeeds after a single human demonstratio… (13 sources, 0 tensions)
-- [[evaluation]] — LongBanana is the first expert-designed and verified benchmark for long-context multi-reference image synthesis in the age of agent-driven image generation. (12 sources, 0 tensions)
+- [[reinforcement-learning]] — In quantum circuit design, RL replaces costly two-qubit and non-Clifford $T$ gates with equivalent, lower-overhead circuits, reducing error rates. (14 sources, 0 tensions)
+- [[evaluation]] — UniCoRn assesses reranking and compression over a fixed retrieval pool spanning 17 datasets, 10 domains, and 5 languages, comparing 11 compression methods and… (13 sources, 0 tensions)
 - [[topic-modeling]] — A recent study edited 453 M weights of a 30 B-parameter model, enabling it to process up to 1 M tokens without any gradient updates, matching a sibling trained… (8 sources, 0 tensions)
 - [[speculative-decoding]] — Speculative decoding techniques now include a multi-layer latent-conditioned drafter that runs in parallel with verification, eliminating drafting latency and… (5 sources, 0 tensions)
 - [[speech-and-audio]] — Latent MixIT learns source-specific semantic embeddings from unlabeled mixtures, enabling prompt-free, semantically grounded audio separation and zero-shot aud… (4 sources, 0 tensions)
@@ -41,6 +41,7 @@
 - [[retrieval]] — Retrieval-augmented generation (RAG) combines a parametric seq2seq generator with a non-parametric dense index of Wikipedia, allowing the model to look up fact… (1 sources, 0 tensions)
 - [[robot-policies]] — Frontier multimodal models exhibit extraordinary generalization in generating robot actions from observations and instructions, enabling a new paradigm in whic… (1 sources, 0 tensions)
 - [[robotic-manipulation]] — Robotic manipulation has benefited from vision-language-action (VLA) models that learn from extensive demonstrations. (1 sources, 0 tensions)
+- [[rollouts]] — Rollouts refer to the iterative process of repeatedly sampling and evaluating candidate solutions in a visual search task. (1 sources, 0 tensions)
 - [[scattered-images]] — Generating coherent and explorable 3D worlds from scattered images with little or no visual overlap is a fundamental and long-standing challenge in computer vi… (1 sources, 0 tensions)
 - [[self-reflection]] — Self-reflection in language models refers to the ability to introspect on their own outputs, deciding when to retrieve external knowledge and critiquing genera… (1 sources, 0 tensions)
 - [[shared-weights]] — Looped transformers reuse a single block of shared weights across the depth of the network, enabling a compact model that can be run for multiple “loops” to pr… (1 sources, 0 tensions)
@@ -151,6 +152,7 @@
 - [[latentrl-qas-transfer-via-latent-reinforcement-learning-for-quan]] — Reinforcement learning (RL) emerges as a prominent approach to quantum architecture search (QAS), the automated design of quantum circuits.
 - [[lazy-agents-answer-against-their-own-beliefs-reinforcement-learn]] — AI agents working on long tasks often commit to an answer before they have enough evidence, a behavior called laziness.
 - [[leap-lean-as-policy-for-verifiable-robot-control]] — A manipulation task such as picking up a mug admits many valid actions: the mug can be grasped by its handle or its rim and lifted along countless paths.
+- [[learning-to-persist-in-visual-search]] — Persistent Exploration trains vision-language models to keep searching after failures, boosting hard visual search accuracy from 50% to 66%.
 - [[learning-video-foresight-reasoning-from-unlabeled-videos-via-on]] — Video foresight reasoning requires vision-language models to anticipate future events or next actions from currently observed videos.
 - [[leto-utility-centric-agent-memory]] — Large language model (LLM) agents rely on external memory to retain and reuse information across interactions.
 - [[lets-build-gpt-from-scratch-in-code-spelled-out]] — We build a Generatively Pretrained Transformer (GPT), following the paper "Attention is All You Need" and OpenAI's GPT-2 / GPT-3. We talk about connections to…
@@ -205,6 +207,7 @@
 - [[prep-predictive-polymorphic-memory-for-long-form-egocentric-vide]] — Long-form memory is crucial for egocentric video understanding and its applications in augmented reality and robotics, since questions often hinge on what happ…
 - [[privacy-aware-adaptive-client-selection-for-federated-retrieval]] — PACS-FedRAG selects a subset of clients for federated retrieval, cutting query recipients by 70% but achieving modest evidence overlap (0.372) and answer accur…
 - [[proxygenbench-benchmarking-proxy-guided-video-generation]] — Recent video generators produce realistic videos, yet controlling how scenes unfold remains challenging.
+- [[puns-lost-in-translation-a-location-based-measure-and-benchmark]] — The paper presents a new English‑French pun dataset and a location‑based metric that better captures whether translations preserve the pun, aligning with human…
 - [[pyrua-dex-learning-programmatic-policies-for-dexterous-bimanual]] — Learning for dexterous manipulation is limited by the scarcity of high-quality demonstrations: retargeting from human video is imprecise, teleoperation gives n…
 - [[qpat-a-universal-quantum-machine-learning-framework-for-quantum]] — Deep learning models often struggle with sharp local optima and overfitting in limited-data regimes, and exhibit limited capacity for capturing high-order, com…
 - [[quantum-community-detection-for-data-analysis]] — Community detection offers an alternative to conventional methods for data analysis tasks such as feature selection and clustering, and detecting communities w…
@@ -259,6 +262,7 @@
 - [[supernav-15-structured-spatial-memory-for-agentic-navigation-sys]] — This paper addresses the challenge of scene-level memory design for efficient navigation across sessions and successive object goals.
 - [[telechat-to-xing4-advancing-frontier-agentic-models-on-domestic]] — We present Xing 4, a series of large language models that extends the TeleChat lineage through coordinated advances in model architecture and training infrastr…
 - [[ternix-learning-and-deploying-ternary-language-models-with-share]] — Ternix-9B is a ternary language model that matches 76.9% of its BF16 teacher’s performance while fitting in a 2.53 GB weight file and running at 32.19–51.85 to…
+- [[the-role-of-recurrent-memory-in-event-based-vision]] — The paper extends recurrent event‑camera detectors by using a 60× longer backpropagation horizon and decoupled temporal modules, achieving state‑of‑the‑art det…
 - [[theory-informed-quantum-error-mitigation-for-shor-order-finding]] — Quantum noise distorts the distribution of circuit measurement outcomes, often leaving enough information to infer the algorithm's correct result.
 - [[thinkmorph-ssl-scaling-interleaved-multimodal-reasoning-with-pre]] — People reason with pictures as well as words.
 - [[tima-test-time-internalization-for-agentic-memory]] — Agentic memory is critical for accumulating and reusing experience in LLM agents across long interaction horizons and related tasks.

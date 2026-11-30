@@ -1,15 +1,15 @@
 ---
 concept: "Reinforcement learning"
 aliases: ["reinforcement learning","rl"]
-summary: "However, RL’s limited reward signals can hinder learning from sparse demonstrations, as shown by a robot that rarely succeeds after a single human demonstratio…"
-sources: ["[[g-skill-graph-grounded-skill-evolution-for-agentic-reinforcement]]","[[effects-of-structural-reward-shaping-on-biophysical-properties-i]]","[[latentrl-qas-transfer-via-latent-reinforcement-learning-for-quan]]","[[cot-proxy-cross-format-transfer-for-distilling-long-horizon-poli]]","[[maco-rl-scaling-agent-capabilities-with-mixed-task-reinforcement]]","[[agent-learning-from-single-feedback-deployment-experience]]","[[lazy-agents-answer-against-their-own-beliefs-reinforcement-learn]]","[[bathys-advancing-deep-search-agents]]","[[wiser-rl-a-wake-sleep-learning-mechanism-for-robot-reinforcement]]","[[memrsi-learning-self-improving-memory-agents-via-recursive-polic]]","[[what-makes-good-data-for-training-coding-agents-a-systematic-stu]]","[[multimodal-generative-quantum-circuit-optimization-with-verifier]]","[[pocketrl-training-a-7b-language-model-with-reinforcement-learnin]]"]
+summary: "In quantum circuit design, RL replaces costly two-qubit and non-Clifford $T$ gates with equivalent, lower-overhead circuits, reducing error rates."
+sources: ["[[g-skill-graph-grounded-skill-evolution-for-agentic-reinforcement]]","[[effects-of-structural-reward-shaping-on-biophysical-properties-i]]","[[latentrl-qas-transfer-via-latent-reinforcement-learning-for-quan]]","[[cot-proxy-cross-format-transfer-for-distilling-long-horizon-poli]]","[[maco-rl-scaling-agent-capabilities-with-mixed-task-reinforcement]]","[[agent-learning-from-single-feedback-deployment-experience]]","[[lazy-agents-answer-against-their-own-beliefs-reinforcement-learn]]","[[bathys-advancing-deep-search-agents]]","[[wiser-rl-a-wake-sleep-learning-mechanism-for-robot-reinforcement]]","[[memrsi-learning-self-improving-memory-agents-via-recursive-polic]]","[[what-makes-good-data-for-training-coding-agents-a-systematic-stu]]","[[multimodal-generative-quantum-circuit-optimization-with-verifier]]","[[pocketrl-training-a-7b-language-model-with-reinforcement-learnin]]","[[learning-to-persist-in-visual-search]]"]
 updated: "2026-11-30"
 contradictions: 0
 ---
 # Reinforcement learning
 
 ## Synthesis
-However, RL’s limited reward signals can hinder learning from sparse demonstrations, as shown by a robot that rarely succeeds after a single human demonstration [[wiser-rl-a-wake-sleep-learning-mechanism-for-robot-reinforcement]]. In quantum circuit optimization, RL replaces circuits with equivalent ones using fewer costly two-qubit and non-Clifford $T$ gates, reducing error and overhead [[multimodal-generative-quantum-circuit-optimization-with-verifier]]. A recent study demonstrates that RL can be scaled efficiently: PocketRL trains a 7B language model on a single RTX 5090 in under 8 hours for $4.71 by compressing gradients with ActGRA and using 16-bit weights, cutting memory use by 84% and retaining 45% of gradients at rank 128 versus 7% for random projection [[pocketrl-training-a-7b-language-model-with-reinforcement-learnin]]
+In quantum circuit design, RL replaces costly two-qubit and non-Clifford $T$ gates with equivalent, lower-overhead circuits, reducing error rates [[multimodal-generative-quantum-circuit-optimization-with-verifier]]. Scaling RL to large models is now feasible: PocketRL trains a 7B language model on a single RTX 5090 in under eight hours, compressing gradients with ActGRA and 16-bit weights to cut memory by 84% while preserving 45% of gradients at rank 128 versus 7% for random projection [[pocketrl-training-a-7b-language-model-with-reinforcement-learnin]]. In visual search, Persistent Exploration trains vision-language models to continue searching after failures, raising hard VisualProbe accuracy from 50 % to 66 % and improving recovery rates [[learning-to-persist-in-visual-search]].
 
 ## Sources
 - [[g-skill-graph-grounded-skill-evolution-for-agentic-reinforcement]] — Equipping large language model agents with reusable skills improves exploration and generalization in agentic reinforcement learning.
@@ -25,6 +25,7 @@ However, RL’s limited reward signals can hinder learning from sparse demonstra
 - [[what-makes-good-data-for-training-coding-agents-a-systematic-stu]] — We find that unsolved often means mislabelled: 74% of the tasks that a 9B base model never solves have a test that rejects correct fixes (a…
 - [[multimodal-generative-quantum-circuit-optimization-with-verifier]] — A size curriculum further extends training from short (20--100-gate) circuits up to 300 gates on 5--20 qubits.
 - [[pocketrl-training-a-7b-language-model-with-reinforcement-learnin]] — Memory use reduced by 84% for 7B model
+- [[learning-to-persist-in-visual-search]] — Accuracy on hard VisualProbe tasks rises from 50.0% to 66.0%
 
 ## Tensions
 - None noted yet.
@@ -36,3 +37,4 @@ However, RL’s limited reward signals can hinder learning from sparse demonstra
 - [[rag]]
 - [[long-context]]
 - [[memory]]
+- [[rollouts]]

@@ -63,23 +63,22 @@ Each run is one pipeline of named sub-agents (`src/lib/watch/daemon.ts`):
 Here is an excerpt from a real run, copied from `traces/autonomous-run.jsonl`:
 
 ```text
-15:50:44 system   run_start   Run started (cli)
-15:50:44 planner  decision    Topic "language"
-15:50:44 scout    tool_result 58 candidates
-15:50:45 sentry   step        58 clean, 0 quarantined
-15:50:45 curator  decision    KEEP "Iris Content Guard: Conversation Review at Scale": match 51%, novelty 0.706
-15:50:45 curator  decision    drop "A Note on Language": novelty 0.398 < harness minNovelty 0.5
-15:50:46 scribe   decision    Filed [[iris-content-guard-conversation-review-at-scale]]
-15:50:47 scribe   decision    Filed [[monitoring-activations-for-real-time-detection-of-cyber-misuse]]
-15:50:48 scribe   decision    LLM unavailable: extractive summary
-15:50:49 scribe   decision    Filed [[formalizing-a-syntax-directed-graph-rewriting-language-in-rocq]]
-15:50:50 librarian decision    Updated 2 concept pages: pruning, fine-tuning
-15:50:50 librarian step        Lint: 19 orphans, 1 broken links, 0 tensions, 0 stale, 3 missing concepts
-15:50:50 briefer  decision    Added 3 papers to notebook 'Daily Curiosity'
-15:50:52 system   run_end     Run completed: filed 3, skipped 9, blocked 0
+16:36:13 system   run_start   Run started (cli)
+16:36:13 planner  decision    Topic "language"
+16:36:14 scout    tool_result 58 candidates
+16:36:14 sentry   step        58 clean, 0 quarantined
+16:36:14 curator  decision    KEEP "Learning to Persist in Visual Search": match 40%, novelty 0.64
+16:36:14 curator  decision    drop "A Note on Language": novelty 0.3 < harness minNovelty 0.5
+16:36:15 scribe   decision    Filed [[learning-to-persist-in-visual-search]]
+16:36:16 scribe   decision    Filed [[the-role-of-recurrent-memory-in-event-based-vision]]
+16:36:17 scribe   decision    Filed [[puns-lost-in-translation-a-location-based-measure-and-benchmark]]
+16:36:20 librarian decision    Updated 4 concept pages: reinforcement-learning, rollouts, memory, evaluation
+16:36:20 librarian step        Lint: 17 orphans, 1 broken links, 0 tensions, 0 stale, 3 missing concepts
+16:36:21 briefer  decision    Added 3 papers to notebook 'Daily Curiosity'
+16:36:22 system   run_end     Run completed: filed 3, skipped 9, blocked 0
 
-{"runId":"run_20261130155044_5229cb","status":"completed","filed":3,"skipped":9,
- "blocked":0,"llmCalls":6,"tokens":4265,"costUsd":0,"screened":58,"seconds":8,
+{"runId":"run_20261130163613_5faaf8","status":"completed","filed":3,"skipped":9,
+ "blocked":0,"llmCalls":9,"tokens":3652,"costUsd":0,"screened":58,"seconds":9,
  "estManualMinutes":116}
 ```
 
@@ -135,7 +134,7 @@ Four of the five turns produced audio in 601 to 1,351 ms. The p90 is one slow tu
 
 ### Connect
 
-KODA is an MCP server with 17 tools over Streamable HTTP and stdio, so Claude Code, Claude Desktop, Codex, Cursor, VS Code, ChatGPT, Hermes and OpenClaw can read your vault and wiki and make policy-gated writes. Each client is audited under its own name. Setup for each client is in [CONNECT.md](CONNECT.md) and in the Agent tab.
+KODA is an MCP server with 17 tools over Streamable HTTP and stdio, so Claude Code, Claude Desktop, Codex, Cursor, VS Code, ChatGPT, Hermes and OpenClaw can read your vault and wiki and make policy-gated writes. Each client is audited under its own name. Over HTTP without `KODA_MCP_TOKEN` the session is read-only (10 read tools); set the token to enable writes. stdio is a local process and keeps all 17 tools. Setup for each client is in [CONNECT.md](CONNECT.md) and in the Agent tab.
 
 ## Context engineering and memory
 

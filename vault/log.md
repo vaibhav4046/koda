@@ -1071,3 +1071,21 @@ Append-only. Newest at the bottom.
 ## [2026-11-30] lint | 22 findings
 - 18 orphans, 1 broken links, 0 tensions, 0 stale, 3 missing concepts
 
+## [2026-11-30] ingest | Learning to Persist in Visual Search
+- source [[learning-to-persist-in-visual-search]]
+- concepts: [[reinforcement-learning]], [[rollouts]]
+- tensions: 0
+
+## [2026-11-30] ingest | The Role of Recurrent Memory in Event-Based Vision
+- source [[the-role-of-recurrent-memory-in-event-based-vision]]
+- concepts: [[memory]]
+- tensions: 0
+
+## [2026-11-30] ingest | Puns Lost in Translation: A Location-Based Measure and Benchmark for English-French Pun Translation
+- source [[puns-lost-in-translation-a-location-based-measure-and-benchmark]]
+- concepts: [[evaluation]]
+- tensions: 0
+
+## [2026-11-30] lint | 21 findings
+- 17 orphans, 1 broken links, 0 tensions, 0 stale, 3 missing concepts
+

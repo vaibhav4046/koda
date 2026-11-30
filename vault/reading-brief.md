@@ -1,6 +1,6 @@
 # Friday reading brief — week of Mon 30 Nov
 
-Rebuilt Mon 30 Nov 16:12 by the briefer. It is rebuilt after every run and guaranteed once every Friday.
+Rebuilt Mon 30 Nov 16:36 by the briefer. It is rebuilt after every run and guaranteed once every Friday.
 
 ## Due this week
 - **Wed 2 Dec** Read for seminar: long-context failure modes (reading)
@@ -87,10 +87,15 @@ Rebuilt Mon 30 Nov 16:12 by the briefer. It is rebuilt after every run and guara
 - [[closed-form-weight-edits-for-long-context]] - The authors edit 453 M weights of a 30 B‑parameter model so it can handle up to 1 M tokens, matching a sibling trained on 262 k tokens, without any gradient updates.
 - [[auditing-and-adapting-knnguard-for-long-context-prompts]] - The paper identifies why kNNGuard fails on long prompts and proposes three training‑free fixes that restore performance, especially for content‑moderation tasks.
 
-### Mon 30 Nov 16:12 · manual run on "language"
+### Mon 30 Nov 16:12 · manual run
 - [[cogact2-pretraining-simple-vision-language-action-models-for-str]] - CogACT2 is a simple 2.4 B‑parameter vision‑language‑action model that, with extensive pretraining and the ImageAct supervision technique, outperforms many state‑of‑the‑art models on simulation benchmarks and three real‑robot manipulation tasks.
 - [[note-on-language]] - No substantive content provided to summarize.
 - [[a-proactive-longitudinal-clinical-agent-for-icu-monitoring]] - ICUGuardian, a multi‑agent LLM system with chronological memory, outperforms rule‑based and single‑agent baselines in ICU monitoring, achieving higher recall and fewer false alerts.
+
+### Mon 30 Nov 16:36 · cli run on "language"
+- [[learning-to-persist-in-visual-search]] - Persistent Exploration trains vision-language models to keep searching after failures, boosting hard visual search accuracy from 50% to 66%.
+- [[the-role-of-recurrent-memory-in-event-based-vision]] - The paper extends recurrent event‑camera detectors by using a 60× longer backpropagation horizon and decoupled temporal modules, achieving state‑of‑the‑art detection on Gen1 and 1Mpx datasets.
+- [[puns-lost-in-translation-a-location-based-measure-and-benchmark]] - The paper presents a new English‑French pun dataset and a location‑based metric that better captures whether translations preserve the pun, aligning with human judgments better than BLEU or LLM judges.
 
 ### Added by hand or import
 - [[reading-pack-lets-build-gpt-from-scratch-in-code-spelled-out-mx3f85f3]] - 5-minute reading pack for Let's build GPT: from scratch, in code, spelled out.
