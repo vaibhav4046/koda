@@ -14,15 +14,18 @@ interface Point {
   y: number;
 }
 
-const EDGE = 12;
+const EDGE = 16;
+/** Bottom corners stay above the control dock. */
+const DOCK_CLEARANCE = 132;
 
-/** Draggable, mirrored webcam picture-in-picture with a camera-off fallback tile. */
+/** Draggable, mirrored webcam picture-in-picture that snaps to the nearest corner, with a camera-off fallback tile. */
 export default function SelfView({ isEnabled }: SelfViewProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<Point | null>(null);
   const [hasVideo, setHasVideo] = useState(false);
   const [pos, setPos] = useState<Point | null>(null);
+  const [isDragging, setDragging] = useState(false);
 
   useEffect(() => {
     if (!isEnabled || !navigator.mediaDevices?.getUserMedia) {
@@ -55,6 +58,7 @@ export default function SelfView({ isEnabled }: SelfViewProps) {
     const rect = boxRef.current?.getBoundingClientRect();
     if (!rect) return;
     dragRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    setDragging(true);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
@@ -72,6 +76,15 @@ export default function SelfView({ isEnabled }: SelfViewProps) {
 
   const onPointerUp = () => {
     dragRef.current = null;
+    setDragging(false);
+    const rect = boxRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const right = window.innerWidth - rect.width - EDGE;
+    const bottom = Math.max(EDGE, window.innerHeight - rect.height - DOCK_CLEARANCE);
+    setPos({
+      x: rect.left + rect.width / 2 < window.innerWidth / 2 ? EDGE : right,
+      y: rect.top + rect.height / 2 < window.innerHeight / 2 ? EDGE : bottom,
+    });
   };
 
   return (
@@ -79,6 +92,7 @@ export default function SelfView({ isEnabled }: SelfViewProps) {
       ref={boxRef}
       className={styles.selfView}
       style={pos ? { left: pos.x, top: pos.y, right: "auto" } : undefined}
+      data-dragging={isDragging}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

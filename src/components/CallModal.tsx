@@ -6,10 +6,14 @@ import type { ChatAnswer } from "@/lib/types";
 import { AVATARS } from "@/lib/avatars";
 import { toSpeakable } from "@/lib/voice";
 import { errorMessage, getJson, postJson } from "./api";
+import { useKoda } from "./KodaContext";
 import AvatarPicker from "./avatars/AvatarPicker";
 import { useSavedAvatar } from "./avatars/useSavedAvatar";
 import CallCaptions from "./CallCaptions";
 import CallControls from "./CallControls";
+import CallFocusCards from "./CallFocusCards";
+import type { FocusCard } from "./CallFocusCards";
+import CallHeader from "./CallHeader";
 import Icon from "./Icon";
 import OwlAvatar from "./OwlAvatar";
 import { isLikelyEcho } from "./owlAudio";
@@ -23,19 +27,18 @@ interface CallModalProps {
   onClose: () => void;
 }
 
-const STATE_LABEL: Record<OwlState, string> = { listening: "Listening", thinking: "Thinking", speaking: "Speaking", idle: "Muted" };
-
-function formatElapsed(sec: number): string {
-  return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
-}
-
 export default function CallModal({ onClose }: CallModalProps) {
   const saved = useSavedAvatar();
+  const { callFocus } = useKoda(); // "talk it through": these papers ground the greeting and every answer
+  const focusSlugs = callFocus?.slugs.length ? callFocus.slugs : undefined;
+  const focusQuery = new URLSearchParams(Object.entries({ focus: focusSlugs?.join(",") ?? "", origin: callFocus?.origin ?? "" }).filter(([, v]) => v)).toString();
   const voice = useOwlVoice(saved.avatar);
   const [isPicking, setPicking] = useState(false);
   const [isMuted, setMuted] = useState(false);
   const [isCamOn, setCamOn] = useState(true);
   const [isTyping, setTyping] = useState(false);
+  const [hasCaptions, setCaptions] = useState(true);
+  const [focusCards, setFocusCards] = useState<FocusCard[]>([]);
   const [draft, setDraft] = useState("");
   const [isThinking, setThinking] = useState(false);
   const [userLine, setUserLine] = useState("");
@@ -59,7 +62,7 @@ export default function CallModal({ onClose }: CallModalProps) {
       setError(null);
       setThinking(true);
       try {
-        const res = await postJson<ChatAnswer>("/api/chat", { question, mode: "voice" });
+        const res = await postJson<ChatAnswer>("/api/chat", { question, mode: "voice", slugs: focusSlugs });
         if (id !== askId.current) return;
         setAnswer(res);
         if (!res.blocked) {
@@ -72,7 +75,7 @@ export default function CallModal({ onClose }: CallModalProps) {
         if (id === askId.current) setThinking(false);
       }
     },
-    [stop],
+    [stop, focusSlugs],
   );
 
   const shouldIgnore = useCallback((heard: string) => voice.isSpeaking && isLikelyEcho(heard, spokenRef.current), [voice.isSpeaking]);
@@ -98,29 +101,27 @@ export default function CallModal({ onClose }: CallModalProps) {
   useEffect(() => {
     if (!saved.isReady) return;
     const ctrl = new AbortController();
-    getJson<{ greeting: string }>("/api/call", ctrl.signal)
-      .then(({ greeting }) => {
+    getJson<{ greeting: string; focus?: FocusCard[] }>(focusQuery ? `/api/call?${focusQuery}` : "/api/call", ctrl.signal)
+      .then(({ greeting, focus }) => {
+        setFocusCards(focus ?? []);
         if (askId.current > 0) return; // the user already asked something
         queued.current = greeting;
         setQueuedAt(Date.now());
       })
       .catch(() => undefined); // no greeting is fine; the call still works
     return () => ctrl.abort();
-  }, [saved.isReady, saved.avatar]); // a newly chosen avatar introduces itself, unless the user already asked
+  }, [saved.isReady, saved.avatar, focusQuery]); // a newly chosen avatar introduces itself, unless the user already asked
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !isPicking && onClose();
-    window.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     dialogRef.current?.focus();
     const timer = window.setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => {
-      window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
       window.clearInterval(timer);
     };
-  }, [onClose, isPicking]);
+  }, []);
 
   const unlocked = useRef(false);
   const unlockOnce = () => {
@@ -141,6 +142,9 @@ export default function CallModal({ onClose }: CallModalProps) {
   const state: OwlState = voice.isSpeaking ? "speaking" : isThinking ? "thinking" : isIdle ? "idle" : "listening";
   const showInput = isTyping || !turns.isSupported;
   const heardLine = turns.isHearing ? turns.interim : userLine;
+  const who = AVATARS[saved.avatar];
+  const toggleMute = useCallback(() => setMuted((m) => !m), []);
+  const toggleCaptions = useCallback(() => setCaptions((c) => !c), []);
   const owlLine = voice.spoken || (answer && !answer.blocked && !voice.isSpeaking ? toSpeakable(answer.answer) : "");
 
   return (
@@ -153,51 +157,29 @@ export default function CallModal({ onClose }: CallModalProps) {
       tabIndex={-1}
       onPointerDown={unlockOnce}
     >
-      <header className={styles.header}>
-        <span className={styles.callName}>{AVATARS[saved.avatar].name.toUpperCase()}</span>
-        <button type="button" className="btn btn-ghost" onClick={() => { stop(); setPicking(true); }} aria-label="Change chief of staff">Change</button>
-        <span className={`${styles.statePill} ${styles[`pill_${state}`] ?? ""}`} aria-live="polite">
-          <span className={styles.stateDot} />
-          {turns.isSupported || state !== "idle" ? STATE_LABEL[state] : "Text mode"}
-        </span>
-        <span className={`mono ${styles.timer}`}>{formatElapsed(elapsed)}</span>
-      </header>
-
       <main className={styles.stage}>
         <OwlAvatar mouth={voice.mouth} state={state} avatar={saved.avatar} />
         {voice.needsTap && (
           <button type="button" className={`btn btn-primary ${styles.tapToStart}`} onClick={voice.unlock}>
-            Tap to hear KODA
+            Tap to hear {who.name}
           </button>
         )}
       </main>
 
-      {isPicking && (
-        <AvatarPicker variant="sheet" current={saved.avatar} closeLabel="Back to call"
-          onChosen={(id) => { saved.setAvatar(id); setPicking(false); }} onClose={() => setPicking(false)} />
-      )}
+      <CallHeader who={who} state={state} level={voice.mouth.open} isTextMode={!turns.isSupported} elapsed={elapsed} />
+      <CallFocusCards cards={focusCards} />
 
       <SelfView isEnabled={isCamOn} />
 
-      <CallCaptions
-        heardLine={heardLine}
-        owlLine={owlLine}
-        answer={answer}
-        isThinking={isThinking}
-        error={error ?? turns.error}
-        hint={showInput ? "Type a question below." : "Ask about anything in your library."}
-      />
+      <div className={styles.dock}>
+        {hasCaptions && (
+          <CallCaptions speakerName={who.name} heardLine={heardLine} owlLine={owlLine} answer={answer} isThinking={isThinking} error={error ?? turns.error}
+            hint={showInput ? "Type a question below." : focusCards.length ? "Ask about these papers." : "Ask about anything in your library."} />
+        )}
 
       {showInput && (
         <form className={styles.textForm} onSubmit={submitDraft}>
-          <input
-            className="input"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Ask KODA"
-            aria-label="Question"
-            autoFocus
-          />
+          <input className="input" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Ask ${who.name}`} aria-label="Question" autoFocus />
           <button type="submit" className="btn btn-primary" aria-label="Send question" disabled={!draft.trim()}>
             <Icon name="send" />
           </button>
@@ -208,12 +190,22 @@ export default function CallModal({ onClose }: CallModalProps) {
         isMuted={isMuted}
         isCamOn={isCamOn}
         isTyping={showInput}
+        hasCaptions={hasCaptions}
         canListen={turns.isSupported}
-        onToggleMute={() => setMuted((m) => !m)}
+        isEnabled={!isPicking}
+        onToggleMute={toggleMute}
         onToggleCam={() => setCamOn((c) => !c)}
+        onToggleCaptions={toggleCaptions}
         onToggleTyping={() => setTyping((t) => !t)}
+        onChangeAvatar={() => { stop(); setPicking(true); }}
         onEnd={onClose}
       />
+      </div>
+
+      {isPicking && (
+        <AvatarPicker variant="sheet" current={saved.avatar} closeLabel="Back to call"
+          onChosen={(id) => { saved.setAvatar(id); setPicking(false); }} onClose={() => setPicking(false)} />
+      )}
     </div>
   );
 }

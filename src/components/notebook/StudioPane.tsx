@@ -51,7 +51,7 @@ interface StudioPaneProps {
 }
 
 export default function StudioPane({ title, scope, sources, onOpenNote }: StudioPaneProps) {
-  const { setCallOpen, killed, toast } = useKoda();
+  const { openCall, killed, toast } = useKoda();
   const [pending, setPending] = useState<TileId | null>(null);
   const [outputs, setOutputs] = useState<Output[]>([]);
   const [openId, setOpenId] = useState<number | null>(null);
@@ -65,7 +65,7 @@ export default function StudioPane({ title, scope, sources, onOpenNote }: Studio
   };
 
   const run = async (tile: (typeof TILES)[number]) => {
-    if (tile.id === "call") return setCallOpen(true);
+    if (tile.id === "call") return openCall({ focusSlugs: scope.slice(0, 8), origin: "notebook" });
     if (tile.id === "mindmap") return save({ label: `Mind map · ${sources.length} sources`, isMap: true });
     setPending(tile.id);
     try {

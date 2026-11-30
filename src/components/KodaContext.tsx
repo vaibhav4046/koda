@@ -2,14 +2,35 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import type { CallOrigin } from "@/lib/greeting";
 import type { SystemStatus, TraceEvent } from "@/lib/types";
 import { errorMessage, getJson, postJson } from "./api";
 import { useMonitor } from "./useMonitor";
 import type { MonitorState } from "./useMonitor";
 import styles from "./Toasts.module.css";
 
-export type Tab = "today" | "explore" | "library" | "studio" | "agent";
+export type Tab = "home" | "notebooks" | "explore" | "library" | "agent" | "today" | "notebook";
+
+/** What the notebook workspace shows: a saved notebook (id) or an unsaved scope (compiled by KODA, or a scratch scope). */
+export interface OpenNotebook {
+  id?: string;
+  title: string;
+  emoji: string;
+  slugs: string[];
+  watchTopic?: string;
+}
 export type ToastTone = "info" | "danger";
+
+export type { CallOrigin };
+export interface OpenCallOptions {
+  focusSlugs?: string[];
+  origin?: CallOrigin;
+}
+/** The papers the open call is about (grounds every voice answer) and where it was opened from. */
+export interface CallFocus {
+  slugs: string[];
+  origin?: CallOrigin;
+}
 
 interface Toast {
   id: number;
@@ -30,9 +51,15 @@ interface KodaContextValue {
   setTab: (t: Tab) => void;
   studioSlugs: string[];
   openStudio: (slugs: string[]) => void;
+  notebook: OpenNotebook | null;
+  openNotebook: (nb: OpenNotebook) => void;
   toast: (text: string, tone?: ToastTone) => void;
   isCallOpen: boolean;
+  /** Plain call (no focus). Closing via setCallOpen(false) also clears any focus. */
   setCallOpen: (open: boolean) => void;
+  /** Opens the call about specific papers; the greeting and every answer use them. */
+  openCall: (opts?: OpenCallOptions) => void;
+  callFocus: CallFocus | null;
 }
 
 const KodaContext = createContext<KodaContextValue | null>(null);
@@ -50,19 +77,27 @@ export function KodaProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SystemStatus | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
   const [isKillPending, setKillPending] = useState(false);
-  const [tab, setTab] = useState<Tab>("today");
-  const [studioSlugs, setStudioSlugs] = useState<string[]>([]);
+  const [tab, setTab] = useState<Tab>("home");
+  const [notebook, setNotebook] = useState<OpenNotebook | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [isCallOpen, setCallOpen] = useState(false);
+  const [isCallOpen, setIsCallOpen] = useState(false);
+  const [callFocus, setCallFocus] = useState<CallFocus | null>(null);
   const toastId = useRef(0);
 
+  const statusInFlight = useRef(false);
+  // One status request at a time: when the server is slow, interval ticks must not pile up and starve the browser's connections.
   const refreshStatus = useCallback(() => {
+    if (statusInFlight.current) return;
+    statusInFlight.current = true;
     getJson<SystemStatus>("/api/status")
       .then((s) => {
         setStatus(s);
         setStatusError(null);
       })
-      .catch((e: unknown) => setStatusError(errorMessage(e)));
+      .catch((e: unknown) => setStatusError(errorMessage(e)))
+      .finally(() => {
+        statusInFlight.current = false;
+      });
   }, []);
 
   useEffect(() => {
@@ -91,6 +126,7 @@ export function KodaProvider({ children }: { children: ReactNode }) {
       try {
         await postJson<unknown>("/api/kill", {
           action: engage ? "engage" : "reset",
+          confirm: engage ? undefined : "RESUME",
           reason: engage ? "operator kill switch (UI)" : undefined,
         });
         setStatus((s) => (s ? { ...s, killed: engage } : s));
@@ -105,10 +141,27 @@ export function KodaProvider({ children }: { children: ReactNode }) {
     [refreshStatus, toast],
   );
 
-  const openStudio = useCallback((slugs: string[]) => {
-    setStudioSlugs(slugs);
-    setTab("studio");
+  const openNotebook = useCallback((nb: OpenNotebook) => {
+    setNotebook(nb);
+    setTab("notebook");
   }, []);
+
+  // "Open in Studio" / "Ask about this" from other views: a scratch notebook scoped to those notes.
+  const openStudio = useCallback(
+    (slugs: string[]) => openNotebook({ title: "Scratch notebook", emoji: "📝", slugs }),
+    [openNotebook],
+  );
+  const setCallOpen = useCallback((open: boolean) => {
+    setCallFocus(null);
+    setIsCallOpen(open);
+  }, []);
+  const openCall = useCallback((opts?: OpenCallOptions) => {
+    const slugs = opts?.focusSlugs ?? [];
+    setCallFocus(slugs.length || opts?.origin ? { slugs, origin: opts?.origin } : null);
+    setIsCallOpen(true);
+  }, []);
+
+  const studioSlugs = useMemo(() => notebook?.slugs ?? [], [notebook]);
 
   const value = useMemo<KodaContextValue>(
     () => ({
@@ -124,11 +177,15 @@ export function KodaProvider({ children }: { children: ReactNode }) {
       setTab,
       studioSlugs,
       openStudio,
+      notebook,
+      openNotebook,
       toast,
       isCallOpen,
       setCallOpen,
+      openCall,
+      callFocus,
     }),
-    [status, statusError, refreshStatus, isKillPending, setKill, events, monitorState, tab, studioSlugs, openStudio, toast, isCallOpen],
+    [status, statusError, refreshStatus, isKillPending, setKill, events, monitorState, tab, studioSlugs, openStudio, notebook, openNotebook, toast, isCallOpen, setCallOpen, openCall, callFocus],
   );
 
   return (
