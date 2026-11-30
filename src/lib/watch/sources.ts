@@ -1,16 +1,18 @@
-/** Live paper sources (Hugging Face Daily Papers, arXiv, OpenAlex) with cache + offline snapshot. */
+/** Live paper sources (Hugging Face Daily Papers, arXiv, OpenAlex, optional Keenable) with cache + offline snapshot. */
 import type { Paper } from "@/lib/types";
 import { fetchWithRetry, type RetryInfo } from "./http";
+import { dedupeKey } from "./candidates";
+import { KEENABLE_BASE, fetchKeenableMarkdown, searchKeenable } from "./keenable";
 import snapshotFile from "./snapshot.json";
 export type SourceName = "huggingface" | "arxiv" | "openalex";
-export type SourceHealth = "live" | "cached" | "failed" | "snapshot";
+export type SourceHealth = "live" | "cached" | "failed" | "snapshot" | "off";
 
 export interface FetchCandidatesOptions {
   topic?: string;
   signal?: AbortSignal;
   onRetry?: (info: RetryInfo) => void;
   /** Override endpoints (trap tests). When set, the cache is bypassed. */
-  baseUrls?: Partial<Record<SourceName, string>>;
+  baseUrls?: Partial<Record<SourceName | "keenable", string>>;
   limit?: number;
 }
 
@@ -57,8 +59,7 @@ async function arxivThrottle(signal?: AbortSignal): Promise<void> {
 }
 
 const ENTITIES: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&apos;": "'", "&amp;": "&" };
-const decode = (s: string): string =>
-  s.replace(/&(?:lt|gt|quot|#39|apos|amp);/g, (e) => ENTITIES[e]).replace(/\s+/g, " ").trim();
+const decode = (s: string): string => s.replace(/&(?:lt|gt|quot|#39|apos|amp);/g, (e) => ENTITIES[e]).replace(/\s+/g, " ").trim();
 
 interface HfItem {
   thumbnail?: string;
@@ -170,9 +171,6 @@ function buildUrls(topic: string | undefined, limit: number, bases: Record<Sourc
 
 const PARSERS: Record<SourceName, (body: string) => Paper[]> = { huggingface: parseHf, arxiv: parseArxiv, openalex: parseOpenAlex };
 const SOURCES: SourceName[] = ["huggingface", "arxiv", "openalex"];
-function dedupeKey(p: Paper): string {
-  return p.arxivId ?? p.doi ?? p.title.toLowerCase().replace(/[^a-z0-9]/g, "");
-}
 
 export function loadSnapshot(): Paper[] {
   const file = snapshotFile as { papers: Paper[] };
@@ -183,18 +181,22 @@ export async function fetchCandidates(
   opts: FetchCandidatesOptions = {},
 ): Promise<{ papers: Paper[]; health: Record<string, SourceHealth> }> {
   const urls = buildUrls(opts.topic, opts.limit ?? 20, { ...DEFAULT_URLS, ...opts.baseUrls });
+  const keenable = searchKeenable(CATEGORY_TERMS[opts.topic ?? "cs.AI"] ?? opts.topic ?? "artificial intelligence", // hermetic: trap tests pass baseUrls without keenable
+    { limit: opts.limit ?? 20, signal: opts.signal, onRetry: opts.onRetry, baseUrl: opts.baseUrls ? opts.baseUrls.keenable : KEENABLE_BASE });
   const settled = await Promise.allSettled(
     SOURCES.map(async (name) => {
       const { body, cached } = await getText(urls[name], opts, name === "arxiv");
       return { papers: PARSERS[name](body), cached };
     }),
   );
+  const web = await keenable;
   opts.signal?.throwIfAborted();
-  const health: Record<string, SourceHealth> = {};
+  const health: Record<string, SourceHealth> = { keenable: web.health };
+  settled.push({ status: "fulfilled", value: { papers: web.papers, cached: web.health === "cached" } });
   const seen = new Set<string>();
   const papers: Paper[] = [];
   settled.forEach((r, i) => {
-    health[SOURCES[i]] = r.status === "fulfilled" ? (r.value.cached ? "cached" : "live") : "failed";
+    if (SOURCES[i]) health[SOURCES[i]] = r.status === "fulfilled" ? (r.value.cached ? "cached" : "live") : "failed";
     if (r.status !== "fulfilled") return;
     for (const p of r.value.papers) {
       const key = dedupeKey(p);
@@ -211,9 +213,7 @@ export async function fetchPaperMarkdown(arxivId: string, signal?: AbortSignal):
   if (!/^\d{4}\.\d{4,5}$/.test(arxivId)) return null;
   try {
     const res = await fetchWithRetry(`https://huggingface.co/papers/${arxivId}.md`, { signal, retries: 1 });
-    if (!res.headers.get("content-type")?.includes("markdown")) return null;
-    return (await res.text()).slice(0, MARKDOWN_MAX_CHARS);
-  } catch {
-    return null;
-  }
+    if (res.headers.get("content-type")?.includes("markdown")) return (await res.text()).slice(0, MARKDOWN_MAX_CHARS);
+  } catch { /* fall through to Keenable, a no-op without KEENABLE_API_KEY */ }
+  return fetchKeenableMarkdown(`https://arxiv.org/abs/${arxivId}`, signal);
 }

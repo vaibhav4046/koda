@@ -15,6 +15,9 @@ export interface FetchOptions {
   timeoutMs?: number;
   retries?: number;
   headers?: Record<string, string>;
+  /** POST JSON APIs (Keenable). Defaults to GET with no body. */
+  method?: "GET" | "POST";
+  body?: string;
   onRetry?: (info: RetryInfo) => void;
 }
 
@@ -40,7 +43,7 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 export async function fetchWithRetry(url: string, opts: FetchOptions = {}): Promise<Response> {
-  const { signal, timeoutMs = 10_000, retries = 2, headers, onRetry } = opts;
+  const { signal, timeoutMs = 10_000, retries = 2, headers, onRetry, method = "GET", body } = opts;
   let lastError: unknown;
   for (let attempt = 0; attempt <= retries; attempt++) {
     if (signal?.aborted) throw signal.reason ?? new Error("aborted");
@@ -50,6 +53,8 @@ export async function fetchWithRetry(url: string, opts: FetchOptions = {}): Prom
     let status: number | undefined;
     try {
       const res = await fetch(url, {
+        method,
+        body,
         signal: attemptSignal,
         headers: { "User-Agent": USER_AGENT, ...headers },
       });
