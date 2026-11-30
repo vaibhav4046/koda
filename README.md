@@ -123,14 +123,15 @@ KODA keeps a compiled wiki on top of the vault, following Andrej Karpathy's "LLM
 - **Streaming voice.** The reply is spoken clause by clause while the model is still writing. Speech-to-text uses Groq Whisper, primed with your vault's terms. You can talk over the avatar to stop it.
 - **Grounded.** Replies come from your vault. If the vault has nothing, the avatar says "My notes don't cover that yet" instead of guessing.
 
-Measured latency from `traces/voice-latency.json` (5 typed turns, timed from pressing send):
+Measured latency from `traces/voice-latency.json` over 10 spoken turns through the real STT → streamed model → TTS pipeline (`node media/measure_voice.cjs`). A recorded WAV stands in for the microphone; no transcript is stored in the trace.
 
 | | p50 | p90 |
 | --- | --- | --- |
-| First model token | 743 ms | 7,440 ms |
-| First audio | 1,141 ms | 8,933 ms |
+| Speech recognised | 419 ms | 619 ms |
+| First model token | 160 ms | 224 ms |
+| First TTS audio | 46 ms | 302 ms |
 
-Four of the five turns produced audio in 601 to 1,351 ms. The p90 is one slow turn of 8.9 s. Spoken turns have not been measured yet.
+The first turn includes a cold vocabulary index and provider handshake (1,984 / 1,113 / 953 ms); later turns settle in the table above. Browser `speechSynthesis` fallback timing is not measured.
 
 ### Connect
 
@@ -145,7 +146,7 @@ An answer reads a fixed budget of context, however large the library gets. The f
 3. **Dedup and budget.** Near-duplicate sentences are dropped and the rest is packed by salience under a hard token ceiling (default 2,500).
 4. **Recoverability check.** KODA measures how many key entities, numbers and ids survived packing. Below 0.85 it relaxes compression and retries once.
 
-`npm run bench` runs the real funnel over a synthetic corpus of 10,000 documents and 120,000 chunks (`traces/context-bench.json`). Stage 1 keeps 47 documents and 12 chunks are packed. The ceiling held at budgets of 1,000, 2,500 and 4,000 tokens (largest packs 999, 2,498 and 3,453), with mean recoverability 1.0.
+`npm run bench` runs the real funnel over a synthetic corpus of 25,000 documents and 300,000 chunks (~68.7M input tokens, `traces/context-bench.json`; override the size with `KODA_BENCH_DOCS`). Stage 1 keeps 117 documents and 11 chunks are packed. The ceiling held at budgets of 1,000, 2,500 and 4,000 tokens (largest packs 998, 2,496 and 3,428), with mean recoverability 1.0. On the warm index the 2,500-token budget measured p50 36.3 ms and p95 48 ms; the one-time cold index build was 2,036 ms.
 
 | Technique | File | Measured effect |
 | --- | --- | --- |
@@ -167,7 +168,7 @@ The harness idea is adapted from HyperHarness (Tan et al., arXiv:2611.29062). KO
 | --- | --- |
 | Questions | 10 answerable + 6 off-vault |
 | Recall@k | 1.00 |
-| Citation precision | 0.60 |
+| Citation precision | 0.75 |
 | Key-fact coverage | 0.80 |
 | Faithfulness | 1.00 |
 | Abstention accuracy | 6 / 6 |
@@ -200,13 +201,13 @@ KODA is local-first: one person, one process, files on disk. Per-user instances 
 
 ## Limits, said plainly
 
-- The context benchmark uses 10,000 synthetic documents on one laptop. It shows the shape of the cost, not a production load test.
-- Sandbox citation precision is 0.60: extractive answers often cite one extra chunk. Live answers score higher but depend on Groq's free-tier limits.
-- The abstain threshold (BM25 3.5) was tuned on the seeded vault and may need retuning as a vault grows.
-- Taste topics are learned from text and can pick up noisy words; a sweep can then file an off-target paper.
-- Voice latency is measured on 5 typed turns only.
-- Feed weights are hand-set. The learned ranker stays off until you have given enough feedback.
-- Google Drive sync and a desktop shell were cut for time. The web app installs as a PWA.
+- The context benchmark uses 25,000 synthetic documents on one laptop, not a multi-tenant production load test. Real-vault latency is shown in the answer telemetry on each reply.
+- Sandbox citation precision is 0.75, up from 0.60 after filtering extractive chunks with no query overlap. It still cites one extra chunk on some questions; live answers depend on Groq's free-tier limits.
+- The abstain threshold is now adaptive: it is derived from the runner-up BM25 score and clamped to 2.5–3.5, so it does not drift with raw score scale as the vault grows. All 6 off-vault golden questions still abstain.
+- Taste topics are filtered against a stop list, but they are still learned from text; a noisy tag can occasionally cause one off-target filing. Every keep and drop is in the trace.
+- Voice latency is measured over 10 spoken turns through the real STT → streamed model → TTS pipeline, using recorded audio as a microphone stand-in. It is not a human-mic study, and browser speech fallback timing is unmeasured.
+- Open and skip are now stored as typed feedback events, so the learned ranker trains on more than likes and dislikes. At 24 real events the held-out gate kept the hand-set weights (NDCG@5 0.803 vs 0.775) — it will only switch when it actually wins.
+- Google Drive sync and a packaged desktop binary were cut for time. The web app installs as a PWA; a Drive-folder import and an optional Electron shell entrypoint are provided as stubs (see `CONNECT.md`).
 
 ## Credits
 
