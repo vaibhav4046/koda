@@ -28,7 +28,9 @@ const sigmoid = (z: number): number => 1 / (1 + Math.exp(-z));
 const asPaper = (r: RatedItem): Paper => ({ ...r, authors: [], url: "", source: "arxiv" });
 
 /** profile.rated only stores like (1) / dislike (0); richer typed events can be passed directly. */
-export const eventsFromProfile = (p: Profile): FeedbackEvent[] => p.rated.map((item) => ({ item, signal: item.label ? "like" : "dislike" }));
+export const eventsFromProfile = (p: Profile): FeedbackEvent[] => p.rated.map((item) => ({
+  item, signal: item.signal === "authored" ? "like" : (item.signal ?? (item.label ? "like" : "dislike")), position: item.position,
+}));
 
 /** Feature vector per event, using a profile built only from events strictly before it. */
 export function buildExamples(events: FeedbackEvent[], notes: VaultNote[]): Example[] {

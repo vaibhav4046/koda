@@ -11,7 +11,12 @@ export type Signal = "like" | "open" | "authored" | "skip" | "dislike";
 
 export const SIGNAL_WEIGHT: Record<Signal, number> = { like: 1.0, open: 0.2, authored: 1.2, skip: -0.15, dislike: -0.6 };
 
-export interface RatedItem { id: string; label: 0 | 1; at: string; title: string; tags: string[]; abstract: string; publishedAt: string; upvotes: number }
+export interface RatedItem {
+  id: string; label: 0 | 1; at: string; title: string; tags: string[]; abstract: string; publishedAt: string; upvotes: number;
+  /** Typed feedback, so the learned ranker can train on opens and skips too, not just likes/dislikes. */
+  signal?: "like" | "cite" | "open" | "skip" | "dislike" | "authored";
+  position?: number;
+}
 
 export interface Profile {
   version: 2;
@@ -79,9 +84,10 @@ export function applySignal(profile: Profile, paper: Pick<Paper, "id" | "title" 
     const topic = paper.tags[0];
     if (topic) next.suppressed = [...profile.suppressed.filter((s) => s.topic !== topic), { topic, at: new Date().toISOString() }];
   }
-  if (signal === "like" || signal === "dislike") {
+  {
     const item: RatedItem = {
-      id: paper.id, label: signal === "like" ? 1 : 0, at: new Date().toISOString(), title: paper.title,
+      id: paper.id, label: signal === "like" || signal === "authored" || signal === "open" ? 1 : 0,
+      at: new Date().toISOString(), title: paper.title, signal, position,
       tags: paper.tags, abstract: paper.abstract.slice(0, 600), publishedAt: paper.publishedAt, upvotes: paper.upvotes,
     };
     next.rated = [...profile.rated.filter((r) => r.id !== paper.id), item].slice(-MAX_RATED);
@@ -95,9 +101,16 @@ export function effectiveTaste(profile: Profile, notes: VaultNote[]): SparseVec 
   return termVector(notes.map((n) => `${n.tags.join(" ")} ${n.tags.join(" ")} ${n.title}`).join(" "));
 }
 
+// Generic words survive tokenization but make bad sweep topics ("across", "based", "models").
+const TOPIC_STOP = new Set(
+  "across based models tokens papers paper study studies using towards approach approaches results methods model data systems system research analysis tasks task work new novel existing proposed recent also latter former".split(" "),
+);
+const isTopic = (term: string, weight: number): boolean =>
+  weight >= 0.01 && term.length >= 3 && !TOPIC_STOP.has(term) && !/^\d+$/.test(term);
+
 export function tasteTopics(profile: Profile, notes: VaultNote[], k = 8): TasteTopic[] {
   return Object.entries(effectiveTaste(profile, notes))
-    .filter(([, w]) => w > 0)
+    .filter(([term, w]) => isTopic(term, w))
     .sort((a, b) => b[1] - a[1])
     .slice(0, k)
     .map(([topic, weight]) => ({ topic, weight: Number(weight.toFixed(3)) }));

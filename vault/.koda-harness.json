@@ -1,25 +1,24 @@
 {
-  "version": 70,
-  "builtAt": "2026-11-30T16:36:13.440Z",
+  "version": 77,
+  "builtAt": "2026-11-30T16:52:49.629Z",
   "route": {
     "deepTopics": [
       "language",
       "ternix",
-      "9b",
       "cpu",
-      "across",
+      "planning",
+      "world",
       "reasoning",
-      "models",
       "multimodal"
     ],
     "depthByTopic": {
       "language": "deep",
       "ternix": "deep",
-      "9b": "deep",
       "cpu": "deep",
-      "across": "deep",
+      "planning": "deep",
+      "world": "deep",
+      "human": "shallow",
       "reasoning": "deep",
-      "models": "deep",
       "multimodal": "deep"
     },
     "alwaysGraphExpand": true
@@ -28,10 +27,10 @@
     "mustMatchAny": [
       "language",
       "ternix",
-      "9b",
       "cpu",
-      "across",
-      "reasoning"
+      "planning",
+      "world",
+      "human"
     ],
     "blockTopics": [
       "ethics and social impacts of ai"
@@ -46,14 +45,14 @@
   ],
   "evidence": {
     "likes": 4,
-    "skips": 27,
+    "skips": 36,
     "dislikes": 1,
     "authored": 1
   },
   "heldOut": {
-    "items": 1,
-    "oldScore": null,
-    "newScore": null,
-    "gate": "insufficient-data"
+    "items": 5,
+    "oldScore": 0.6934,
+    "newScore": 0.6934,
+    "gate": "kept-old"
   }
 }
