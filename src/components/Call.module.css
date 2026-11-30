@@ -1,0 +1,511 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--forest);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  justify-items: center;
+  padding: 16px var(--gutter) calc(20px + env(safe-area-inset-bottom));
+  overflow: hidden;
+  outline: none;
+  animation: rise 260ms var(--ease);
+}
+
+.overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 45% at 50% 40%, var(--glow-soft), transparent 70%);
+  pointer-events: none;
+}
+
+.header {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+}
+
+.callName {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+.statePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--glass);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stateDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.pill_listening .stateDot {
+  background: var(--glow);
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+.pill_speaking .stateDot {
+  background: var(--accent);
+}
+
+.pill_thinking .stateDot {
+  background: var(--glow);
+  animation: breathe 0.7s ease-in-out infinite;
+}
+
+.timer {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+}
+
+/* ---------- owl ---------- */
+
+.owlWrap {
+  position: relative;
+  width: min(72vw, 46vh, 400px);
+  aspect-ratio: 400 / 420;
+  display: grid;
+  place-items: center;
+}
+
+.owl {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ring,
+.ringOuter {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  border-radius: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+  transition: transform 90ms linear, opacity 300ms var(--ease);
+}
+
+.ring {
+  width: 86%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--accent-soft) 0%, var(--glow-soft) 45%, transparent 70%);
+}
+
+.ringOuter {
+  width: 104%;
+  aspect-ratio: 1;
+  border: 1px solid var(--glass-line);
+  opacity: 0.6;
+}
+
+.owlWrap[data-state="listening"] .ringOuter {
+  animation: pulse 3.2s ease-in-out infinite;
+}
+
+.owlWrap[data-state="thinking"] .ringOuter {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--leaf) 35%, transparent);
+  animation: orbit 6s linear infinite;
+}
+
+.owlWrap[data-state="speaking"] .ringOuter {
+  border-color: color-mix(in srgb, var(--leaf) 45%, transparent);
+  opacity: 1;
+}
+
+.owlWrap[data-state="idle"] .ring {
+  opacity: 0.45;
+}
+
+.head {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: headDrift 9s ease-in-out infinite;
+}
+
+.lid {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  transition: transform 70ms linear;
+}
+
+.jaw {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  transition: transform 60ms linear;
+}
+
+/* ---------- self view ---------- */
+
+.selfView {
+  position: fixed;
+  top: 68px;
+  right: var(--gutter);
+  z-index: 2;
+  width: 160px;
+  height: 120px;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--shadow-pop);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.selfView:active {
+  cursor: grabbing;
+}
+
+.selfVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+}
+
+.selfOff {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+/* ---------- captions + input ---------- */
+
+.captions {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  max-height: 26vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 8px 0 14px;
+}
+
+.userLine {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.owlLine {
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.5;
+  max-width: 62ch;
+}
+
+.blocked {
+  padding: 8px 14px;
+  border-radius: var(--radius-m);
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent);
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  font-size: 14px;
+}
+
+.cites {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.cites :global(.chip) {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: help;
+}
+
+.hint {
+  color: var(--faint);
+  font-size: 13px;
+}
+
+.textForm {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* ---------- controls ---------- */
+
+.controls {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--hairline);
+  backdrop-filter: blur(12px);
+}
+
+.ctl {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline-strong);
+  background: var(--raised);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.ctl:hover:not(:disabled) {
+  background: var(--moss);
+  border-color: var(--leaf);
+}
+
+.ctl:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ctl[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.end {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--white);
+}
+
+.end:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 85%, var(--black));
+  border-color: color-mix(in srgb, var(--danger) 85%, var(--black));
+}
+
+@keyframes headDrift {
+  0%,
+  100% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  25% {
+    transform: rotate(1.5deg) translate(2px, -2px);
+  }
+  55% {
+    transform: rotate(-1deg) translate(-2px, 1px);
+  }
+  80% {
+    transform: rotate(-1.5deg) translate(1px, -1px);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.9;
+  }
+}
+
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 640px) {
+  .selfView {
+    top: 60px;
+    width: 96px;
+    height: 128px;
+  }
+
+  .owlWrap {
+    width: min(78vw, 40vh, 340px);
+  }
+
+  .owlLine {
+    font-size: 15px;
+  }
+
+  .controls {
+    gap: 10px;
+    padding: 8px 10px;
+  }
+
+  .ctl {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head,
+  .ringOuter,
+  .stateDot {
+    animation: none !important;
+  }
+}
+
+/* ---------- presence: breathing, listening nod, thinking lean-in, speaking rim light ---------- */
+
+.owl {
+  transform-origin: 50% 100%;
+  animation: breatheBody 4.6s ease-in-out infinite;
+  transition: transform 600ms var(--ease);
+  filter: drop-shadow(0 0 calc(var(--rim, 0) * 26px) color-mix(in srgb, var(--leaf) calc(var(--rim, 0) * 55%), transparent));
+}
+
+.pupil {
+  transition: transform 120ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.owlWrap[data-state="listening"] .head {
+  animation: listenNod 5.5s ease-in-out infinite;
+}
+
+.owlWrap[data-state="thinking"] .owl {
+  animation: breatheBody 2.4s ease-in-out infinite;
+  translate: 0 6px;
+  scale: 1.04;
+}
+
+.owlWrap[data-state="thinking"] .head {
+  animation: none;
+  transform: rotate(-4deg) translateY(4px);
+  transition: transform 500ms var(--ease);
+}
+
+.owlWrap[data-state="speaking"] .ring {
+  opacity: calc(0.6 + var(--rim, 0) * 0.4);
+}
+
+.thinkingBreath {
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px 0;
+}
+
+.thinkingBreath span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--glow);
+  animation: breathDot 1.6s ease-in-out infinite;
+}
+
+.thinkingBreath span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.thinkingBreath span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.tapToStart {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+}
+
+@keyframes breatheBody {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.012, 1.022);
+  }
+}
+
+@keyframes listenNod {
+  0%,
+  100% {
+    transform: rotate(-3deg) translateY(0);
+  }
+  30% {
+    transform: rotate(-4deg) translateY(3px);
+  }
+  45% {
+    transform: rotate(-3deg) translateY(0);
+  }
+  70% {
+    transform: rotate(-4.5deg) translateY(2px);
+  }
+}
+
+@keyframes breathDot {
+  0%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owl,
+  .thinkingBreath span {
+    animation: none !important;
+  }
+}
