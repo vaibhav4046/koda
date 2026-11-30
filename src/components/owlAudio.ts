@@ -42,7 +42,7 @@ const PREFERRED = [/natural/i, /neural/i, /online/i, /google uk english/i, /sama
 const ROBOTIC = /espeak|microsoft (david|zira|mark)(?! .*natural)|compact/i;
 
 const FEMALE = /female|zira|aria|jenny|samantha|karen|moira|susan|hazel|libby|sonia|emma|michelle|ava|allison|serena|tessa|fiona|victoria|natasha|clara/i;
-const MALE = /male|david|mark|guy|daniel|ryan|george|christopher|eric|alex|fred|thomas|oliver|arthur|william|liam|andrew|brian|roger/i;
+const MALE = /\bmale|david|mark|guy|daniel|ryan|george|christopher|eric|alex|fred|thomas|oliver|arthur|william|liam|andrew|brian|roger/i;
 
 /** Most natural English voice available (matching `gender` when the name says so); avoids robotic OS defaults. */
 export function pickNaturalVoice(voices: SpeechSynthesisVoice[], gender?: "male" | "female"): SpeechSynthesisVoice | undefined {
