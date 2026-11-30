@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-30T15:01:29.556Z",
+  "corpus": {
+    "docs": 10000,
+    "chunks": 120000,
+    "rawTokensValid": 27464538,
+    "buildMs": 1133,
+    "indexBuildMs": 814
+  },
+  "stagePruning": {
+    "totalChunks": 120000,
+    "stage1KeptDocs": 47,
+    "stage2Chunks": 13,
+    "packedChunks": 12,
+    "expiredPruned": 589,
+    "compressionPct": 99.99
+  },
+  "budgets": [
+    {
+      "budget": 1000,
+      "maxPackedTokens": 999,
+      "ceilingHeld": true,
+      "medianLatencyMs": 32.1,
+      "p95LatencyMs": 49,
+      "meanRecoverability": 1
+    },
+    {
+      "budget": 2500,
+      "maxPackedTokens": 2498,
+      "ceilingHeld": true,
+      "medianLatencyMs": 26.7,
+      "p95LatencyMs": 30.6,
+      "meanRecoverability": 1
+    },
+    {
+      "budget": 4000,
+      "maxPackedTokens": 3453,
+      "ceilingHeld": true,
+      "medianLatencyMs": 22.2,
+      "p95LatencyMs": 26.4,
+      "meanRecoverability": 1
+    }
+  ],
+  "note": "Synthetic corpus, single process, approx tokens = chars/4. Latency is per query on the warm cached index; the one-time cold index build is corpus.indexBuildMs. Changed docs re-index incrementally."
+}
