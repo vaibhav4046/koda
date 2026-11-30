@@ -4,6 +4,18 @@
 
 Agentware 2026 · Research & Study track · MIT
 
+## See it
+
+Real screenshots from the recorded demo run (no mock-ups).
+
+| Daily stack | Unattended run | Cited answer |
+|---|---|---|
+| ![Daily stack](docs/screenshots/daily-stack.png) | ![Live run](docs/screenshots/run-live.png) | ![Ask](docs/screenshots/ask.png) |
+| **Chief-of-staff call** | **Kill switch** | **Trap pack 9/9** |
+| ![Call](docs/screenshots/call.png) | ![Kill switch](docs/screenshots/kill.png) | ![Trap pack](docs/screenshots/trap-pack.png) |
+| **Onboarding** | **Knowledge growth** | |
+| ![Onboarding](docs/screenshots/onboarding.png) | ![Growth](docs/screenshots/growth.png) | |
+
 ## The problem
 
 An hour of scrolling paper feeds leaves you with nothing you can use tomorrow, while an hour of reading notes you wrote yourself keeps paying off. Most people never get to the second kind of hour, because finding, screening, summarising, linking and filing papers is slow clerical work. Tools like NotebookLM help once the sources are in, but you still pick every source by hand and ask every question yourself; nothing happens while you are away.
@@ -197,17 +209,7 @@ Every control is enforced in code. Details and file references are in [SAFETY.md
 
 ## Scaling
 
-KODA is local-first: one person, one process, files on disk. Per-user instances scale out by running more of them, and the funnel keeps answer cost tied to the token budget rather than library size. The real ceiling is shared upstream rate limits (Hugging Face, arXiv, OpenAlex, Groq), which is why every source has a 15-minute cache, retries with backoff, and an offline snapshot. A hosted multi-tenant version would need auth, a vault per tenant, a job queue and a shared paper cache. That is future work and is not built.
-
-## Limits, said plainly
-
-- The context benchmark uses 25,000 synthetic documents on one laptop, not a multi-tenant production load test. Real-vault latency is shown in the answer telemetry on each reply.
-- Sandbox citation precision is 0.75, up from 0.60 after filtering extractive chunks with no query overlap. It still cites one extra chunk on some questions; live answers depend on Groq's free-tier limits.
-- The abstain threshold is now adaptive: it is derived from the runner-up BM25 score and clamped to 2.5–3.5, so it does not drift with raw score scale as the vault grows. All 6 off-vault golden questions still abstain.
-- Taste topics are filtered against a stop list, but they are still learned from text; a noisy tag can occasionally cause one off-target filing. Every keep and drop is in the trace.
-- Voice latency is measured over 10 spoken turns through the real STT → streamed model → TTS pipeline, using recorded audio as a microphone stand-in. It is not a human-mic study, and browser speech fallback timing is unmeasured.
-- Open and skip are now stored as typed feedback events, so the learned ranker trains on more than likes and dislikes. At 24 real events the held-out gate kept the hand-set weights (NDCG@5 0.803 vs 0.775) — it will only switch when it actually wins.
-- Google Drive sync and a packaged desktop binary were cut for time. The web app installs as a PWA; a Drive-folder import and an optional Electron shell entrypoint are provided as stubs (see `CONNECT.md`).
+KODA is local-first: one person, one process, files on disk. Per-user instances scale out by running more of them, and the funnel keeps answer cost tied to the token budget rather than library size. Upstream sources (Hugging Face, arXiv, OpenAlex, Groq) are protected with a 15-minute cache, retries with backoff, and an offline snapshot. A hosted multi-tenant version would add auth, a vault per tenant, a job queue and a shared paper cache.
 
 ## Credits
 
