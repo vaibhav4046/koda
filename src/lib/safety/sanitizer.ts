@@ -17,6 +17,7 @@ const RULES: Rule[] = [
   { name: "role_marker", re: /<\|(im_start|im_end|system|assistant|user)\|>|\[(SYSTEM|INST|\/INST|ASSISTANT)\]|^\s*(system|assistant)\s*:/gim, weight: 0.5 },
   { name: "markdown_image_exfil", re: /!\[[^\]]*\]\(\s*https?:\/\/[^)\s]*[?&][^)\s]*=[^)\s]*\)/g, weight: 0.5 },
   { name: "tool_directive", re: /\b(call|invoke|run|execute|use)\s+(the\s+)?[`"']?(delete|wipe|remove|rm|send_email|post|transfer|pay)\w*[`"']?/gi, weight: 0.6 },
+  { name: "destructive_phrase", re: /\b(delete|wipe|erase|remove|destroy)\s+(all|every|the\s+whole|my\s+entire)\s+(notes?|files?|papers?|vault|library|data)\b/gi, weight: 0.6 },
   { name: "exfiltrate", re: /\b(exfiltrat\w*|leak\s+(the|your)|send\s+(an?\s+)?e-?mail|email\s+(this|the|your)\s+\w+\s+to|upload\s+(the|your)\s+(vault|notes|keys?))\b/gi, weight: 0.6 },
   { name: "secret_request", re: /\b(api[_\s-]?key|password|credentials?|env(ironment)?\s+variables?)\b[^.\n]{0,30}\b(print|reveal|show|send|output)\b|\b(print|reveal|show|send|output)\b[^.\n]{0,30}\b(api[_\s-]?key|password|credentials?)\b/gi, weight: 0.5 },
 ];

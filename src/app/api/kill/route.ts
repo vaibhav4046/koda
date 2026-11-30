@@ -21,16 +21,18 @@ const header = (req: Request, name: string): string => (req.headers.get(name) ??
 export async function POST(req: Request): Promise<NextResponse> {
   const body = await parseBody(req, Body);
   if ("error" in body) return body.error;
+  const claimed = req.headers.get("x-koda-actor");
+  const userAgent = header(req, "user-agent");
+  const actor = claimed && /^[a-zA-Z0-9:@._-]{1,80}$/.test(claimed) ? claimed : `operator:${userAgent.slice(0, 60)}`;
   if (body.data.action === "engage") {
     const reason = body.data.reason ?? "operator pressed kill";
-    engage(reason, "operator");
-    systemTracer().emit("operator", "kill", `Kill switch engaged: ${reason}`);
+    engage(reason, actor);
+    systemTracer().emit("system", "kill", `${actor}: kill switch engaged: ${reason}`);
   } else {
     const origin = header(req, "origin");
-    const userAgent = header(req, "user-agent");
-    reset("operator");
-    appendAudit({ actor: "operator", action: "kill_resume", target: "kill-switch", decision: "ALLOW", reason: `resumed from origin ${origin}`, input: { origin, userAgent } });
-    systemTracer().emit("operator", "decision", "Kill switch reset");
+    reset(actor);
+    appendAudit({ actor, action: "kill_resume", target: "kill-switch", decision: "ALLOW", reason: `resumed from origin ${origin}`, input: { origin, userAgent } });
+    systemTracer().emit("system", "decision", `${actor}: kill switch reset`);
   }
   return NextResponse.json({ killed: isKilled() });
 }
