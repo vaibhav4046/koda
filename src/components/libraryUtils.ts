@@ -24,6 +24,12 @@ export function spineColor(tag: string | undefined): string {
   return SPINE_SHADES[hashString(tag.toLowerCase()) % SPINE_SHADES.length];
 }
 
+/** Relative luminance check so paper/sage spines get forest ink, dark spines get paper text. */
+export function isLight(hex: string): boolean {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) > 140;
+}
+
 export function formatDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";

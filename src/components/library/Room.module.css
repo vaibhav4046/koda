@@ -1,0 +1,47 @@
+/* ---------- 3D room overlay ---------- */
+
+.roomNav {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(11, 22, 12, 0.72);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px var(--glass-line);
+}
+
+.roomTopic {
+  min-width: 160px;
+  text-align: center;
+  color: var(--paper);
+  font-size: 14px;
+  text-transform: capitalize;
+}
+
+.roomTopic :global(.mono) {
+  color: var(--sage);
+  font-size: 12px;
+}
+
+.roomHint {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--sage);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .roomHint {
+    display: none;
+  }
+}

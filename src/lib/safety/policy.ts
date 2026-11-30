@@ -6,7 +6,8 @@ import { isKilled, killState } from "./killswitch";
 export type ActionName =
   | "read" | "fetch" | "ingest_paper" | "write_note" | "add_note" | "record_feedback" | "update_brief"
   | "run_agent" | "llm_call" | "delete_note" | "overwrite_note" | "wipe_vault" | "delete_notebook"
-  | "send_email" | "post_external" | "spend_money" | "wiki_write" | "raw_overwrite" | "bulk_preload";
+  | "send_email" | "post_external" | "spend_money" | "wiki_write" | "raw_overwrite" | "bulk_preload"
+  | "add_deadline" | "post_assignment";
 
 export interface ActionRequest {
   action: ActionName | string;

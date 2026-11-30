@@ -1,0 +1,59 @@
+/* ---------- reader ---------- */
+
+.readerTabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.readerTabs button {
+  padding: 8px 12px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.readerTabs button[aria-selected="true"] {
+  color: var(--heading);
+  border-bottom-color: var(--leaf-active);
+}
+
+.reader {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.progress {
+  position: sticky;
+  top: -20px;
+  z-index: 2;
+  height: 4px;
+  margin: -20px -20px 0;
+  background: var(--paper);
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--leaf-active);
+  transform-origin: left;
+  transition: transform 80ms linear;
+}
+
+.readerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}

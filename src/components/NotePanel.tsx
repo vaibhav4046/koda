@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { NoteCard, VaultNote } from "@/lib/types";
 import { useResource } from "./api";
 import Icon from "./Icon";
@@ -8,7 +8,9 @@ import Markdown from "./Markdown";
 import { CiteButtons, Frontmatter, Validity } from "./NoteMeta";
 import { useKoda } from "./KodaContext";
 import { STATUS_COLOR, formatDate, slugifyTarget } from "./libraryUtils";
+import FullText from "./library/FullText";
 import styles from "./Library.module.css";
+import readerStyles from "./library/Reader.module.css";
 
 interface NotePanelProps {
   slug: string;
@@ -55,6 +57,12 @@ function NoteBody({ note, notes, onSelect }: { note: VaultNote; notes: NoteCard[
               Source
             </a>
           )}
+          {note.arxivId && (
+            <a className="btn btn-sm" href={`https://arxiv.org/abs/${encodeURIComponent(note.arxivId)}`} target="_blank" rel="noopener noreferrer">
+              <Icon name="external" size={14} />
+              arXiv
+            </a>
+          )}
         </div>
         {(note.doi || note.arxivId) && <CiteButtons slug={note.slug} />}
       </header>
@@ -89,6 +97,9 @@ function NoteBody({ note, notes, onSelect }: { note: VaultNote; notes: NoteCard[
 export default function NotePanel({ slug, onClose, onSelect, notes = [] }: NotePanelProps) {
   const { data, error, isLoading } = useResource<VaultNote>(`/api/vault/${encodeURIComponent(slug)}`);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState<"notes" | "paper">("notes");
+  const canRead = Boolean(data?.arxivId);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -107,7 +118,17 @@ export default function NotePanel({ slug, onClose, onSelect, notes = [] }: NoteP
           <Icon name="x" size={16} />
         </button>
       </div>
-      <div className={styles.panelScroll}>
+      {canRead && (
+        <div className={readerStyles.readerTabs} role="tablist" aria-label="Reader">
+          <button type="button" role="tab" aria-selected={tab === "notes"} onClick={() => setTab("notes")}>
+            Notes
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "paper"} onClick={() => setTab("paper")}>
+            Read full paper
+          </button>
+        </div>
+      )}
+      <div ref={scrollRef} className={styles.panelScroll}>
         {isLoading && (
           <div className={styles.panelSkeleton} aria-busy="true">
             <div className="skeleton" style={{ height: 14, width: "30%" }} />
@@ -116,7 +137,7 @@ export default function NotePanel({ slug, onClose, onSelect, notes = [] }: NoteP
           </div>
         )}
         {error && !data && <p className="error-line">Could not load note: {error}</p>}
-        {data && <NoteBody note={data} notes={notes} onSelect={onSelect} />}
+        {data && (tab === "paper" && canRead ? <FullText slug={slug} scrollRef={scrollRef} /> : <NoteBody note={data} notes={notes} onSelect={onSelect} />)}
       </div>
     </aside>
   );
