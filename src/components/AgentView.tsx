@@ -10,6 +10,7 @@ import AuditTrail from "./AuditTrail";
 import TrapPack from "./TrapPack";
 import HarnessPanel from "./HarnessPanel";
 import ProofCapsule from "./ProofCapsule";
+import RunWatchButton from "./RunWatchButton";
 import ConnectPanel from "./connect/ConnectPanel";
 import { formatCost, formatInt } from "./format";
 import styles from "./Agent.module.css";
@@ -80,6 +81,7 @@ export default function AgentView() {
     <div className={styles.view}>
       <div className={styles.chapterHead}>
         <h1 className="display display-section">Agent</h1>
+        <RunWatchButton />
         {run && run.status !== "running" && (
           <ul className="proof-row" aria-label="Last run">
             <ProofCapsule value={String(run.filed.length)} label="Papers filed" isLead />
