@@ -36,6 +36,12 @@ Set `KODA_MCP_TOKEN` in `.env` and every `/api/mcp` request must send `Authoriza
 | OpenClaw | Verified ([docs](https://docs.openclaw.ai/tools/skills)) | `openclaw skills install <repo>/skills/koda --global` |
 | Others | Generic | If your client loads `SKILL.md` folders, point it at `<repo>/skills/koda`; otherwise paste the file into its instructions. |
 
+## Desktop and Google Drive
+
+`electron/main.js` is an optional shell that loads the same local URL in a window and opens outside links in your browser. Electron is not a project dependency: install it when you want it (`npm i -D electron`) and run `npm run desktop`, or set `KODA_URL` to a deployed instance. The PWA remains the default.
+
+For Google Drive, use Drive for desktop to mount your folder locally, then choose **Drive folder** in *Teach KODA your taste → Privacy & consent → forget/import*. KODA reads only file names and the first 2 KB of Markdown files under that path (`src/lib/importers/apply.ts`); there is no OAuth flow and no upload of your files.
+
 ## What a client sees
 
 `initialize` returns an `Mcp-Session-Id`; KODA remembers the client's `clientInfo.name` for that session (in memory, until restart) and falls back to `?client=`. The kill switch makes write tools fail with HTTP 503 / error -32003. `koda_delete_note` only creates an approval request. Every call lands in `traces/audit.jsonl`.
