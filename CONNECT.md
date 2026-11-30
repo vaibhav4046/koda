@@ -23,7 +23,7 @@ Below, `<repo>` is the absolute path of this folder and `<node>` is your absolut
 
 ## Optional token
 
-Set `KODA_MCP_TOKEN` in `.env` and every `/api/mcp` request must send `Authorization: Bearer <token>` (otherwise HTTP 401). Set one before you add any host to `KODA_ALLOWED_HOSTS`. The panel never receives the token from the server; you paste it into the panel to fill the snippets. stdio is unaffected (it's a local process).
+Set `KODA_MCP_TOKEN` in `.env` and every `/api/mcp` request must send `Authorization: Bearer <token>` (otherwise HTTP 401). Without a token, HTTP MCP is read-only: the 10 read tools work and write calls return `-32001`. Set one before you add any host to `KODA_ALLOWED_HOSTS`, and set one if a client needs to file notes over HTTP. The panel never receives the token from the server; you paste it into the panel to fill the snippets. stdio is unaffected (it's a local process).
 
 ## Agent skill
 

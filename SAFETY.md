@@ -57,7 +57,9 @@ Tested in `tests/middleware.test.ts`.
 
 `mcp/actor.ts`. Every MCP call is audited under the client's name, taken from `clientInfo.name` at `initialize` or a `?client=` hint: `mcp:claude-code`, `mcp:codex`, and so on. Unknown clients are `mcp`.
 
-If `KODA_MCP_TOKEN` is set, every `/api/mcp` request must carry `Authorization: Bearer <token>`, compared in constant time; otherwise the route answers 401. The stdio server is a local process and is not affected. Tested in `tests/mcpActor.test.ts`.
+If `KODA_MCP_TOKEN` is set, every `/api/mcp` request must carry `Authorization: Bearer <token>`, compared in constant time; otherwise the route answers 401. With no token set, HTTP MCP fails closed to a read-only session: `tools/list` exposes only the 10 read tools and any write tool call returns JSON-RPC error `-32001`. Set the token to enable writes over HTTP. The stdio server is a local process and keeps full access. Tested in `tests/mcpActor.test.ts`.
+
+`POST /api/kill` records the caller from `x-koda-actor` (or the user agent) in the audit entry and trace, so resume decisions name who made them. `POST /api/audit/tamper` verifies the chain on a throwaway copy: the real log is never modified.
 
 ## 3. Live monitoring
 
