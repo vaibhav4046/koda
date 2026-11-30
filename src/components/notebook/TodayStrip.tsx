@@ -1,7 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import type { Deadline } from "@/lib/types";
+import ConsentPanel from "../ConsentPanel";
 import { useKoda } from "../KodaContext";
+import { OPEN_SETUP_EVENT } from "../onboardingTypes";
 import styles from "./Home.module.css";
 
 const DAY_MS = 86_400_000;
@@ -11,6 +14,8 @@ export const clock = (iso: string): string => new Date(iso).toLocaleTimeString("
 /** The Today brief, folded into one line at the top of Home, with a link to the full brief. */
 export default function TodayStrip({ deadlines }: { deadlines: Deadline[] }) {
   const { status, setTab } = useKoda();
+  const [isConsentOpen, setConsentOpen] = useState(false);
+  const openSetup = () => window.dispatchEvent(new Event(OPEN_SETUP_EVENT));
   const run = status?.lastRun;
   const now = Date.now();
   const next = deadlines.map((d) => Date.parse(d.due)).filter((t) => t >= now - DAY_MS).sort((a, b) => a - b)[0];
@@ -24,14 +29,20 @@ export default function TodayStrip({ deadlines }: { deadlines: Deadline[] }) {
   ];
 
   return (
-    <div className={styles.strip}>
-      <span className={`dot ${run?.status === "running" ? "dot-live" : ""}`} aria-hidden="true" />
-      <p>
-        <strong>This morning:</strong> {parts.join(" · ")}
-      </p>
-      <button type="button" className={styles.stripLink} onClick={() => setTab("today")}>
-        Full brief
-      </button>
-    </div>
+    <>
+      <div className={styles.strip}>
+        <span className={`dot ${run?.status === "running" ? "dot-live" : ""}`} aria-hidden="true" />
+        <p>
+          <strong>This morning:</strong> {parts.join(" · ")}
+        </p>
+        <button type="button" className={styles.stripLink} onClick={() => setTab("today")}>
+          Full brief
+        </button>
+        <button type="button" className={styles.stripLink} onClick={() => setConsentOpen((v) => !v)} aria-expanded={isConsentOpen}>
+          Privacy
+        </button>
+      </div>
+      {isConsentOpen && <ConsentPanel onClose={() => setConsentOpen(false)} onChangeAutomation={openSetup} onRerunSetup={openSetup} />}
+    </>
   );
 }

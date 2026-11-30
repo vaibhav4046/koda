@@ -34,7 +34,7 @@ function variantOf(paper: Paper): Variant {
   return "default";
 }
 
-function coverInput(paper: Paper): CoverInput {
+export function coverInput(paper: Paper): CoverInput {
   const summary = "summary" in paper && Array.isArray(paper.summary) ? paper.summary.filter((s): s is string => typeof s === "string").join(" ") : undefined;
   return {
     id: paper.id,

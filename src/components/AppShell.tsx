@@ -1,7 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useCallback, useEffect, useState } from "react";
+import { useResource } from "./api";
 import { useKoda } from "./KodaContext";
+import Onboarding from "./Onboarding";
+import { OPEN_SETUP_EVENT, automationSavedMessage } from "./onboardingTypes";
+import type { SettingsResponse } from "./onboardingTypes";
 import type { Tab } from "./KodaContext";
 import Icon from "./Icon";
 import { MOBILE_TABS } from "./tabs";
@@ -59,6 +64,46 @@ function TodayOpening() {
   );
 }
 
+/** First boot: the 3-step setup opens over whichever tab loads, until the user chooses (or says "Not now" for this visit). */
+function FirstRunSetup() {
+  const { refreshStatus, toast } = useKoda();
+  const res = useResource<SettingsResponse>("/api/settings");
+  const [isDismissed, setDismissed] = useState(false);
+  const [isForced, setForced] = useState(false);
+  const { reload } = res;
+  // Stable: Onboarding re-focuses its dialog whenever onDismiss changes.
+  const close = useCallback(() => {
+    setDismissed(true);
+    setForced(false);
+  }, []);
+
+  useEffect(() => {
+    const open = () => {
+      reload();
+      setDismissed(false);
+      setForced(true);
+    };
+    window.addEventListener(OPEN_SETUP_EVENT, open);
+    return () => window.removeEventListener(OPEN_SETUP_EVENT, open);
+  }, [reload]);
+
+  const s = res.data?.settings;
+  const isPending = !s?.automation || Boolean(s.setupPending);
+  if (!res.data || isDismissed || !(isPending || isForced)) return null;
+  return (
+    <Onboarding
+      initial={res.data}
+      onDone={(settings) => {
+        if (res.data) res.setData({ ...res.data, settings });
+        close();
+        refreshStatus();
+        toast(automationSavedMessage(settings.automation));
+      }}
+      onDismiss={close}
+    />
+  );
+}
+
 export default function AppShell() {
   const { tab, setTab, killed, isCallOpen, setCallOpen } = useKoda();
   const isChapter = tab === "agent";
@@ -94,6 +139,7 @@ export default function AppShell() {
         ))}
       </nav>
       {isCallOpen && <CallModal onClose={() => setCallOpen(false)} />}
+      <FirstRunSetup />
     </div>
   );
 }

@@ -105,6 +105,7 @@
   text-align: left;
   cursor: pointer;
   overflow: hidden;
+  isolation: isolate;
   transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
@@ -118,56 +119,30 @@
   box-shadow: 0 0 0 3px var(--leaf), var(--glow-hero);
 }
 
-.cover[data-light] {
-  color: var(--forest-ink);
-}
-
-.cover[data-underrated] {
-  color: var(--forest-ink);
-  background: linear-gradient(90deg, rgba(39, 63, 43, 0.18) 0 8px, transparent 8px), linear-gradient(var(--leaf), var(--leaf)) 0 18px / 100% 4px no-repeat, var(--paper);
-}
-
 .cover[data-fresh] {
   animation: freshPulse 1.6s var(--ease) 0.4s 1;
 }
 
-.coverTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+/* Generative cover fills the book; a thin dark band keeps the spine edge. */
+.coverArt {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
 }
 
-.coverTopic {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.8;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.coverTitle {
-  font-size: 19px;
-  line-height: 1.12;
-  display: -webkit-box;
-  -webkit-line-clamp: 6;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.coverMeta {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 11.5px;
-  opacity: 0.78;
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  pointer-events: none;
 }
 
 .led {
+  position: absolute;
+  top: 12px;
+  left: 16px;
   display: inline-block;
   width: 8px;
   height: 8px;

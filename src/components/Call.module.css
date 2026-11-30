@@ -612,18 +612,19 @@
   }
 
   .focusCards {
-    inset: 92px 16px auto;
+    inset: 92px 112px auto 16px; /* right edge stops short of the 88px self-view */
     translate: none;
     width: auto;
     flex-direction: row;
     overflow-x: auto;
-    padding-right: 96px;
+    scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
 
   .focusCard {
     flex: 0 0 auto;
-    max-width: 64vw;
+    max-width: 100%;
+    scroll-snap-align: start;
   }
 
   .selfView {

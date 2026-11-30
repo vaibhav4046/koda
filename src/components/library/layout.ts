@@ -1,7 +1,8 @@
 /** Reading-room layout: notes grouped into topic bookcases standing on an arc around the reader. Pure math, no React. */
 import * as THREE from "three";
 import type { NoteCard } from "@/lib/types";
-import { hashString, spineColor } from "../libraryUtils";
+import { coverColors } from "@/lib/covers";
+import { hashString, noteCover } from "../libraryUtils";
 
 export const UNDERRATED = "underrated";
 export const SHELF_ROWS = 4;
@@ -113,7 +114,7 @@ export function buildRoom(notes: NoteCard[]): Room {
       const led = new THREE.Matrix4().compose(ledAt, new THREE.Quaternion(), new THREE.Vector3(1, 1, 1));
       books.push({
         note: b.note, caseIndex: spec.index, local: b.local, size: b.size, isUnderrated: topic === UNDERRATED,
-        color: topic === UNDERRATED ? "#F2F5EB" : spineColor(b.note.slug), matrix: spec.matrix.clone().multiply(local),
+        color: coverColors(noteCover(b.note, topic === UNDERRATED)).bg, matrix: spec.matrix.clone().multiply(local),
         ledMatrix: spec.matrix.clone().multiply(led),
       });
     }

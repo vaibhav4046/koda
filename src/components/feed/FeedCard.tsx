@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import type { Shelf, ShelfPaperX } from "../exploreTypes";
-import { formatDate, safeUrl } from "../PaperVisual";
+import { coverInput, safeUrl } from "../PaperVisual";
+import CoverArt from "../covers/CoverArt";
 import { readBadge, spark } from "@/lib/feed/spark";
 import { pct } from "../ScoreBreakdown";
-import { SHELF_LABEL, keyNumber, learnBullets } from "./feedOrder";
+import { SHELF_LABEL, learnBullets } from "./feedOrder";
 import styles from "./Feed.module.css";
 
 export type FeedAction = "like" | "save" | "dislike" | "open";
@@ -18,27 +19,16 @@ interface FeedCardProps {
   onAction: (paper: ShelfPaperX, action: FeedAction) => void;
 }
 
-function Cover({ paper }: { paper: ShelfPaperX }) {
+/** Same generative cover as Explore; a real HF figure, when it loads, sits in as a small inset. */
+function Cover({ paper }: { paper: ShelfPaperX & { slot: Shelf } }) {
   const src = safeUrl(paper.thumbnailUrl);
   const [hasFailed, setFailed] = useState(!src);
-  if (src && !hasFailed) {
-    // eslint-disable-next-line @next/next/no-img-element -- remote thumbnails, unknown hosts
-    return <img className={styles.thumb} src={src} alt="" decoding="async" onError={() => setFailed(true)} />;
-  }
-  const key = keyNumber(paper.abstract, paper.citedBy);
-  return (
-    <div className={styles.typeCover} aria-hidden="true">
-      <span className="mono">{paper.arxivId ? `arXiv ${paper.arxivId}` : formatDate(paper.publishedAt)}</span>
-      {key ? (
-        <span className={styles.keyNumber}>
-          <strong className="display">{key.value}</strong>
-          <span className="mono">{key.label}</span>
-        </span>
-      ) : (
-        <strong className={`serif ${styles.coverWord}`}>{paper.tags[0] ?? paper.source}</strong>
-      )}
-    </div>
-  );
+  const figure =
+    src && !hasFailed ? (
+      // eslint-disable-next-line @next/next/no-img-element -- remote thumbnails, unknown hosts
+      <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+    ) : undefined;
+  return <CoverArt input={coverInput(paper)} className={styles.cover} figure={figure} />;
 }
 
 export default function FeedCard({ paper, isSaved, isActive, register, onAction }: FeedCardProps) {

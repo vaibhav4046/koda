@@ -44,7 +44,7 @@ export default function FeaturedRow({ items, onOpen }: FeaturedRowProps) {
         {items.map((c) => (
           <li key={c.key}>
             <button type="button" className={styles.feature} onClick={() => onOpen(c)}>
-              <PaperVisual paper={coverPaper(c)} aspect="wide" className={styles.featureImg} />
+              <PaperVisual paper={coverPaper(c)} aspect="wide" className={styles.featureImg} isArtOnly />
               <span className={styles.featureShade} aria-hidden="true" />
               <span className={styles.featureBody}>
                 <span className={`chip chip-leaf ${styles.featureKicker}`}>{c.kicker}</span>

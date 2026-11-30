@@ -1,13 +1,16 @@
-import type { NoteStatus } from "@/lib/types";
-
-/** Forest / leaf / paper family used for spines and tag accents. */
-const SPINE_SHADES = ["#273F2B", "#3E5B43", "#7E8371", "#B7BDA5", "#F2F5EB", "#26A200", "#1B2F1E"];
+import type { NoteCard, NoteStatus } from "@/lib/types";
+import type { CoverInput } from "@/lib/covers";
 
 export const STATUS_COLOR: Record<NoteStatus, string> = {
   unread: "#68EF3F",
   briefed: "#26A200",
   cited: "#7E8371",
 };
+
+/** Minimal generative-cover input for a library note (underrated notes get the paper-white "gem" cover). */
+export function noteCover(n: NoteCard, isUnderrated = false): CoverInput {
+  return { id: n.slug, title: n.title, summary: n.summary, tags: n.tags, source: n.source, publishedAt: n.publishedAt, variant: isUnderrated ? "gem" : "default" };
+}
 
 /** Deterministic 32-bit FNV-1a hash, stable across renders and sessions. */
 export function hashString(s: string): number {
@@ -17,11 +20,6 @@ export function hashString(s: string): number {
     h = Math.imul(h, 0x01000193);
   }
   return h >>> 0;
-}
-
-export function spineColor(tag: string | undefined): string {
-  if (!tag) return SPINE_SHADES[SPINE_SHADES.length - 1];
-  return SPINE_SHADES[hashString(tag.toLowerCase()) % SPINE_SHADES.length];
 }
 
 /** Relative luminance check so paper/sage spines get forest ink, dark spines get paper text. */

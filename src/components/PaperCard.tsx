@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 import type { RankedPaperX } from "./exploreTypes";
 import { humanizeRetriever } from "./exploreTypes";
-import PaperVisual, { safeUrl } from "./PaperVisual";
+import PaperVisual from "./PaperVisual";
 import type { Aspect } from "./PaperVisual";
 import ScoreBreakdown, { PredictedBars, pct } from "./ScoreBreakdown";
 import { readBadge, spark } from "@/lib/feed/spark";
@@ -22,7 +22,6 @@ interface PaperCardProps {
 }
 
 export default function PaperCard({ paper, aspect, onOpen, register, onSeen, isReviewed = false }: PaperCardProps) {
-  const [hasImage, setHasImage] = useState(Boolean(safeUrl(paper.thumbnailUrl)));
   const tipId = useId();
   const score = pct(paper.matchScore);
   const retrievers = paper.retriever ?? [];
@@ -35,8 +34,8 @@ export default function PaperCard({ paper, aspect, onOpen, register, onSeen, isR
         onClick={() => onOpen(paper)}
         aria-label={`${paper.title}, ${score}% match. Open details`}
       >
-        <PaperVisual paper={paper} aspect={aspect} onFallback={() => setHasImage(false)} />
-        {hasImage && <h3 className={`serif ${styles.title}`}>{paper.title}</h3>}
+        <PaperVisual paper={paper} aspect={aspect} />
+        <h3 className={`serif ${styles.title}`}>{paper.title}</h3>
       </button>
 
       <div className={styles.badges} aria-hidden="true">
