@@ -7,6 +7,7 @@ import { useKoda } from "./KodaContext";
 import { useColumnCount, useFlip } from "./exploreLayout";
 import { sendSignal, useSkipSignals } from "./exploreSignals";
 import type { ExploreResponseX, RankedPaperX, Shelf, ShelfPaperX } from "./exploreTypes";
+import ExploreSearch from "./ExploreSearch";
 import ExploreToolbar from "./ExploreToolbar";
 import type { ExploreMode } from "./ExploreToolbar";
 import FinishCard from "./feed/FinishCard";
@@ -116,6 +117,8 @@ export default function ExploreView() {
         taste={forYou.data ? topTaste(forYou.data) : []}
         sources={res.data?.sources ?? forYou.data?.sources ?? {}}
       />
+
+      <ExploreSearch cols={cols} register={registerCard} onOpen={openPaper} />
 
       {res.error && !res.data && (
         <div className={styles.errorRow}>

@@ -11,9 +11,11 @@ import { diversify } from "./diversity";
 import { rankContext } from "./recommender";
 import { scoreCandidate } from "./ranker";
 import { fetchCandidates } from "./sources";
+import { fetchWebExtras } from "./feeds/extras";
+import { hostOf } from "./feeds/cache";
 import { fetchCitationShelf, isAtLeastMonthsOld, matchedTopics, underratedReason, underratedScore, type CitedPaper } from "./underrated";
 
-export const SHELVES = ["for-you", "underrated", "new", "popular", "classic"] as const;
+export const SHELVES = ["for-you", "underrated", "new", "popular", "classic", "blogs"] as const;
 export type Shelf = (typeof SHELVES)[number];
 
 export interface ShelfPaper extends RankedPaper {
@@ -42,7 +44,7 @@ function whyYou(p: Paper, topics: string[]): string {
   return hit ? `; matches your '${hit}' interest` : "";
 }
 
-interface ShelfSpec { papers: Paper[]; prior: (p: Paper) => number; reason: (p: Paper, topics: string[]) => string }
+interface ShelfSpec { papers: Paper[]; prior: (p: Paper) => number; reason: (p: Paper, topics: string[]) => string; webCap?: number }
 
 function rankShelf(shelf: Shelf, spec: ShelfSpec, offset: number): { papers: ShelfPaper[]; hasMore: boolean; topics: string[] } {
   const profile = loadProfile();
@@ -52,7 +54,7 @@ function rankShelf(shelf: Shelf, spec: ShelfSpec, offset: number): { papers: She
   const pool = spec.papers.filter((p) => !disliked.has(p.id));
   const ctx = rankContext(profile, notes, pool);
   const seeds = [profile.signals.like, profile.signals.authored].filter((v) => Object.keys(v).length > 0);
-  const candidates = generateCandidates({ papers: pool, seeds, interestTopics: topics, perRetriever: 60 });
+  const candidates = generateCandidates({ papers: pool, seeds, interestTopics: topics, perRetriever: 60, webCap: spec.webCap });
   const priors = candidates.map((c) => spec.prior(c.paper));
   const maxPrior = Math.max(1e-9, ...priors);
   const scored = candidates.map((c, i) => {
@@ -95,6 +97,20 @@ async function specFor(shelf: Exclude<Shelf, "for-you">, topics: string[], signa
     return {
       sources: { openalex: health },
       spec: { papers, prior: popularity, reason: (p, t) => (isCited(p) ? `cited ${fmt(p.citedBy)}× since ${p.publishedAt.slice(0, 4)} — a foundation${whyYou(p, t)}` : "") },
+    };
+  }
+  if (shelf === "blogs") {
+    const web = await fetchWebExtras(topics, signal);
+    const papers = web.papers.filter((p) => p.source === "blog" || p.source === "article");
+    const freshness = (p: Paper) => Math.exp(-(Date.now() - (Date.parse(p.publishedAt) || 0)) / (30 * DAY));
+    return {
+      sources: web.health,
+      spec: {
+        papers,
+        webCap: papers.length,
+        prior: (p) => 0.5 * freshness(p) + 0.5 * Math.min(1, Math.log1p(p.upvotes) / Math.log1p(1000)),
+        reason: (p, t) => (p.source === "article" ? `${p.upvotes} points on Hacker News · ${hostOf(p.url)}` : `${p.authors[0] ?? "blog"} · ${hostOf(p.url)} · ${ageLabel(p.publishedAt)}`) + whyYou(p, t),
+      },
     };
   }
   const live = await fetchCandidates({ signal });

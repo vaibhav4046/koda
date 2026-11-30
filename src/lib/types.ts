@@ -1,6 +1,6 @@
 /** Shared contracts between the agent core, API routes, MCP server and UI. */
 
-export type PaperSource = "huggingface" | "openalex" | "arxiv" | "snapshot" | "upload" | "keenable";
+export type PaperSource = "huggingface" | "openalex" | "arxiv" | "snapshot" | "upload" | "keenable" | "blog" | "article" | "openreview" | "youtube";
 
 export interface Paper {
   id: string;
@@ -203,6 +203,8 @@ export interface Schedule {
 }
 
 export interface SystemStatus {
+  /** Tiered retrieval-index cache (hot/warm/cold), optional. */
+  indexCache?: { hot: number; warm: number; cold: number; warmBytes: number; budgetBytes: number; built: number; warmHitRate: number | null; evictions: number };
   killed: boolean;
   killReason?: string;
   llm: LlmProvider;

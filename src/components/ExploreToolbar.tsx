@@ -11,6 +11,7 @@ const SHELF_CHIPS: { id: Shelf; label: string }[] = [
   { id: "new", label: "New" },
   { id: "popular", label: "Popular" },
   { id: "classic", label: "Classic" },
+  { id: "blogs", label: "Blogs & articles" },
 ];
 
 interface ExploreToolbarProps {
