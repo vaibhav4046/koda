@@ -6,7 +6,7 @@ import ConsentPanel from "./ConsentPanel";
 import ImportHistory from "./ImportHistory";
 import { useKoda } from "./KodaContext";
 import Onboarding from "./Onboarding";
-import { formatTime } from "./onboardingTypes";
+import { automationSavedMessage, formatTime } from "./onboardingTypes";
 import type { Settings, SettingsResponse } from "./onboardingTypes";
 import styles from "./Today.module.css";
 
@@ -19,19 +19,16 @@ function sweepLine(startedAt: string, filed: number): string {
   return `Last sweep: ${day}${timeOf(startedAt)} · ${filed} new`;
 }
 
-/** Today card: how the library stays fresh (automatic or manual), the last sweep, and the first-run onboarding. */
+/** Today card: how the library stays fresh (automatic or manual), the last sweep, and re-opening setup. First run lives in AppShell. */
 export default function AutomationCard() {
   const { status, refreshStatus, toast } = useKoda();
   const res = useResource<SettingsResponse>("/api/settings");
   const [isOpen, setOpen] = useState(false);
-  const [isDismissed, setDismissed] = useState(false);
   const [isImporting, setImporting] = useState(false);
   const [isConsentOpen, setConsentOpen] = useState(false);
   const [isRerun, setRerun] = useState(false);
   const automation = res.data?.settings.automation;
-  // First run: ask once, until the user chooses (or says "Not now" for this visit).
-  const isSetupPending = Boolean(res.data?.settings.setupPending) || isRerun;
-  const showOnboarding = Boolean(res.data) && (isOpen || ((!automation || isSetupPending) && !isDismissed));
+  const showOnboarding = Boolean(res.data) && (isOpen || isRerun);
   const lastRun = status?.lastRun;
 
   const done = (settings: Settings) => {
@@ -39,8 +36,7 @@ export default function AutomationCard() {
     setOpen(false);
     setRerun(false);
     refreshStatus();
-    const a = settings.automation;
-    toast(a?.mode === "auto" ? `Library will update every day at ${formatTime(a.hour, a.minute)}` : "Manual mode: KODA runs only when you press Run");
+    toast(automationSavedMessage(settings.automation));
   };
 
   const modeLine = automation
@@ -84,10 +80,7 @@ export default function AutomationCard() {
         <ConsentPanel
           onClose={() => setConsentOpen(false)}
           onChangeAutomation={() => setOpen(true)}
-          onRerunSetup={() => {
-            setDismissed(false);
-            setRerun(true);
-          }}
+          onRerunSetup={() => setRerun(true)}
         />
       )}
       {showOnboarding && res.data && (
@@ -96,7 +89,7 @@ export default function AutomationCard() {
           onDone={done}
           onDismiss={() => {
             setOpen(false);
-            setDismissed(true);
+            setRerun(false);
           }}
         />
       )}

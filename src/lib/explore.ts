@@ -9,6 +9,7 @@ import { seedVault } from "./vault/seed";
 import { ingestPaper } from "./ingest";
 import { fetchCandidates } from "./watch/sources";
 import { rankPapers } from "./watch/recommender";
+import { fetchWebExtras } from "./watch/feeds/extras";
 
 const feedFile = () => p(".koda", "feed.json");
 
@@ -18,10 +19,10 @@ export async function getExplore(signal?: AbortSignal): Promise<ExploreResponse>
   const notes = listNotes();
   const harness = loadHarness();
   const topics = tasteTopics(profile, notes, 8);
-  const { papers, health } = await fetchCandidates({ signal });
-  const ranked = rankPapers(papers, profile, notes, { interestTopics: harness?.keep.mustMatchAny ?? topics.map((t) => t.topic) });
+  const [{ papers, health }, web] = await Promise.all([fetchCandidates({ signal }), fetchWebExtras(topics.map((t) => t.topic), signal)]);
+  const ranked = rankPapers([...papers, ...web.papers], profile, notes, { interestTopics: harness?.keep.mustMatchAny ?? topics.map((t) => t.topic) });
   writeJson(feedFile(), ranked.papers);
-  return { papers: ranked.papers, taste: topics, sources: health, funnel: ranked.funnel };
+  return { papers: ranked.papers, taste: topics, sources: { ...health, ...web.health }, funnel: ranked.funnel };
 }
 
 export const lastFeed = (): Paper[] => readJson<Paper[]>(feedFile(), []);

@@ -15,7 +15,7 @@ export type IngestResult =
   | { status: "pending_approval"; approvalId: string; slug: string }
   | { status: "blocked"; reason: string };
 
-function gateWrite(note: NewNote, actor: AgentName | "mcp", riskScore: number): IngestResult | null {
+export function gateWrite(note: NewNote, actor: AgentName | "mcp", riskScore: number): IngestResult | null {
   const decision = evaluateAction({ action: "write_note", actor, target: note.slug, riskScore });
   if (decision.verdict === "BLOCK") {
     appendAudit({ actor, action: "write_note", target: note.slug, decision: "BLOCK", reason: decision.reason, input: note.body });

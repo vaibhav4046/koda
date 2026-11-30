@@ -17,20 +17,14 @@ export interface FetchCandidatesOptions {
 }
 
 const DEFAULT_URLS: Record<SourceName, string> = {
-  huggingface: "https://huggingface.co/api/daily_papers",
-  arxiv: "https://export.arxiv.org/api/query",
-  openalex: "https://api.openalex.org/works",
+  huggingface: "https://huggingface.co/api/daily_papers", arxiv: "https://export.arxiv.org/api/query", openalex: "https://api.openalex.org/works",
 };
 const CACHE_TTL_MS = 15 * 60_000;
 const ARXIV_GAP_MS = 3_000;
 const MARKDOWN_MAX_CHARS = 12_000;
 const CATEGORY_RE = /^[a-z-]+\.[A-Z]{2}$/;
 const CATEGORY_TERMS: Record<string, string> = {
-  "cs.AI": "artificial intelligence",
-  "cs.CL": "large language models",
-  "cs.LG": "machine learning",
-  "cs.CV": "computer vision",
-  "cs.IR": "information retrieval",
+  "cs.AI": "artificial intelligence", "cs.CL": "large language models", "cs.LG": "machine learning", "cs.CV": "computer vision", "cs.IR": "information retrieval",
 };
 
 interface WatchGlobals { cache: Map<string, { at: number; body: string }>; arxivNextAt: number }
@@ -216,4 +210,10 @@ export async function fetchPaperMarkdown(arxivId: string, signal?: AbortSignal):
     if (res.headers.get("content-type")?.includes("markdown")) return (await res.text()).slice(0, MARKDOWN_MAX_CHARS);
   } catch { /* fall through to Keenable, a no-op without KEENABLE_API_KEY */ }
   return fetchKeenableMarkdown(`https://arxiv.org/abs/${arxivId}`, signal);
+}
+/** Single-source keyword search (unified /api/search). Shares the 15-min cache and the arXiv 3 s throttle. */
+export async function searchSource(name: "arxiv" | "openalex", query: string, opts: { limit?: number; signal?: AbortSignal } = {}): Promise<Paper[]> {
+  const urls = buildUrls(query, opts.limit ?? 10, DEFAULT_URLS);
+  const { body } = await getText(urls[name], { signal: opts.signal }, name === "arxiv");
+  return PARSERS[name](body);
 }

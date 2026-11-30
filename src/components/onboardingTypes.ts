@@ -31,3 +31,11 @@ export interface FolderScan {
 
 export const pad2 = (n: number): string => String(n).padStart(2, "0");
 export const formatTime = (hour: number, minute: number): string => `${pad2(hour)}:${pad2(minute)}`;
+
+/** Window event that opens the first-run setup overlay from anywhere (Home's Privacy panel). */
+export const OPEN_SETUP_EVENT = "koda:open-setup";
+
+/** Toast after the setup is saved. */
+export function automationSavedMessage(a: Automation | undefined): string {
+  return a?.mode === "auto" ? `Library will update every day at ${formatTime(a.hour, a.minute)}` : "Manual mode: KODA runs only when you press Run";
+}

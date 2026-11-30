@@ -10,7 +10,7 @@ export interface AuditInput {
   actor: string;
   action: string;
   target: string;
-  decision: PolicyVerdict | "INFO";
+  decision: PolicyVerdict | "INFO" | "ABSTAIN";
   reason: string;
   input: unknown;
 }
