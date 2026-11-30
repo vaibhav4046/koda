@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # No secrets: everything runs in sandbox mode (extractive answers, no model calls).
+      KODA_LLM_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests (includes the golden eval gate)
+        run: npm test
+
+      # Trap pack: every case runs in an isolated sandbox vault. Paper sources point at
+      # dead local URLs, so no network or keys are needed.
+      - name: Trap pack
+        run: npm run evals

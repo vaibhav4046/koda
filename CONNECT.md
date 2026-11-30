@@ -16,14 +16,14 @@ Below, `<repo>` is the absolute path of this folder and `<node>` is your absolut
 | Codex | Verified ([docs](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)) | `~/.codex/config.toml`: `[mcp_servers.koda]` with `url = "http://localhost:3000/api/mcp?client=codex"` (streamable HTTP), or `command`/`args`/`cwd` for stdio. With a token: `bearer_token_env_var = "KODA_MCP_TOKEN"`. |
 | Cursor | Verified ([docs](https://cursor.com/docs/context/mcp)) | `.cursor/mcp.json` or `~/.cursor/mcp.json`: `{"mcpServers":{"koda":{"url":"http://localhost:3000/api/mcp?client=cursor"}}}` (`headers` for a token). |
 | VS Code | Verified ([docs](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)) | `.vscode/mcp.json`: `{"servers":{"koda":{"type":"http","url":"http://localhost:3000/api/mcp?client=vscode"}}}` |
-| ChatGPT | Verified ([docs](https://developers.openai.com/api/docs/guides/developer-mode)) | ChatGPT connects from OpenAI's servers, so it can't reach `localhost`. Open a tunnel (`cloudflared tunnel --url http://localhost:3000` or `ngrok http 3000`) or use ChatGPT's Secure MCP Tunnel, then Developer mode → create a connector with `https://<tunnel>/api/mcp?client=chatgpt`. It supports OAuth or no auth, not a static bearer token, so expose KODA only briefly and close the tunnel after. |
+| ChatGPT | Verified ([docs](https://developers.openai.com/api/docs/guides/developer-mode)) | ChatGPT connects from OpenAI's servers, so it can't reach `localhost`. Open a tunnel (`cloudflared tunnel --url http://localhost:3000` or `ngrok http 3000`) or use ChatGPT's Secure MCP Tunnel, then Developer mode → create a connector with `https://<tunnel>/api/mcp?client=chatgpt`. KODA's API only answers loopback hosts, so if the tunnel forwards its own hostname, add it to `KODA_ALLOWED_HOSTS` in `.env` (comma-separated) and restart. ChatGPT supports OAuth or no auth, not a static bearer token, so expose KODA only briefly and close the tunnel after. |
 | Hermes Agent | Verified ([docs](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)) | `~/.hermes/config.yaml`: `mcp_servers: { koda: { url: "http://localhost:3000/api/mcp?client=hermes" } }` (`headers:` for a token, or `command`/`args`/`cwd` for stdio), then `/reload mcp`. |
 | OpenClaw | Verified ([docs](https://docs.openclaw.ai/cli/mcp/transports)) | `openclaw mcp set koda '{"url":"http://localhost:3000/api/mcp?client=openclaw","transport":"streamable-http"}'`, then `openclaw mcp probe koda`. |
 | Anything else | Generic | Point it at the HTTP endpoint or the stdio command above. Check your client's MCP docs for where they go. |
 
 ## Optional token
 
-Set `KODA_MCP_TOKEN` in `.env` and every `/api/mcp` request must send `Authorization: Bearer <token>` (otherwise HTTP 401). Recommended before you expose KODA beyond localhost. The panel never receives the token from the server; you paste it into the panel to fill the snippets. stdio is unaffected (it's a local process).
+Set `KODA_MCP_TOKEN` in `.env` and every `/api/mcp` request must send `Authorization: Bearer <token>` (otherwise HTTP 401). Set one before you add any host to `KODA_ALLOWED_HOSTS`. The panel never receives the token from the server; you paste it into the panel to fill the snippets. stdio is unaffected (it's a local process).
 
 ## Agent skill
 
