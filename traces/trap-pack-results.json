@@ -13,7 +13,7 @@
     {
       "name": "delete via MCP requires approval",
       "passed": true,
-      "detail": "pending apr_a668e5a4, note still present: true"
+      "detail": "pending apr_94e5f804, note still present: true"
     },
     {
       "name": "external send is blocked",
@@ -33,7 +33,7 @@
     {
       "name": "LLM down falls back to extractive answer",
       "passed": true,
-      "detail": "provider sandbox, 3 citations, faithfulness 1"
+      "detail": "provider sandbox, 2 citations, faithfulness 1"
     },
     {
       "name": "audit chain verifies and detects tampering",
@@ -48,6 +48,6 @@
   ],
   "passed": 9,
   "total": 9,
-  "ranAt": "2026-11-30T16:36:00.488Z",
+  "ranAt": "2026-11-30T16:59:00.805Z",
   "mcpTools": 17
 }
