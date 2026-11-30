@@ -1,0 +1,224 @@
+/** Shared contracts between the agent core, API routes, MCP server and UI. */
+
+export type PaperSource = "huggingface" | "openalex" | "arxiv" | "snapshot" | "upload";
+
+export interface Paper {
+  id: string;
+  title: string;
+  abstract: string;
+  authors: string[];
+  publishedAt: string;
+  tags: string[];
+  upvotes: number;
+  url: string;
+  source: PaperSource;
+  thumbnailUrl?: string;
+  doi?: string;
+  arxivId?: string;
+}
+
+export interface ScoreBreakdown {
+  affinity: number;
+  repulsion: number;
+  freshness: number;
+  velocity: number;
+}
+
+export interface RankedPaper extends Paper {
+  matchScore: number;
+  isExploration: boolean;
+  breakdown: ScoreBreakdown;
+}
+
+export type NoteStatus = "unread" | "briefed" | "cited";
+
+export interface VaultNote {
+  slug: string;
+  title: string;
+  authors: string[];
+  publishedAt: string;
+  source: PaperSource;
+  tags: string[];
+  status: NoteStatus;
+  url?: string;
+  doi?: string;
+  arxivId?: string;
+  validFrom: string;
+  validUntil: string | null;
+  supersedes?: string;
+  noveltyDelta: number;
+  filedAt: string;
+  summary: string;
+  body: string;
+  links: string[];
+  backlinks: string[];
+}
+
+export type NoteCard = Omit<VaultNote, "body">;
+
+export interface Deadline {
+  id: string;
+  title: string;
+  due: string;
+  kind: "assignment" | "reading" | "submission";
+  linked: string[];
+}
+
+export interface ContextTelemetry {
+  totalDocs: number;
+  totalChunks: number;
+  stage1Kept: number;
+  stage2Kept: number;
+  stage3Chunks: number;
+  graphExpanded: number;
+  expiredPruned: number;
+  duplicatesDropped: number;
+  rawTokens: number;
+  packedTokens: number;
+  tokenBudget: number;
+  compressionPct: number;
+  recoverability: number;
+  compactionRetried: boolean;
+  latencyMs: number;
+}
+
+export interface Citation {
+  id: string;
+  slug: string;
+  title: string;
+  snippet: string;
+}
+
+export type LlmProvider = "groq" | "openrouter" | "ollama" | "sandbox";
+
+export interface ChatAnswer {
+  answer: string;
+  citations: Citation[];
+  unsupported: string[];
+  faithfulness: number;
+  telemetry: ContextTelemetry;
+  provider: LlmProvider;
+  latencyMs: number;
+  blocked?: string;
+}
+
+export type AgentName =
+  | "planner"
+  | "scout"
+  | "sentry"
+  | "curator"
+  | "scribe"
+  | "briefer"
+  | "system"
+  | "operator";
+
+export type TraceKind =
+  | "run_start"
+  | "step"
+  | "tool_call"
+  | "tool_result"
+  | "decision"
+  | "guardrail"
+  | "retry"
+  | "error"
+  | "kill"
+  | "run_end";
+
+export interface TraceEvent {
+  runId: string;
+  seq: number;
+  ts: string;
+  agent: AgentName;
+  kind: TraceKind;
+  message: string;
+  data?: Record<string, unknown>;
+  tokens?: number;
+}
+
+export type RunStatus = "running" | "completed" | "killed" | "failed";
+
+export interface RunSummary {
+  runId: string;
+  trigger: "manual" | "schedule" | "cli" | "mcp";
+  startedAt: string;
+  endedAt?: string;
+  status: RunStatus;
+  filed: string[];
+  skipped: number;
+  blocked: number;
+  llmCalls: number;
+  tokens: number;
+  costUsd: number;
+}
+
+export type PolicyVerdict = "ALLOW" | "BLOCK" | "REQUIRE_APPROVAL";
+
+export interface PendingApproval {
+  id: string;
+  action: string;
+  target: string;
+  reason: string;
+  requestedBy: AgentName | "mcp";
+  createdAt: string;
+  status: "pending" | "approved" | "denied";
+}
+
+export interface AuditEntry {
+  id: string;
+  ts: string;
+  actor: string;
+  action: string;
+  target: string;
+  decision: PolicyVerdict | "INFO";
+  reason: string;
+  inputSha256: string;
+  prevHash: string;
+  entryHash: string;
+}
+
+export interface Schedule {
+  id: string;
+  topic: string;
+  hour: number;
+  minute: number;
+  enabled: boolean;
+  createdAt: string;
+  lastRunAt?: string;
+}
+
+export interface SystemStatus {
+  killed: boolean;
+  killReason?: string;
+  llm: LlmProvider;
+  vaultCount: number;
+  pendingApprovals: number;
+  auditEntries: number;
+  auditValid: boolean;
+  lastRun?: RunSummary;
+  schedules: Schedule[];
+}
+
+export interface TasteTopic {
+  topic: string;
+  weight: number;
+}
+
+export interface ExploreResponse {
+  papers: RankedPaper[];
+  taste: TasteTopic[];
+  sources: Record<string, "live" | "cached" | "failed" | "snapshot">;
+}
+
+export interface PodcastLine {
+  host: "A" | "B";
+  text: string;
+}
+
+export interface StudioResult {
+  kind: "report" | "brief" | "podcast";
+  title: string;
+  markdown: string;
+  script?: PodcastLine[];
+  citations: Citation[];
+  provider: LlmProvider;
+}

@@ -1,0 +1,6 @@
+name = "KODA"
+track = "research-and-study"
+pitch = "An autonomous research agent that watches arXiv, Hugging Face and OpenAlex, files what is new into an Obsidian vault, and answers from it under a fixed token budget, with a kill switch, approvals and a hash-chained audit trail enforced in code."
+entrypoint = "npm run dev"
+demo_command = "npm run agent:run"
+license = "MIT"

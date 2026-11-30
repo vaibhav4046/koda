@@ -1,0 +1,40 @@
+{
+  "name": "koda",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KODA — autonomous research & study agent with Obsidian memory, bounded context, and code-enforced safety.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "agent:run": "tsx scripts/run-agent.ts",
+    "agent:daemon": "tsx scripts/run-agent.ts --daemon",
+    "agent:kill": "tsx scripts/kill.ts",
+    "evals": "tsx scripts/run-evals.ts",
+    "bench": "tsx scripts/bench-context.ts",
+    "mcp": "tsx mcp/stdio.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.0",
+    "@react-three/drei": "^10.0.0",
+    "@react-three/fiber": "^9.1.0",
+    "next": "^15.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.177.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.177.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}
