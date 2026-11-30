@@ -13,7 +13,9 @@ function hostname(host: string): string {
 }
 
 function isAllowedHost(host: string): boolean {
-  const extra = (process.env.KODA_ALLOWED_HOSTS ?? "").split(",").map((h) => h.trim()).filter(Boolean);
+  // Hosted demo: Vercel injects its own deployment hosts; anything else must be listed explicitly.
+  const vercel = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL];
+  const extra = [...(process.env.KODA_ALLOWED_HOSTS ?? "").split(","), ...vercel].map((h) => (h ?? "").trim().toLowerCase()).filter(Boolean);
   const name = hostname(host.toLowerCase());
   return LOOPBACK.has(name) || name.endsWith(".localhost") || extra.includes(name);
 }

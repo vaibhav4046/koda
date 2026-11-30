@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   reactStrictMode: true,
   images: { unoptimized: true },
+  // Bundle the vault with every server route so the hosted demo starts with the real library.
+  outputFileTracingIncludes: { "/**": ["./vault/**/*", "./data/**/*"] },
   async headers() {
     return [
       {

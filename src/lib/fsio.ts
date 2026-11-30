@@ -9,8 +9,23 @@ const sandbox = new AsyncLocalStorage<Sandbox>();
 export const withSandbox = <T>(box: Sandbox, fn: () => Promise<T>): Promise<T> => sandbox.run(box, fn);
 export const currentSandbox = (): Sandbox | undefined => sandbox.getStore();
 
+// Serverless hosts (Vercel) ship a read-only bundle: copy the bundled vault into /tmp once so writes work.
+const HOSTED_ROOT = "/tmp/koda";
+let hostedReady = false;
+function hostedRoot(): string {
+  if (!hostedReady) {
+    const vault = path.join(process.cwd(), "vault");
+    if (!fs.existsSync(path.join(HOSTED_ROOT, "vault")) && fs.existsSync(vault)) {
+      fs.cpSync(vault, path.join(HOSTED_ROOT, "vault"), { recursive: true });
+    }
+    fs.mkdirSync(HOSTED_ROOT, { recursive: true });
+    hostedReady = true;
+  }
+  return HOSTED_ROOT;
+}
+
 export function root(): string {
-  return sandbox.getStore()?.root ?? process.env.KODA_ROOT ?? process.cwd();
+  return sandbox.getStore()?.root ?? process.env.KODA_ROOT ?? (process.env.VERCEL ? hostedRoot() : process.cwd());
 }
 
 export function p(...parts: string[]): string {
