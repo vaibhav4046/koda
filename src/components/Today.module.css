@@ -302,3 +302,7 @@
 .linkBtn:hover:not(:disabled) {
   color: var(--text);
 }
+
+.dailySlot {
+  margin-bottom: 32px;
+}

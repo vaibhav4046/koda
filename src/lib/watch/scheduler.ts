@@ -5,6 +5,8 @@ import { paths, readJson, writeJson } from "../fsio";
 import { appendAudit } from "../safety/audit";
 import { isKilled } from "../safety/killswitch";
 import { runAgent } from "./daemon";
+import { checkAssignments } from "../assignments/detect";
+import { ensureFridayBrief } from "../agents/weeklyBrief";
 
 export type ParseResult = { schedule: Schedule } | { clarify: string };
 
@@ -45,6 +47,9 @@ export async function tick(now = new Date()): Promise<string[]> {
   state.__kodaTicking = true;
   const ran: string[] = [];
   try {
+    // ASSIGNMENT trigger: new inbox files / calendar events are filed and queued (their runs go one at a time).
+    await checkAssignments(now);
+    ensureFridayBrief(now);
     for (const s of listSchedules()) {
       const due = new Date(now);
       due.setHours(s.hour, s.minute, 0, 0);

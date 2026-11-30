@@ -15,7 +15,8 @@ import { sanitizeUntrusted } from "../safety/sanitizer";
 import { listDeadlines } from "../vault/deadlines";
 import { getNote, listNotes, writeNote } from "../vault/obsidian";
 import { seedVault } from "../vault/seed";
-import { composeBrief, writeBrief } from "../agents/briefer";
+import { writeBrief } from "../agents/briefer";
+import { buildWeeklyBrief } from "../agents/weeklyBrief";
 import { fileIntoNotebooks } from "../notebooks";
 import { generateDailyAudio } from "../dailyAudio";
 import { curate } from "../agents/curator";
@@ -30,6 +31,13 @@ export interface RunOptions {
   topic?: string;
   baseUrls?: FetchCandidatesOptions["baseUrls"];
   maxNotes?: number;
+  /** Trigger-specific steps (the assignment planner): after planning, and after filing just before the brief. */
+  hooks?: RunHooks;
+}
+
+export interface RunHooks {
+  start?: (t: Tracer) => void;
+  beforeBrief?: (t: Tracer, filed: string[]) => void;
 }
 
 interface Ctx { t: Tracer; signal: AbortSignal; s: RunSummary; harness: Harness | null; interests: string[] }
@@ -137,6 +145,7 @@ ${full}
 async function execute(ctx: Ctx, opts: RunOptions): Promise<void> {
   checkpoint(ctx);
   const topic = plan(ctx, opts);
+  opts.hooks?.start?.(ctx.t);
   checkpoint(ctx);
   const papers = await scoutAndSentry(ctx, topic, opts);
   checkpoint(ctx);
@@ -165,12 +174,13 @@ async function execute(ctx: Ctx, opts: RunOptions): Promise<void> {
   const lib = await runLibrarian(ctx.t, ctx.s.filed, { signal: ctx.signal, llmCallsUsed: ctx.s.llmCalls, checkpoint: () => checkpoint(ctx) });
   ctx.s.llmCalls += lib.llmCalls;
   checkpoint(ctx);
+  opts.hooks?.beforeBrief?.(ctx.t, ctx.s.filed);
   const gate = evaluateAction({ action: "update_brief", actor: "briefer", target: "reading-brief.md" });
   if (gate.verdict === "ALLOW") {
     const filed = ctx.s.filed.map((s) => getNote(s)).filter((n): n is VaultNote => n !== null);
-    writeBrief(composeBrief(filed, listDeadlines(), confusionRadar(loadProfile()), listNotes().sort((a, b) => b.filedAt.localeCompare(a.filedAt))));
+    writeBrief(buildWeeklyBrief(new Date(), { runId: ctx.s.runId, startedAt: ctx.s.startedAt, trigger: ctx.s.trigger, topic, filed: ctx.s.filed }));
     appendAudit({ actor: "briefer", action: "update_brief", target: "reading-brief.md", decision: "ALLOW", reason: `${filed.length} new notes`, input: ctx.s.filed });
-    ctx.t.emit("briefer", "step", "Reading brief updated", { filed: ctx.s.filed });
+    ctx.t.emit("briefer", "step", "Friday reading brief rebuilt (weekly)", { filed: ctx.s.filed });
   }
   const filedNotes = ctx.s.filed.map((s) => getNote(s)).filter((n): n is VaultNote => n !== null);
   const changes = fileIntoNotebooks(filedNotes);

@@ -7,11 +7,13 @@ import type { VaultIndex } from "./api";
 import { useKoda } from "./KodaContext";
 import Markdown from "./Markdown";
 import Deadlines from "./TodayDeadlines";
+import AssignmentsCard from "./AssignmentsCard";
 import Schedules from "./TodaySchedules";
 import RunWatchButton from "./RunWatchButton";
 import HarnessLine from "./HarnessLine";
 import AutomationCard from "./AutomationCard";
 import { formatDate } from "./format";
+import DailyBrief from "./notebook/DailyBrief";
 import styles from "./Today.module.css";
 
 type BriefState =
@@ -63,6 +65,10 @@ export default function TodayView() {
   const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
   return (
+    <>
+    <div className={styles.dailySlot}>
+      <DailyBrief />
+    </div>
     <div className={styles.layout}>
       <article className={styles.brief} aria-labelledby="brief-title">
         <div className={styles.briefHead}>
@@ -106,10 +112,12 @@ export default function TodayView() {
           <RunWatchButton />
           <HarnessLine />
         </section>
+        <AssignmentsCard />
         <Deadlines deadlines={vault.data?.deadlines ?? []} isLoading={vault.isLoading} error={vault.error} />
         <AutomationCard />
         <Schedules />
       </aside>
     </div>
+    </>
   );
 }

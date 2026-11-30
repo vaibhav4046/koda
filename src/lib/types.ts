@@ -147,7 +147,7 @@ export type RunStatus = "running" | "completed" | "killed" | "failed";
 
 export interface RunSummary {
   runId: string;
-  trigger: "manual" | "schedule" | "cli" | "mcp";
+  trigger: "manual" | "schedule" | "cli" | "mcp" | "assignment";
   startedAt: string;
   endedAt?: string;
   status: RunStatus;
@@ -239,17 +239,58 @@ export interface QuizQuestion {
   cite: string;
 }
 
+export const COMPARE_COLUMNS = ["problem", "method", "data", "result", "limitation"] as const;
+export type CompareColumn = (typeof COMPARE_COLUMNS)[number];
+
+/** An empty text means the source does not state it; cells are never guessed. */
+export interface CompareCell {
+  text: string;
+  cite?: string;
+}
+
+export interface CompareRow {
+  slug: string;
+  title: string;
+  cells: Record<CompareColumn, CompareCell>;
+}
+
 /** Audio overview styles: a 2-minute brief, a deep dive, a critique of weak points, or a two-sided debate. */
 export type PodcastMode = "brief" | "deep" | "critique" | "debate";
 
 export interface StudioResult {
-  kind: "report" | "brief" | "podcast" | "flashcards" | "quiz";
+  kind: "report" | "brief" | "podcast" | "flashcards" | "quiz" | "guide" | "compare" | "timeline";
   title: string;
   markdown: string;
   script?: PodcastLine[];
   cards?: Flashcard[];
   quiz?: QuizQuestion[];
   podcastMode?: PodcastMode;
+  table?: CompareRow[];
   citations: Citation[];
   provider: LlmProvider;
+}
+
+export type AssignmentStatus = "needs-due-date" | "planned" | "done";
+
+export interface AssignmentReading {
+  slug: string;
+  /** YYYY-MM-DD to have it read by; null until the assignment has a due date. */
+  by: string | null;
+  done: boolean;
+}
+
+/** An assignment posted to KODA (inbox file, course calendar, paste or MCP); stored in vault/assignments/<slug>.md. */
+export interface Assignment {
+  slug: string;
+  title: string;
+  /** YYYY-MM-DD, or null when no due date could be read (never guessed). */
+  due: string | null;
+  posted: string;
+  /** YYYY-MM-DD the reading plan counts forward from (posted day, or the day a missing due date was supplied). */
+  planFrom: string;
+  status: AssignmentStatus;
+  topic: string;
+  source: "inbox" | "ics" | "paste" | "mcp";
+  readings: AssignmentReading[];
+  brief: string;
 }
