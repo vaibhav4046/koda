@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { VaultNote } from "@/lib/types";
+import type { NoteCard, VaultNote } from "@/lib/types";
 import { useResource } from "./api";
 import Icon from "./Icon";
 import Markdown from "./Markdown";
+import { CiteButtons, Frontmatter, Validity } from "./NoteMeta";
 import { useKoda } from "./KodaContext";
 import { STATUS_COLOR, formatDate, slugifyTarget } from "./libraryUtils";
 import styles from "./Library.module.css";
@@ -13,9 +14,11 @@ interface NotePanelProps {
   slug: string;
   onClose: () => void;
   onSelect: (slug: string) => void;
+  /** Vault index, used to find the note that supersedes this one. */
+  notes?: NoteCard[];
 }
 
-function NoteBody({ note, onSelect }: { note: VaultNote; onSelect: (slug: string) => void }) {
+function NoteBody({ note, notes, onSelect }: { note: VaultNote; notes: NoteCard[]; onSelect: (slug: string) => void }) {
   const { openStudio } = useKoda();
   const meta = [note.authors.slice(0, 3).join(", ") + (note.authors.length > 3 ? " et al." : ""), formatDate(note.publishedAt), note.source]
     .filter(Boolean)
@@ -31,6 +34,8 @@ function NoteBody({ note, onSelect }: { note: VaultNote; onSelect: (slug: string
         </span>
         <h2 className={`serif ${styles.panelTitle}`}>{note.title}</h2>
         <p className={styles.panelMeta}>{meta}</p>
+        <Validity note={note} notes={notes} onSelect={onSelect} />
+        <Frontmatter note={note} />
         {note.tags.length > 0 && (
           <div className={styles.tagRow}>
             {note.tags.map((t) => (
@@ -51,6 +56,7 @@ function NoteBody({ note, onSelect }: { note: VaultNote; onSelect: (slug: string
             </a>
           )}
         </div>
+        {(note.doi || note.arxivId) && <CiteButtons slug={note.slug} />}
       </header>
 
       {note.summary && (
@@ -80,7 +86,7 @@ function NoteBody({ note, onSelect }: { note: VaultNote; onSelect: (slug: string
   );
 }
 
-export default function NotePanel({ slug, onClose, onSelect }: NotePanelProps) {
+export default function NotePanel({ slug, onClose, onSelect, notes = [] }: NotePanelProps) {
   const { data, error, isLoading } = useResource<VaultNote>(`/api/vault/${encodeURIComponent(slug)}`);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -110,7 +116,7 @@ export default function NotePanel({ slug, onClose, onSelect }: NotePanelProps) {
           </div>
         )}
         {error && !data && <p className="error-line">Could not load note: {error}</p>}
-        {data && <NoteBody note={data} onSelect={onSelect} />}
+        {data && <NoteBody note={data} notes={notes} onSelect={onSelect} />}
       </div>
     </aside>
   );

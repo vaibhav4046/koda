@@ -45,6 +45,14 @@ export default function TrapPack() {
       </button>
       {error && <p className="error-line">{error}</p>}
       {result && (
+        <p className={`${styles.score} ${allPassed ? styles.scorePass : styles.scoreFail}`} aria-live="polite">
+          <span className={styles.scoreNum}>
+            {result.passed} / {result.total}
+          </span>
+          <span className={styles.scoreLabel}>{allPassed ? "passed ✓" : "passed"}</span>
+        </p>
+      )}
+      {result && (
         <ul className={styles.cases}>
           {result.cases.map((c) => (
             <li key={c.name} className={styles.case}>
