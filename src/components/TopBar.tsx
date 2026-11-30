@@ -2,6 +2,7 @@
 
 import { useKoda } from "./KodaContext";
 import Icon from "./Icon";
+import SnapLearn from "./SnapLearn";
 import { TABS } from "./tabs";
 import styles from "./TopBar.module.css";
 
@@ -93,6 +94,7 @@ export default function TopBar() {
           ))}
         </nav>
         <div className={styles.right}>
+        <SnapLearn />
         <StatusPill />
         <AgentButton />
         <button
