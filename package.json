@@ -24,9 +24,12 @@
     "mcp": "tsx mcp/stdio.ts",
     "demo:autonomous": "tsx scripts/run-agent.ts --receipt",
     "demo:assignment": "tsx scripts/demo-assignment.ts",
+    "demo:agui": "tsx scripts/demo-agui.ts",
     "trap:official": "tsx scripts/run-trap-pack.ts"
   },
   "dependencies": {
+    "@ag-ui/core": "^1.0.6",
+    "@ag-ui/encoder": "^1.0.6",
     "@modelcontextprotocol/sdk": "^1.17.0",
     "@react-three/drei": "^10.0.0",
     "@react-three/fiber": "^9.1.0",
@@ -37,6 +40,7 @@
     "zod": "^3.25.0"
   },
   "devDependencies": {
+    "@ag-ui/client": "^1.0.6",
     "@types/node": "^22.0.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",

@@ -174,7 +174,7 @@ export interface PendingApproval {
   action: string;
   target: string;
   reason: string;
-  requestedBy: AgentName | "mcp";
+  requestedBy: AgentName | "mcp" | "agui";
   createdAt: string;
   status: "pending" | "approved" | "denied";
 }

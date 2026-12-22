@@ -24,7 +24,7 @@ export function requestApproval(input: {
   action: "delete_note" | "overwrite_note" | "wipe_vault" | "delete_notebook" | "inbox_file";
   target: string;
   reason: string;
-  requestedBy: AgentName | "mcp";
+  requestedBy: AgentName | "mcp" | "agui";
   payload?: NewNote;
 }): PendingApproval {
   const item: StoredApproval = { id: `apr_${crypto.randomBytes(4).toString("hex")}`, createdAt: new Date().toISOString(), status: "pending", ...input };
