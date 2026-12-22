@@ -4,7 +4,7 @@
 
 Agentware 2026 · Research & Study track · MIT
 
-**Demo video:** https://youtu.be/BdnPPS0LXpU. There is no hosted copy of the app; run it locally.
+**Live demo:** https://koda-topaz-zeta.vercel.app (no model key, so answers are quotes from the sources; shared and public) · **Video:** https://youtu.be/BdnPPS0LXpU
 
 ## The problem
 
@@ -72,7 +72,7 @@ Run on 22 December 2026, Windows 11, no model key.
 
 - **The injection filter is weak.** It is a list of English regular expressions. It missed all four non-English attacks, both encoded payloads and the politely worded request. The held-out cases were written by a separate model session that had not seen the rules, and the rules were not changed after the run.
 - What protects the vault is that the model has no tools, and deletes and overwrites wait for a human. A missed attack can still distort the text of a note or an answer.
-- No login. The API trusts loopback `Host` headers, so anyone who can reach it can approve. Keep it on `127.0.0.1`.
+- No login. Anyone who can reach the API can approve, including on the public demo. Run your own copy on `127.0.0.1`.
 - AG-UI approvals start from fixed phrases, not from a model choosing a tool. Each question is answered without earlier messages. Client-supplied tools are ignored.
 - AG-UI streams raw model tokens. The citation-checked text is `state.answer`.
 - Double-approve protection holds inside one server process.
