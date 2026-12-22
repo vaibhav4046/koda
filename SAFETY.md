@@ -59,6 +59,8 @@ Tested in `tests/middleware.test.ts`.
 
 If `KODA_MCP_TOKEN` is set, every `/api/mcp` request must carry `Authorization: Bearer <token>`, compared in constant time; otherwise the route answers 401. With no token set, HTTP MCP fails closed to a read-only session: `tools/list` exposes only the 10 read tools and any write tool call returns JSON-RPC error `-32001`. Set the token to enable writes over HTTP. The stdio server is a local process and keeps full access. Tested in `tests/mcpActor.test.ts`.
 
+`/api/agui` uses the same token. Delete, review, sweep and resume need it, and they are refused when no token is configured. Tested in `tests/agui.test.ts`. The routes of the web app (for example `/api/vault`, `/api/approvals` and `/api/agent/run`) have no login.
+
 `POST /api/kill` records the caller from `x-koda-actor` (or the user agent) in the audit entry and trace, so resume decisions name who made them. `POST /api/audit/tamper` verifies the chain on a throwaway copy: the real log is never modified.
 
 ## 3. Live monitoring

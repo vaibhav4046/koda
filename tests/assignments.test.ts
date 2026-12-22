@@ -67,6 +67,7 @@ describe("assignment detection", () => {
   const drop = (name: string, text: string) => {
     fs.mkdirSync(inboxDir(), { recursive: true });
     fs.writeFileSync(path.join(inboxDir(), name), text);
+    fs.utimesSync(path.join(inboxDir(), name), MON, MON); // pin the posted date so "due Friday" does not move with the real clock
   };
 
   it("posts each inbox file once (idempotent) and adds a linked deadline", async () => {

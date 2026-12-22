@@ -4,6 +4,7 @@ import { mapHnHits } from "@/lib/watch/feeds/hn";
 import { generateCandidates } from "@/lib/watch/candidates";
 import { runSearch, type Searcher } from "@/lib/search";
 import type { Paper } from "@/lib/types";
+import { useTempRoot } from "./helpers";
 
 const FEED = { name: "Test Blog", url: "https://example.com/feed" };
 
@@ -73,6 +74,7 @@ describe("web items in candidate generation", () => {
 });
 
 describe("unified search fan-out", () => {
+  useTempRoot(); // empty vault: the timed window must not include reading every note in the repo
   it("tolerates a failing and a hanging source and reports each one", async () => {
     const searchers: Record<string, Searcher> = {
       good: async () => [paper("arxiv:2611.00001", "arxiv", "KV cache compression for long context")],
