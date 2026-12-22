@@ -4,6 +4,7 @@
  *   "run a sweep on X"  -> the watch run: one step per sub-agent, its trace as tool calls and activity
  *   "delete note X" / "review approvals" -> RUN_FINISHED with interrupts; a second run carries `resume`
  * Commands are matched against the whole latest user message only, never against retrieved or model text.
+ * Delete, review, sweep and resume need `canWrite` (a valid KODA_MCP_TOKEN, see the route). Without it a run is read-only.
  */
 import crypto from "node:crypto";
 import path from "node:path";
@@ -32,12 +33,13 @@ class AguiError extends Error {
 
 type Events = AsyncGenerator<AGUIEvent>;
 
-export async function* aguiRun(input: RunAgentInput, signal: AbortSignal): Events {
+export async function* aguiRun(input: RunAgentInput, signal: AbortSignal, canWrite = false): Events {
   const { threadId, runId } = input;
   yield { type: EventType.RUN_STARTED, threadId, runId };
   try {
     seedVault();
     if (input.resume?.length) {
+      assertCanWrite(canWrite);
       yield* resume(input);
       return;
     }
@@ -46,8 +48,10 @@ export async function* aguiRun(input: RunAgentInput, signal: AbortSignal): Event
     const text = lastUserText(input.messages);
     const del = DELETE_RE.exec(text);
     const sweep = SWEEP_RE.exec(text);
+    const review = REVIEW_RE.test(text);
+    if (del || review || sweep) assertCanWrite(canWrite);
     if (del) yield* deleteNote(input, del[1].toLowerCase());
-    else if (REVIEW_RE.test(text)) yield* reviewApprovals(input);
+    else if (review) yield* reviewApprovals(input);
     else if (sweep) yield* watchRun(input, sweep[1]?.trim(), signal);
     else yield* answer(input, text, signal);
   } catch (err) {
@@ -55,6 +59,10 @@ export async function* aguiRun(input: RunAgentInput, signal: AbortSignal): Event
     const code = err instanceof AguiError ? err.code : err instanceof Error && err.name === "KillSwitchError" ? "KILLED_BY_OPERATOR" : undefined;
     yield { type: EventType.RUN_ERROR, message: err instanceof Error ? err.message : "internal error", ...(code ? { code } : {}) };
   }
+}
+
+function assertCanWrite(canWrite: boolean): void {
+  if (!canWrite) throw new AguiError("UNAUTHORIZED", "read-only: delete, review, sweep and resume need Authorization: Bearer <KODA_MCP_TOKEN>");
 }
 
 function lastUserText(messages: Message[]): string {

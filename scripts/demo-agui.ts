@@ -1,6 +1,7 @@
 /**
  * `npm run demo:agui`: the official @ag-ui/client against the /api/agui handler, in a throwaway vault (no server, no keys).
  * Ask a question, ask for a delete, deny it, ask again, approve it, then replay the approval.
+ * Delete and resume need a token, so the demo sets a random one for this process.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -12,7 +13,9 @@ import { getNote } from "../src/lib/vault/obsidian";
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "koda-agui-"));
 process.env.KODA_ROOT = root;
 process.env.KODA_LLM_DISABLED = "1";
-const agent = new HttpAgent({ url: "http://localhost/api/agui", threadId: "demo", fetch: (url, init) => POST(new Request(url, init)) });
+const token = crypto.randomUUID();
+process.env.KODA_MCP_TOKEN = token;
+const agent = new HttpAgent({ url: "http://localhost/api/agui", threadId: "demo", headers: { authorization: `Bearer ${token}` }, fetch: (url, init) => POST(new Request(url, init)) });
 
 async function run(title: string, message?: string, approved?: boolean, resume = approved === undefined ? undefined
   : agent.pendingInterrupts.map((i) => ({ interruptId: i.id, status: "resolved" as const, payload: { approved } }))) {

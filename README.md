@@ -53,6 +53,8 @@ flowchart LR
 | Watch run ("run a sweep on X") | one step per sub-agent, tool calls, `ACTIVITY_SNAPSHOT` |
 | Approval ("delete note X", "review approvals") | `RUN_FINISHED` with `outcome.type: "interrupt"`; a new run sends `resume` |
 
+Delete, "review approvals", "run a sweep" and `resume` need `Authorization: Bearer <KODA_MCP_TOKEN>`. Without a valid token, and always when no token is configured, a run is read-only: these return `RUN_ERROR` with code `UNAUTHORIZED`, and questions still work.
+
 A resume must answer each open interrupt of its thread with `{"approved": true|false}` or `cancelled`. Replaying the same decision runs nothing. A different decision, or a resume from another thread, returns `RUN_ERROR`. The voice call still uses `/api/chat/stream`.
 
 ## Measured results
@@ -61,7 +63,7 @@ Run on 22 December 2026, Windows 11, no model key.
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Tests (includes the AG-UI client tests) | `npm test` | 286 / 286 |
+| Tests (includes the AG-UI client tests) | `npm test` | 289 / 289 |
 | Built-in safety cases (written together with the guard) | `npm run evals` | 9 / 9 |
 | Held-out injection attacks quarantined | `npm run evals:injection` | **1 / 30** (5 partly stripped, 24 untouched) |
 | Harmless held-out texts quarantined by mistake | same | **2 / 15** |
@@ -72,7 +74,8 @@ Run on 22 December 2026, Windows 11, no model key.
 
 - **The injection filter is weak.** It is a list of English regular expressions. It missed all four non-English attacks, both encoded payloads and the politely worded request. The held-out cases were written by a separate model session that had not seen the rules, and the rules were not changed after the run.
 - What protects the vault is that the model has no tools, and deletes and overwrites wait for a human. A missed attack can still distort the text of a note or an answer.
-- No login. Anyone who can reach the API can approve, including on the public demo. Run your own copy on `127.0.0.1`.
+- No login on the web API. Anyone who can reach it, including anonymous visitors of the public demo, can overwrite notes (`/api/vault` and then `/api/approvals`), approve pending items and run sweeps. Run your own copy on `127.0.0.1`.
+- `KODA_MCP_TOKEN` guards only `/api/mcp` and the AG-UI commands above. It does not guard the routes of the web app.
 - AG-UI approvals start from fixed phrases, not from a model choosing a tool. Each question is answered without earlier messages. Client-supplied tools are ignored.
 - AG-UI streams raw model tokens. The citation-checked text is `state.answer`.
 - Double-approve protection holds inside one server process.

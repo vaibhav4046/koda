@@ -1,6 +1,6 @@
 /** /api/agui driven by the official @ag-ui/client, which rejects out-of-order or malformed events. */
 import { HttpAgent, type BaseEvent, type RunAgentParameters } from "@ag-ui/client";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/agui/route";
 import { decideApproval, listApprovals } from "@/lib/safety/approvals";
 import { readAudit } from "@/lib/safety/audit";
@@ -10,8 +10,9 @@ import { useTempRoot } from "./helpers";
 
 type Ev = Record<string, any>;
 
-const agent = (threadId: string) =>
-  new HttpAgent({ url: "http://localhost/api/agui", threadId, fetch: (url, init) => POST(new Request(url, init)) });
+const TOKEN = "t0ken";
+const agent = (threadId: string, authorization: string | null = `Bearer ${TOKEN}`) =>
+  new HttpAgent({ url: "http://localhost/api/agui", threadId, headers: authorization ? { authorization } : {}, fetch: (url, init) => POST(new Request(url, init)) });
 
 /** One run. RUN_ERROR arrives as an event; the client also rejects the promise for it. */
 async function run(a: HttpAgent, message?: string, params: RunAgentParameters = {}) {
@@ -30,6 +31,35 @@ describe("POST /api/agui with @ag-ui/client", () => {
   useTempRoot();
   beforeAll(() => {
     process.env.KODA_LLM_DISABLED = "1";
+    process.env.KODA_MCP_TOKEN = TOKEN;
+  });
+  afterAll(() => {
+    delete process.env.KODA_MCP_TOKEN;
+  });
+
+  it.each([
+    ["no header", TOKEN, null],
+    ["a wrong token", TOKEN, "Bearer nope"],
+    ["no token configured", undefined, `Bearer ${TOKEN}`],
+  ])("stays read-only with %s: no delete, review, sweep or resume", async (_name, configured, authorization) => {
+    const owner = agent("t-anon");
+    await run(owner, "delete note memgpt"); // the token holder leaves one approval pending
+    const resume = answerAll(owner, true);
+    if (!configured) delete process.env.KODA_MCP_TOKEN;
+    try {
+      for (const text of ["delete note self-rag", "review approvals", "run a sweep"]) {
+        const r = await run(agent("t-visitor", authorization), text);
+        expect(r.error?.code).toBe("UNAUTHORIZED");
+        expect(r.types).toEqual(["RUN_STARTED", "RUN_ERROR"]);
+      }
+      expect((await run(agent("t-anon", authorization), undefined, { resume })).error?.code).toBe("UNAUTHORIZED");
+      expect((await run(agent("t-asks", authorization), "What is Self-RAG?")).last.type).toBe("RUN_FINISHED");
+    } finally {
+      process.env.KODA_MCP_TOKEN = TOKEN;
+    }
+    expect(listApprovals()).toHaveLength(1);
+    expect(getNote("memgpt")).not.toBeNull();
+    expect(deletions()).toBe(0);
   });
 
   it("streams an answer as steps, a search tool call, text and citation state", async () => {
