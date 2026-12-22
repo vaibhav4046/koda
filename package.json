@@ -25,6 +25,7 @@
     "demo:autonomous": "tsx scripts/run-agent.ts --receipt",
     "demo:assignment": "tsx scripts/demo-assignment.ts",
     "demo:agui": "tsx scripts/demo-agui.ts",
+    "evals:injection": "tsx scripts/run-injection-holdout.ts",
     "trap:official": "tsx scripts/run-trap-pack.ts"
   },
   "dependencies": {
