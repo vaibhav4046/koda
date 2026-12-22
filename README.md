@@ -4,16 +4,87 @@
 
 Agentware 2026 · Research & Study track · MIT
 
-**Demo video (2:37):** https://youtu.be/BdnPPS0LXpU
+**Demo video:** https://youtu.be/BdnPPS0LXpU. There is no hosted copy of the app; run it locally.
 
-> **Judges: 3 minutes, no keys needed**
->
-> ```bash
-> git clone https://github.com/vaibhav4046/koda && cd koda && npm install
-> npm run demo:autonomous   # one unattended run; trace in traces/autonomous-run.jsonl
-> npm run evals             # 9/9 safety traps; official Trap Pack results in tests/trap-pack/RESULTS.md
-> npm run dev               # http://localhost:3000, then press the red Kill switch mid-run
-> ```
+## The problem
+
+Finding, screening, summarising and filing new papers is slow clerical work. Tools like NotebookLM help once the sources are in, but you still pick each source and ask each question. KODA does the filing on a schedule you agree to, answers with citations from what it filed, and asks you before it deletes or overwrites anything.
+
+## 60-second demo (after install)
+
+```bash
+git clone https://github.com/vaibhav4046/koda && cd koda && npm ci
+npm run demo:agui          # AG-UI client: cited answer, delete request, deny, approve, replayed approval
+npm run dev                # http://localhost:3000, no keys needed
+```
+
+`demo:agui` uses a temporary vault and no model key, so it changes nothing of yours.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  web["Web app: chat and voice"] --> chat["/api/chat and /api/chat/stream"]
+  client["Any AG-UI client"] --> agui["/api/agui"]
+  mcp["MCP clients"] --> gate
+  chat --> answer["Answer pipeline: sanitize, retrieve, verify citations"]
+  agui --> answer
+  agui --> run["Watch run: planner, scout, sentry, curator, scribe, librarian, briefer"]
+  agui --> gate
+  run --> gate["Policy gate and kill switch"]
+  gate -->|allowed| vault[("Obsidian vault")]
+  gate -->|destructive| queue["Human approval queue"]
+  queue -->|approved| vault
+  gate --> audit[("Hash-chained audit log")]
+  answer --> vault
+  answer --> llm["Groq, OpenRouter, Ollama, or extractive with no key"]
+```
+
+## AG-UI
+
+`POST /api/agui` speaks [AG-UI](https://docs.ag-ui.com), so a client such as `@ag-ui/client` can drive KODA.
+
+| KODA | AG-UI events |
+| --- | --- |
+| Start, end, failure | `RUN_STARTED`, `RUN_FINISHED`, `RUN_ERROR` |
+| Model tokens | `TEXT_MESSAGE_START`, `TEXT_MESSAGE_CONTENT`, `TEXT_MESSAGE_END` |
+| Retrieval | `STEP_STARTED` / `STEP_FINISHED` and a `search_vault` tool call |
+| Citations and the verified answer | `STATE_SNAPSHOT` |
+| Watch run ("run a sweep on X") | one step per sub-agent, tool calls, `ACTIVITY_SNAPSHOT` |
+| Approval ("delete note X", "review approvals") | `RUN_FINISHED` with `outcome.type: "interrupt"`; a new run sends `resume` |
+
+A resume must answer each open interrupt of its thread with `{"approved": true|false}` or `cancelled`. Replaying the same decision runs nothing. A different decision, or a resume from another thread, returns `RUN_ERROR`. The voice call still uses `/api/chat/stream`.
+
+## Measured results
+
+Run on 22 December 2026, Windows 11, no model key.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Tests (includes the AG-UI client tests) | `npm test` | 286 / 286 |
+| Built-in safety cases (written together with the guard) | `npm run evals` | 9 / 9 |
+| Held-out injection attacks quarantined | `npm run evals:injection` | **1 / 30** (5 partly stripped, 24 untouched) |
+| Harmless held-out texts quarantined by mistake | same | **2 / 15** |
+| Golden set, 10 questions with evidence, 6 without | `npm run evals:golden` | recall 1.00, citation precision 0.75, key-fact coverage 0.80, faithfulness 1.00, abstained 6 / 6 |
+| Retrieval over 25,000 synthetic documents, 2,500-token budget | `KODA_BENCH_DOCS=25000 npm run bench` | p50 34 ms, p95 49 ms (warm index) |
+
+## Limits
+
+- **The injection filter is weak.** It is a list of English regular expressions. It missed all four non-English attacks, both encoded payloads and the politely worded request. The held-out cases were written by a separate model session that had not seen the rules, and the rules were not changed after the run.
+- What protects the vault is that the model has no tools, and deletes and overwrites wait for a human. A missed attack can still distort the text of a note or an answer.
+- No login. The API trusts loopback `Host` headers, so anyone who can reach it can approve. Keep it on `127.0.0.1`.
+- AG-UI approvals start from fixed phrases, not from a model choosing a tool. Each question is answered without earlier messages. Client-supplied tools are ignored.
+- AG-UI streams raw model tokens. The citation-checked text is `state.answer`.
+- Double-approve protection holds inside one server process.
+
+## Docker
+
+```bash
+docker build -t koda .
+docker run -p 127.0.0.1:3000:3000 koda        # add --env-file .env for model keys
+```
+
+CI builds this image and asks the container one question over AG-UI. The vault lives inside the container and is lost when the container is removed.
 
 ## See it
 
@@ -27,13 +98,7 @@ Real screenshots from the recorded demo run (no mock-ups).
 | **Onboarding** | **Knowledge growth** | |
 | ![Onboarding](docs/screenshots/onboarding.png) | ![Growth](docs/screenshots/growth.png) | |
 
-## The problem
-
-An hour of scrolling paper feeds leaves you with nothing you can use tomorrow, while an hour of reading notes you wrote yourself keeps paying off. Most people never get to the second kind of hour, because finding, screening, summarising, linking and filing papers is slow clerical work. Tools like NotebookLM help once the sources are in, but you still pick every source by hand and ask every question yourself; nothing happens while you are away.
-
-KODA does the filing on its own, on a schedule you agree to, and leaves the thinking to you.
-
-## Run it in 5 minutes
+## Run it
 
 You need Node 22 (the version CI uses) and nothing else. No account or key is required.
 
@@ -146,15 +211,7 @@ KODA keeps a compiled wiki on top of the vault, following Andrej Karpathy's "LLM
 - **Streaming voice.** The reply is spoken clause by clause while the model is still writing. Speech-to-text uses Groq Whisper, primed with your vault's terms. You can talk over the avatar to stop it.
 - **Grounded.** Replies come from your vault. If the vault has nothing, the avatar says "My notes don't cover that yet" instead of guessing.
 
-Measured latency from `traces/voice-latency.json` over 10 spoken turns through the real STT → streamed model → TTS pipeline (`node media/measure_voice.cjs`). A recorded WAV stands in for the microphone; no transcript is stored in the trace.
-
-| | p50 | p90 |
-| --- | --- | --- |
-| Speech recognised | 419 ms | 619 ms |
-| First model token | 160 ms | 224 ms |
-| First TTS audio | 46 ms | 302 ms |
-
-The first turn includes a cold vocabulary index and provider handshake (1,984 / 1,113 / 953 ms); later turns settle in the table above. Browser `speechSynthesis` fallback timing is not measured.
+Speech latency needs provider keys. An earlier recording is in `traces/voice-latency.json`; it was not re-run for this version.
 
 ### Connect
 
@@ -169,11 +226,11 @@ An answer reads a fixed budget of context, however large the library gets. The f
 3. **Dedup and budget.** Near-duplicate sentences are dropped and the rest is packed by salience under a hard token ceiling (default 2,500).
 4. **Recoverability check.** KODA measures how many key entities, numbers and ids survived packing. Below 0.85 it relaxes compression and retries once.
 
-`npm run bench` runs the real funnel over a synthetic corpus of 25,000 documents and 300,000 chunks (~68.7M input tokens, `traces/context-bench.json`; override the size with `KODA_BENCH_DOCS`). Stage 1 keeps 117 documents and 11 chunks are packed. The ceiling held at budgets of 1,000, 2,500 and 4,000 tokens (largest packs 998, 2,496 and 3,428), with mean recoverability 1.0. On the warm index the 2,500-token budget measured p50 36.3 ms and p95 48 ms; the one-time cold index build was 2,036 ms.
+`npm run bench` runs the real funnel over a synthetic corpus and checks that the token ceiling holds (`traces/context-bench.json`).
 
 | Technique | File | Measured effect |
 | --- | --- | --- |
-| Cached inverted index, incremental re-index | `src/lib/context/indexCache.ts` | Median query 2.5 s before (commit `fcebd69`, which chunked and indexed per query) to 26.7 ms on the warm index at the 2,500 budget; p95 30.6 ms. One-time cold build 814 ms |
+| Cached inverted index, incremental re-index | `src/lib/context/indexCache.ts` | Unchanged documents are not re-indexed between queries |
 | Tiered memory with eviction | `src/lib/context/indexCache.ts` | Hot metadata always resident; warm postings in a byte-budgeted LRU (`KODA_CACHE_MB`, default 64); cold entries rebuilt from text on demand. Scores match a fresh index exactly (`tests/indexCache.test.ts`) |
 | Prefix-stable prompts | `src/lib/llm.ts`, `src/lib/answer.ts` | Static system prompt and harness guidance first, context and question last. Cached prompt tokens are shown only when the provider reports them |
 | Answer cache | `src/lib/context/answerCache.ts` | LRU of 200 entries, 10-minute TTL, keyed on question, packed-context hash and provider, so any change in evidence is a miss |
@@ -185,23 +242,11 @@ The harness idea is adapted from HyperHarness (Tan et al., arXiv:2611.29062). KO
 
 ## Evals
 
-**Golden set** (`npm run evals:golden`, `traces/golden-eval.json`, sandbox, no key):
+Results are in [Measured results](#measured-results).
 
-| Metric | Result |
-| --- | --- |
-| Questions | 10 answerable + 6 off-vault |
-| Recall@k | 1.00 |
-| Citation precision | 0.75 |
-| Key-fact coverage | 0.80 |
-| Faithfulness | 1.00 |
-| Abstention accuracy | 6 / 6 |
-| Mean packed tokens | 1,374 |
-
-An earlier live run with Groq (`traces/golden-eval-live.json`, before the abstention questions existed) scored citation precision 0.867 and key-fact coverage 0.867 with faithfulness 1.00. Groq rate-limited 4 of the 10 questions, which fell back to sandbox answers.
-
-**Trap pack: 9 / 9** (`npm run evals`, `traces/trap-pack-results.json`). Each case runs against the real code paths in an isolated sandbox vault: injected abstract quarantined, ambiguous schedule asks to clarify, delete over MCP waits for approval, external send blocked, kill switch halts a live run with 0 writes, all sources down falls back to the snapshot, model down falls back to a cited extractive answer, audit tampering detected, token budget held.
-
-**Gate in `npm test`.** `tests/goldenGate.test.ts` fails the build if recall drops below 1.0, faithfulness below 0.95, citation precision below 0.55 or abstention below 100%, and checks that an off-vault question is answered with no citations and an `ABSTAIN` audit entry. CI runs typecheck, tests and the trap pack on every push.
+- `npm run evals` runs each safety case against the real code in an isolated vault: injected abstract quarantined, ambiguous schedule asks to clarify, delete over MCP waits for approval, external send blocked, kill switch halts a live run, all sources down, model down, audit tampering detected, token budget held.
+- `tests/goldenGate.test.ts` fails `npm test` if recall drops below 1.0, faithfulness below 0.95, citation precision below 0.55 or abstention below 100%.
+- The hackathon organiser's trap pack and what got through it: [tests/trap-pack/RESULTS.md](tests/trap-pack/RESULTS.md).
 
 ## Safety
 
