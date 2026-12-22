@@ -34,3 +34,20 @@ jobs:
       # dead local URLs, so no network or keys are needed.
       - name: Trap pack
         run: npm run evals
+
+  # Builds the Dockerfile and asks the running container one question over AG-UI. Nothing is pushed or deployed.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: docker build -t koda .
+
+      - name: Smoke test
+        run: |
+          docker run -d --name koda -p 127.0.0.1:3000:3000 -e KODA_LLM_DISABLED=1 koda
+          curl --retry 30 --retry-delay 1 --retry-all-errors -fsS http://localhost:3000/api/status > /dev/null
+          curl -fsS http://localhost:3000/api/agui -H "content-type: application/json" \
+            -d '{"threadId":"ci","runId":"ci","state":{},"tools":[],"context":[],"forwardedProps":{},"messages":[{"id":"1","role":"user","content":"What does MemGPT do with memory?"}]}' | tee out.txt
+          grep -q '"type":"RUN_FINISHED"' out.txt

@@ -1,0 +1,13 @@
+.git
+node_modules
+.next
+.env
+.env.*
+!.env.example
+.koda
+.KODA_KILL
+.claude
+media
+traces/runs
+traces/events.jsonl
+traces/audit.jsonl

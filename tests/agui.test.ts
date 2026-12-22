@@ -159,8 +159,8 @@ describe("POST /api/agui with @ag-ui/client", () => {
     }
   }, 60_000);
 
-  it("rejects a body that is not RunAgentInput", async () => {
-    const res = await POST(new Request("http://localhost/api/agui", { method: "POST", body: "{}" }));
-    expect(res.status).toBe(400);
+  it.each([["{}", 400], ["not json", 400], ["x".repeat(1_000_001), 413]])("rejects a bad body with %#", async (body, status) => {
+    const res = await POST(new Request("http://localhost/api/agui", { method: "POST", body }));
+    expect(res.status).toBe(status);
   });
 });

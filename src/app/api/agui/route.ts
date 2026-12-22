@@ -12,10 +12,21 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_ID = 200;
+const MAX_BODY = 1_000_000; // characters; a client resends its whole history each run
+
+function parseJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
 
 export async function POST(req: Request): Promise<Response> {
   // The schema is zod v4 (from @ag-ui/core), so parseBody (zod v3) does not apply.
-  const body = RunAgentInputSchema.safeParse(await req.json().catch(() => null));
+  const raw = await req.text();
+  if (raw.length > MAX_BODY) return jsonError(413, "body is too large");
+  const body = RunAgentInputSchema.safeParse(parseJson(raw));
   if (!body.success) return jsonError(400, body.error.issues.map((i) => `${i.path.join(".") || "body"}: ${i.message}`).join("; "));
   const input = body.data as RunAgentInput;
   if (input.threadId.length > MAX_ID || input.runId.length > MAX_ID) return jsonError(400, "threadId or runId is too long");
